@@ -738,6 +738,10 @@ pub fn document_cap(query: &SearchQuery) -> Option<usize> {
     }
 }
 
+/// Largest neighbor window, in chunks on each side of a hit, that context
+/// expansion and `expand_chunks` read.
+pub const MAX_NEIGHBOR_RADIUS: u32 = 20;
+
 /// Attach section labels and, when requested, neighbor or parent-section context to hits.
 pub fn attach_context(
     store: &Store,
@@ -772,7 +776,7 @@ pub fn attach_context(
             })
             .collect()
     };
-    let radius = neighbor_chunks.max(1) as i32;
+    let radius = neighbor_chunks.clamp(1, MAX_NEIGHBOR_RADIUS as usize) as i32;
     let mut chunks_by_document: HashMap<String, Vec<Sectioned>> = HashMap::new();
     let mut window: Vec<Sectioned>;
     for hit in hits {

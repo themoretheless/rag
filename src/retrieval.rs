@@ -15,7 +15,7 @@ use crate::search_pack::{PackedContext, pack_hits};
 use crate::util::{non_blank, trimmed_non_blank};
 
 pub const MAX_MULTI_GET_DOCUMENTS: usize = 100;
-pub const MAX_NEIGHBOR_RADIUS: u32 = 20;
+pub use crate::db::search::MAX_NEIGHBOR_RADIUS;
 /// Default number of text-only chunks returned by an explicit `include_chunks` read.
 pub const DEFAULT_INCLUDED_CHUNKS: usize = 100;
 /// Hard per-document cap for text-only chunks returned by document reads.

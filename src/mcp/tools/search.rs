@@ -56,7 +56,7 @@ pub struct SearchParams {
     /// Optional source context: `neighbors`, `parent_section`, or `parent`.
     #[serde(default)]
     pub context_expansion: Option<String>,
-    /// Chunks on each side for neighbor expansion (default 1).
+    /// Chunks on each side for neighbor expansion (default 1, at most 20).
     #[serde(default)]
     pub neighbor_chunks: Option<u32>,
     /// End-to-end synchronous retrieval budget (default 5000 ms).
@@ -120,7 +120,7 @@ pub struct PackContextParams {
     /// Optional source context: `neighbors`, `parent_section`, or `parent`.
     #[serde(default)]
     pub context_expansion: Option<String>,
-    /// Chunks on each side for neighbor expansion (default 1).
+    /// Chunks on each side for neighbor expansion (default 1, at most 20).
     #[serde(default)]
     pub neighbor_chunks: Option<u32>,
     /// Return a local retrieval `trace` with spans and source versions.

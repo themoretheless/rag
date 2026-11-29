@@ -1171,6 +1171,53 @@ fn field_boosts_explain_title_uri_heading_pin_and_document_boost() {
 }
 
 #[test]
+fn neighbor_expansion_radius_is_clamped() {
+    let root = tempfile::tempdir().unwrap();
+    let store = Store::open(&root.path().join("neighbors.duckdb")).unwrap();
+    let doc = Document {
+        id: "long-doc".into(),
+        uri: "wiki://long".into(),
+        title: "Long document".into(),
+        content: "long".into(),
+        ..Default::default()
+    };
+    store.upsert_document(&doc).unwrap();
+    let chunks: Vec<Chunk> = (0..100)
+        .map(|i| Chunk {
+            id: format!("long-chunk-{i}"),
+            document_id: doc.id.clone(),
+            chunk_index: i,
+            content: format!("part {i}"),
+            embedding: vec![1.0, 0.0],
+            char_start: 0,
+            char_end: 10,
+            metadata_json: "{}".into(),
+        })
+        .collect();
+    store.insert_chunks(&chunks).unwrap();
+    let window = MAX_NEIGHBOR_RADIUS as usize * 2 + 1;
+    // `usize::MAX as i32` is -1: an unclamped radius selected nothing at all.
+    for requested in [1_000, usize::MAX] {
+        let mut hits = vec![hit_from_chunk(
+            &chunks[50],
+            1.0,
+            "Long document",
+            "wiki://long",
+        )];
+        attach_context(
+            &store,
+            &mut hits,
+            Some(ContextExpansion::Neighbors),
+            requested,
+        )
+        .unwrap();
+        let context = hits[0].context.as_ref().expect("neighbor context");
+        assert_eq!(context.len(), window, "radius {requested}");
+        assert_eq!(context[0].chunk_index, 50 - MAX_NEIGHBOR_RADIUS as i32);
+    }
+}
+
+#[test]
 fn search_context_budget_includes_expansion_and_zero_returns_no_hits() {
     let root = tempfile::tempdir().unwrap();
     let store = Store::open(&root.path().join("context-budget.duckdb")).unwrap();
