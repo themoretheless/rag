@@ -561,11 +561,19 @@ impl ServerHandler for RagServer {
             } else {
                 self.analysis_session.as_str()
             };
-            let session = explicit.and_then(|v| v.as_str()).unwrap_or(default);
+            let session = explicit
+                .and_then(|v| v.as_str())
+                .unwrap_or(default)
+                .to_string();
+            // A store write with fsync: keep it off the async workers.
+            let (store, tool) = (self.store.clone(), name.clone());
             Some(
-                crate::analysis_tasks::AnalysisTasks::new(&self.store)
-                    .analysis_call_start(session, &name)
-                    .map_err(Self::map_err)?,
+                crate::util::run_blocking("analysis call start", move || {
+                    crate::analysis_tasks::AnalysisTasks::new(&store)
+                        .analysis_call_start(&session, &tool)
+                })
+                .await
+                .map_err(Self::map_err)?,
             )
         } else {
             None
@@ -579,9 +587,16 @@ impl ServerHandler for RagServer {
         let operation_ok = summary.as_ref().is_some_and(|summary| summary.ok);
         if let Some(seq) = analysis_call {
             let evidence = summary.as_ref().and_then(|summary| summary.evidence);
-            if let Err(error) = crate::analysis_tasks::AnalysisTasks::new(&self.store)
-                .analysis_call_finish(seq, operation_ok, evidence)
-            {
+            let store = self.store.clone();
+            let finished = crate::util::run_blocking("analysis call finish", move || {
+                crate::analysis_tasks::AnalysisTasks::new(&store).analysis_call_finish(
+                    seq,
+                    operation_ok,
+                    evidence,
+                )
+            })
+            .await;
+            if let Err(error) = finished {
                 // Preserve the operation outcome; a failed telemetry finish remains visibly unfinished.
                 tracing::warn!(error=%error, "analysis call remains unfinished");
             }

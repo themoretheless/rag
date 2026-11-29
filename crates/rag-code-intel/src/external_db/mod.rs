@@ -517,9 +517,11 @@ impl<'a> ExternalDb<'a> {
             .ok_or_else(|| AppError::config("unknown external database alias"))?;
         let url = std::env::var(&target.url_env)
             .map_err(|_| AppError::config("external database URL environment variable is unset"))?;
-        let revision = crate::code_index::CodeIndex::new(self.store)
-            .code_snapshot()?
-            .index_revision;
+        // Store reads and the fsynced write below must not run on an async worker.
+        let revision = crate::util::blocking_section(|| {
+            crate::code_index::CodeIndex::new(self.store).code_snapshot()
+        })?
+        .index_revision;
         let snapshot = tokio::time::timeout(
             Duration::from_secs(30),
             collect(&q.connection, target, &url, revision, q.include_samples),
@@ -534,12 +536,14 @@ impl<'a> ExternalDb<'a> {
                 "external schema snapshot exceeds 8 MiB; reduce configured schemas",
             ));
         }
-        self.insert_external_db_snapshot(
-            &snapshot.id,
-            &snapshot.connection,
-            snapshot.captured_ms,
-            &body,
-        )?;
+        crate::util::blocking_section(|| {
+            self.insert_external_db_snapshot(
+                &snapshot.id,
+                &snapshot.connection,
+                snapshot.captured_ms,
+                &body,
+            )
+        })?;
         Ok(
             json!({"snapshot_id":snapshot.id,"connection":snapshot.connection,"captured_ms":snapshot.captured_ms,"tables":snapshot.tables.len(),"complete_within_visible_scope":snapshot.complete_within_visible_scope,"diagnostics":snapshot.diagnostics,"source":"remote_metadata","capture_format":snapshot.capture_format,"samples_requested":q.include_samples,"readonly":true}),
         )
