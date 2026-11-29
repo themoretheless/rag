@@ -83,6 +83,14 @@ fn parse_args() -> Result<CliArgs> {
     } else {
         dst.ok_or_else(|| anyhow!("missing required --dst <output.lin>"))?
     };
+    if !vacuum_only && same_or_nested_path(&src, &dst) {
+        bail!(
+            "--src and --dst must be different, non-nested paths ({} vs {}): \
+             --overwrite would delete the source before it is read",
+            src.display(),
+            dst.display()
+        );
+    }
     Ok(CliArgs {
         src,
         dst,
@@ -90,6 +98,47 @@ fn parse_args() -> Result<CliArgs> {
         backup_only,
         vacuum_only,
     })
+}
+
+/// True when the two paths name the same entry or one contains the other. Symlinks
+/// and `..` are resolved for the parts that exist.
+fn same_or_nested_path(a: &Path, b: &Path) -> bool {
+    fn resolve(path: &Path) -> PathBuf {
+        if let Ok(real) = path.canonicalize() {
+            return real;
+        }
+        let absolute = std::env::current_dir()
+            .map(|cwd| cwd.join(path))
+            .unwrap_or_else(|_| path.to_path_buf());
+        // Resolve the deepest existing ancestor, then apply the missing tail lexically.
+        let mut tail = Vec::new();
+        let mut base = absolute.as_path();
+        let resolved_base = loop {
+            if let Ok(real) = base.canonicalize() {
+                break real;
+            }
+            match (base.parent(), base.components().next_back()) {
+                (Some(parent), Some(component)) => {
+                    tail.push(component);
+                    base = parent;
+                }
+                _ => break PathBuf::new(),
+            }
+        };
+        let mut out = resolved_base;
+        for component in tail.into_iter().rev() {
+            match component {
+                std::path::Component::ParentDir => {
+                    out.pop();
+                }
+                std::path::Component::CurDir => {}
+                other => out.push(other.as_os_str()),
+            }
+        }
+        out
+    }
+    let (a, b) = (resolve(a), resolve(b));
+    a.starts_with(&b) || b.starts_with(&a)
 }
 
 fn main() -> Result<()> {
@@ -2366,4 +2415,24 @@ fn run_migration(args: &CliArgs) -> Result<()> {
     );
     println!("  Total elapsed:  {:.2}s\n", t0.elapsed().as_secs_f64());
     Ok(())
+}
+
+#[cfg(test)]
+mod path_guard_tests {
+    use super::same_or_nested_path;
+
+    #[test]
+    fn same_and_nested_paths_are_detected() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = dir.path().join("rag.lin");
+        std::fs::create_dir(&store).unwrap();
+        assert!(same_or_nested_path(&store, &store));
+        assert!(same_or_nested_path(
+            &store,
+            &dir.path().join("sub/../rag.lin")
+        ));
+        assert!(same_or_nested_path(&store, &store.join("inner.lin")));
+        assert!(same_or_nested_path(dir.path(), &store));
+        assert!(!same_or_nested_path(&store, &dir.path().join("other.lin")));
+    }
 }
