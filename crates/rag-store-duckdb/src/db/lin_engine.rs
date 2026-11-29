@@ -281,6 +281,12 @@ pub fn lin_disk_bytes(path: &Path) -> Option<u64> {
 pub struct BridgeEmbedder {
     embed_id: String,
     staged: StdMutex<HashMap<String, Arc<[f32]>>>,
+    /// Set once a commit returned an error. The engine consumes its savepoint before
+    /// the WAL append, so after a failed commit the in-memory state holds writes that
+    /// are not durable and the WAL tail may be torn; frames appended after a torn
+    /// frame are discarded on replay. Further writes are refused until the process
+    /// restarts and replays the WAL from a clean tail.
+    commit_failed: std::sync::atomic::AtomicBool,
 }
 
 impl BridgeEmbedder {
@@ -288,7 +294,28 @@ impl BridgeEmbedder {
         Arc::new(Self {
             embed_id: embed_id.into(),
             staged: StdMutex::new(HashMap::new()),
+            commit_failed: std::sync::atomic::AtomicBool::new(false),
         })
+    }
+
+    pub fn mark_commit_failed(&self) {
+        self.commit_failed
+            .store(true, std::sync::atomic::Ordering::SeqCst);
+    }
+
+    pub fn commit_failed(&self) -> bool {
+        self.commit_failed.load(std::sync::atomic::Ordering::SeqCst)
+    }
+
+    /// Error for every durable write attempted after a failed WAL write.
+    fn ensure_writable(&self) -> Result<()> {
+        if self.commit_failed() {
+            return Err(AppError::db(
+                "store refuses writes after a failed commit (the WAL tail may be torn); \
+                 free disk space or fix the I/O error, then restart rag-mcp",
+            ));
+        }
+        Ok(())
     }
 
     pub fn stage(&self, id: String, vec: Arc<[f32]>) {
@@ -1356,12 +1383,28 @@ pub trait LinWriter: LinReader {
     fn exec_stmt_mut(&mut self, stmt: Stmt) -> Result<usize>;
     fn exec_stmt_params_mut(&mut self, stmt: Stmt, params: &[(&str, Cell)]) -> Result<usize>;
 
+    /// Auto-committed disk write. A failed WAL append can leave a torn frame, after
+    /// which later frames are discarded on replay, so it trips the same fail-stop as
+    /// a failed transaction commit.
+    fn disk_commit_ops(&mut self, ops: Vec<DiskWalOp>) -> Result<u64> {
+        let bridge = self.bridge_embedder().clone();
+        bridge.ensure_writable()?;
+        let Some(engine) = self.disk_v2_mut() else {
+            return Err(AppError::db("disk_commit_ops called on a non-disk backend"));
+        };
+        engine.commit_ops(ops).map_err(|error| {
+            bridge.mark_commit_failed();
+            tracing::error!(error = %error, "lin write failed; refusing further writes until restart");
+            error.into()
+        })
+    }
+
     /// Declare a collection if it does not already exist in the catalog.
     fn ensure_col(&mut self, name: &str, append: bool, fields: &[(&str, &str)]) -> Result<()> {
         if self.has_collection(name) {
             return Ok(());
         }
-        if let Some(eng) = self.disk_v2_mut() {
+        if self.disk_v2_mut().is_some() {
             let mut columns = Vec::with_capacity(fields.len());
             for &(fname, ftype) in fields {
                 if name == "chunks" && fname == "vec" {
@@ -1386,7 +1429,7 @@ pub trait LinWriter: LinReader {
             let indexed_fields = rag_default_indexed_fields()
                 .remove(name)
                 .unwrap_or_default();
-            eng.commit_ops(vec![DiskWalOp::EnsureTable {
+            self.disk_commit_ops(vec![DiskWalOp::EnsureTable {
                 schema: DiskTableSchema {
                     name: name.to_string(),
                     columns,
@@ -1430,7 +1473,7 @@ pub trait LinWriter: LinReader {
                     .get(collection)
                     .is_some_and(|t| t.indexed_fields.iter().any(|x| x == f));
                 if !already {
-                    eng.commit_ops(vec![DiskWalOp::EnsureIndex {
+                    self.disk_commit_ops(vec![DiskWalOp::EnsureIndex {
                         table: collection.to_string(),
                         field: f.to_string(),
                     }])?;
@@ -1490,10 +1533,8 @@ pub trait LinWriter: LinReader {
                 }
             }
             let count = rows.len();
-            if count > 0
-                && let Some(eng) = self.disk_v2_mut()
-            {
-                eng.commit_ops(vec![DiskWalOp::UpsertBatch {
+            if count > 0 && self.disk_v2_mut().is_some() {
+                self.disk_commit_ops(vec![DiskWalOp::UpsertBatch {
                     table: collection.to_string(),
                     rows,
                 }])?;
@@ -1541,10 +1582,8 @@ pub trait LinWriter: LinReader {
                 }
             }
             let count = rows.len();
-            if count > 0
-                && let Some(eng) = self.disk_v2_mut()
-            {
-                eng.commit_ops(vec![DiskWalOp::UpsertBatch {
+            if count > 0 && self.disk_v2_mut().is_some() {
+                self.disk_commit_ops(vec![DiskWalOp::UpsertBatch {
                     table: collection.to_string(),
                     rows,
                 }])?;
@@ -1612,8 +1651,8 @@ pub trait LinWriter: LinReader {
             {
                 row.insert("embedding".to_string(), Cell::Vec(vec));
             }
-            if let Some(eng) = self.disk_v2_mut() {
-                eng.commit_ops(vec![DiskWalOp::UpsertBatch {
+            if self.disk_v2_mut().is_some() {
+                self.disk_commit_ops(vec![DiskWalOp::UpsertBatch {
                     table: collection.to_string(),
                     rows: vec![row],
                 }])?;
@@ -1705,7 +1744,7 @@ pub trait LinWriter: LinReader {
                     }
                 }
                 let n = matched.len();
-                eng.commit_ops(vec![DiskWalOp::UpsertBatch {
+                self.disk_commit_ops(vec![DiskWalOp::UpsertBatch {
                     table: collection.to_string(),
                     rows: matched,
                 }])?;
@@ -1760,7 +1799,7 @@ pub trait LinWriter: LinReader {
             if !eng.exists_by_id(collection, id) {
                 return Ok(false);
             }
-            eng.commit_ops(vec![DiskWalOp::DeleteIds {
+            self.disk_commit_ops(vec![DiskWalOp::DeleteIds {
                 table: collection.to_string(),
                 ids: vec![id.to_string()],
             }])?;
@@ -1786,7 +1825,7 @@ pub trait LinWriter: LinReader {
             }
             let n = live_ids.len();
             if n > 0 {
-                eng.commit_ops(vec![DiskWalOp::DeleteIds {
+                self.disk_commit_ops(vec![DiskWalOp::DeleteIds {
                     table: collection.to_string(),
                     ids: live_ids,
                 }])?;
@@ -1996,7 +2035,9 @@ impl<'a> LinWriteGuard<'a> {
 
     pub fn checkpoint(&mut self) -> Result<()> {
         match &mut *self.guard {
-            LinBackend::DiskV2 { engine, .. } => {
+            LinBackend::DiskV2 { engine, bridge, .. } => {
+                // A checkpoint would persist the writes of the failed commit.
+                bridge.ensure_writable()?;
                 engine.checkpoint()?;
                 Ok(())
             }
@@ -2091,6 +2132,7 @@ impl<'a> LinWriteGuard<'a> {
                 bridge,
                 read_only_flag: false,
             } => {
+                bridge.ensure_writable()?;
                 engine.begin_savepoint()?;
                 Ok(LinTx {
                     inner: LinTxInner::DiskV2 {
@@ -2168,17 +2210,27 @@ impl LinWriter for LinWriteGuard<'_> {
 
 impl LinTx<'_> {
     pub fn commit(mut self) -> Result<()> {
-        match std::mem::replace(&mut self.inner, LinTxInner::Finished) {
+        let result = match std::mem::replace(&mut self.inner, LinTxInner::Finished) {
             LinTxInner::DiskV2 { engine, .. } => {
-                engine.commit_savepoint()?;
-                Ok(())
+                let result = engine.commit_savepoint().map(|_| ());
+                if let Err(error) = &result {
+                    // `lin::Transaction::commit` (legacy arm) rolls itself back; the
+                    // disk engine does not, so only this arm needs the fail-stop.
+                    self.bridge.mark_commit_failed();
+                    tracing::error!(
+                        error = %error,
+                        "lin commit failed; refusing further writes until restart"
+                    );
+                }
+                result
             }
-            LinTxInner::Legacy(tx) => {
-                tx.commit()?;
-                Ok(())
-            }
+            LinTxInner::Legacy(tx) => tx.commit().map(|_| ()),
             LinTxInner::Finished => Ok(()),
-        }
+        };
+        // Vectors staged for rows this transaction never inserted must not leak into
+        // a later insert of the same id.
+        self.bridge.clear_staged();
+        result.map_err(Into::into)
     }
 
     pub fn rollback(mut self) -> Result<()> {

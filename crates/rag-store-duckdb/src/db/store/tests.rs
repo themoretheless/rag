@@ -2896,3 +2896,23 @@ fn diary_wing_for_agent_trims_the_agent_name() {
     assert_eq!(Store::diary_wing_for_agent("  bob \n"), "agents/bob");
     assert_eq!(Store::diary_wing_for_agent(""), "agents/");
 }
+
+#[test]
+fn writes_are_refused_after_a_failed_commit() {
+    use crate::db::lin_engine::LinWriter;
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(&dir.path().join("rag.lin")).unwrap();
+    store.with_tx(|_| Ok(())).expect("healthy store commits");
+    store
+        .write()
+        .unwrap()
+        .bridge_embedder()
+        .mark_commit_failed();
+    let error = store
+        .with_tx(|_| Ok(()))
+        .expect_err("transactions must be refused");
+    assert!(error.to_string().contains("failed commit"), "{error}");
+    assert!(store.write().unwrap().checkpoint().is_err());
+    // Reads and the write lock itself stay available.
+    assert!(store.read().is_ok());
+}
