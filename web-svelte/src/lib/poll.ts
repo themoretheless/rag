@@ -1,4 +1,5 @@
 import { onMount } from 'svelte'
+import { createRequestGate, type RequestTicket } from './async'
 
 /**
  * Call `fn` every `ms` while the tab is visible. Ticks that fall into a hidden tab
@@ -30,4 +31,35 @@ export function startPoll(fn: () => void, ms: number): () => void {
 /** Component-scoped `startPoll`: starts on mount, stops on destroy. */
 export function usePoll(fn: () => void, ms: number): void {
   onMount(() => startPoll(fn, ms))
+}
+
+export interface PollTask {
+  /** Explicit load (mount, button): supersedes whatever is in flight; rejects if `run` does. */
+  refresh(): Promise<void>
+  /** Poll tick: skipped while the previous tick is still running; never rejects. */
+  poll(): Promise<void>
+}
+
+/**
+ * Wrap a loader so ticks cannot overlap and a slow stale response cannot overwrite
+ * newer state: `run` must apply its results only while `ticket.current` is true.
+ */
+export function createPollTask(run: (ticket: RequestTicket) => Promise<void>): PollTask {
+  const gate = createRequestGate()
+  let polling = false
+  const refresh = () => run(gate.next())
+  return {
+    refresh,
+    async poll() {
+      if (polling) return
+      polling = true
+      try {
+        await refresh()
+      } catch {
+        // `run` reports its own errors; a failed tick must not become an unhandled rejection.
+      } finally {
+        polling = false
+      }
+    },
+  }
 }
