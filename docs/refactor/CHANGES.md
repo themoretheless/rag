@@ -115,6 +115,20 @@ HTTP statuses did not change anywhere below unless stated.
     `llm_status`) and their HTTP routes return the same data as before; only
     the `list_rooms` trim above differs.
 
+## Audit of 2026-11-29: error classes (A-26)
+
+These supersede "wire codes and HTTP statuses did not change" above.
+
+| Error | Before | Now |
+|---|---|---|
+| Exhausted time budget (`timeout: …`) | code `INVALID_REQUEST`; HTTP 400; MCP `invalid_params` (-32602) | code `TIMEOUT`; HTTP 504 with `Retry-After: 1`; MCP `internal_error` (-32603) with `data.retryable = true`, `data.retry_after_ms = 1000` |
+| Embedding provider failure | code `EMBEDDINGS_ERROR`; HTTP 500; MCP `invalid_params` (-32602) | code and HTTP status unchanged; MCP `internal_error` (-32603) |
+| Chat LLM failure | code `LLM_ERROR`; HTTP 500; MCP `internal_error` | unchanged (listed because it now shares one class with embeddings on both transports) |
+
+A client that retried only on `STORE_BUSY` may now also retry on `TIMEOUT`;
+one that matched `INVALID_REQUEST` to detect a timed-out search must match
+`TIMEOUT`.
+
 ## CLI binaries
 
 All binaries parse arguments with clap. Flags, defaults and meanings are

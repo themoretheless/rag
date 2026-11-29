@@ -33,6 +33,8 @@ const DIMS: usize = 32;
 
 /// JSON-RPC `invalid_params`; rmcp maps most `AppError`s onto it.
 const JSONRPC_INVALID_PARAMS: i64 = -32602;
+/// JSON-RPC `internal_error`: failures that are not the caller's.
+const JSONRPC_INTERNAL_ERROR: i64 = -32603;
 /// JSON-RPC code rmcp uses for `resource_not_found`.
 const JSONRPC_RESOURCE_NOT_FOUND: i64 = -32002;
 
@@ -67,11 +69,33 @@ impl McpReply {
     }
 }
 
+/// Query embedder for the server-side failure classes: stalls, or fails.
+struct BrokenEmbedder {
+    stall: bool,
+}
+
+#[async_trait::async_trait]
+impl EmbeddingProvider for BrokenEmbedder {
+    async fn embed(&self, _texts: &[String]) -> rag_mcp::error::Result<Vec<Vec<f32>>> {
+        if self.stall {
+            std::future::pending::<()>().await;
+        }
+        Err(rag_mcp::error::AppError::embeddings("provider is down"))
+    }
+
+    fn dimensions(&self) -> usize {
+        DIMS
+    }
+}
+
 impl Harness {
     fn new() -> Self {
+        Self::with_embedder(Arc::new(MockEmbedder::new(DIMS)))
+    }
+
+    fn with_embedder(embedder: Arc<dyn EmbeddingProvider>) -> Self {
         let (dir, store) = open_temp_store();
         let config = test_config(store.path().to_path_buf(), DIMS);
-        let embedder: Arc<dyn EmbeddingProvider> = Arc::new(MockEmbedder::new(DIMS));
         let context = AppContext::new(store, embedder, config);
         let http = http_api::router_for_tests(HttpState::from_context(context.clone(), true));
         Self {
@@ -348,6 +372,33 @@ async fn search_errors_carry_the_same_code_in_different_shapes() {
     assert!(mcp.get("data").is_none_or(Value::is_null));
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
     assert!(http.is_string());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn timeouts_and_upstream_failures_are_server_side_on_both_transports() {
+    // An exhausted search budget: its own retryable code, never "your request
+    // is invalid".
+    let harness = Harness::with_embedder(Arc::new(BrokenEmbedder { stall: true }));
+    let arguments = json!({ "query": "harbor", "mode": "vec", "timeout_ms": 20 });
+    let mcp = harness.mcp("search", arguments.clone()).await.err();
+    let (status, http) = harness.http("POST", "/v1/search", Some(arguments)).await;
+    // DRIFT: error shape, as above. Both are the transport's server-side class.
+    assert_eq!(mcp["code"], json!(JSONRPC_INTERNAL_ERROR));
+    assert_eq!(status, StatusCode::GATEWAY_TIMEOUT);
+    assert_eq!(mcp["data"]["code"], json!("TIMEOUT"));
+    assert_eq!(mcp["data"]["code"], http["code"]);
+    assert_eq!(mcp["data"]["retryable"], json!(true));
+
+    // A failing embedding provider is a server-side failure on both, too.
+    let harness = Harness::with_embedder(Arc::new(BrokenEmbedder { stall: false }));
+    let arguments = json!({ "query": "harbor", "mode": "vec" });
+    let mcp = harness.mcp("search", arguments.clone()).await.err();
+    let (status, http) = harness.http("POST", "/v1/search", Some(arguments)).await;
+    assert_eq!(mcp["code"], json!(JSONRPC_INTERNAL_ERROR));
+    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(mcp["data"]["code"], json!("EMBEDDINGS_ERROR"));
+    assert_eq!(mcp["data"]["code"], http["code"]);
+    assert!(mcp["data"].get("retryable").is_none());
 }
 
 // ---------------------------------------------------------------------------
