@@ -372,6 +372,59 @@ fn update_document_meta_refreshes_the_graph_label_on_a_title_change() {
 }
 
 #[test]
+fn ops_log_sequence_survives_rows_written_past_the_counter() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    for store in [
+        Store::open(&dir.path().join("ops.lin")).expect("open"),
+        Store::open_in_memory().expect("open_in_memory"),
+    ] {
+        let entry = |op: &str| OpsLogEntry {
+            op: op.into(),
+            message: op.into(),
+            ..Default::default()
+        };
+        for expected in 1..=3 {
+            assert_eq!(
+                store.append_ops_log(&entry("ingest")).unwrap().seq,
+                expected
+            );
+        }
+        assert_eq!(store.next_ops_seq().unwrap(), 4);
+
+        // A row written without the append path (migration, an older build).
+        {
+            let mut w = store.write().unwrap();
+            w.insert_one(
+                "ops_log",
+                RecBuilder::new()
+                    .str("id", "direct")
+                    .i64("seq", 50)
+                    .str("ts", format_ts(Utc::now()))
+                    .str("op", "lint")
+                    .str("message", "direct")
+                    .str("payload_json", "{}")
+                    .build(),
+            )
+            .unwrap();
+        }
+        assert_eq!(store.next_ops_seq().unwrap(), 51);
+        assert_eq!(store.append_ops_log(&entry("wiki_write")).unwrap().seq, 51);
+        assert_eq!(store.append_ops_log(&entry("ingest")).unwrap().seq, 52);
+
+        // Newest first across the gap between 3 and 50.
+        let seqs = |rows: Vec<OpsLogEntry>| rows.iter().map(|row| row.seq).collect::<Vec<_>>();
+        assert_eq!(seqs(store.list_recent_ops(3).unwrap()), vec![52, 51, 50]);
+        assert_eq!(
+            seqs(store.list_recent_ops(100).unwrap()),
+            vec![52, 51, 50, 3, 2, 1]
+        );
+        assert_eq!(seqs(store.memories_filed_away(3).unwrap()), vec![52, 51, 3]);
+        assert_eq!(store.get_ops_log_by_seq(50).unwrap().unwrap().id, "direct");
+        assert!(store.get_ops_log_by_seq(4).unwrap().is_none());
+    }
+}
+
+#[test]
 fn upsert_get_find_list_delete_and_stats() {
     let store = open_temp();
     let doc = sample_doc("d1", "file://a.md");

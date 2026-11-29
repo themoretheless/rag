@@ -6,6 +6,19 @@ use crate::db::lin_engine::{cell_i64, cell_str};
 /// Recent ops_log rows returned when no id, seq or limit is given.
 const DEFAULT_RECENT_OPS: usize = 50;
 
+/// `meta` record of the highest `seq`: `"<max seq>:<ops_log row count>"`. It
+/// counts only while the row count still matches, so rows written or removed
+/// without going through [`append_ops_log_locked`] (migration, an older build)
+/// make the next reader recompute it.
+const META_OPS_LOG_HEAD: &str = "ops_log_head";
+
+/// Sequence numbers probed below the newest one beyond the requested page before
+/// [`recent_ops_locked`] falls back to a scan (covers gaps in `seq`).
+const SEQ_PROBE_SLACK: i64 = 64;
+
+/// Columns read to rank ops_log rows without decoding messages and payloads.
+const OPS_RANK_COLS: &[&str] = &["id", "seq", "ts", "op", "prefix"];
+
 #[cfg(any(test, feature = "testkit"))]
 thread_local! {
     #[doc(hidden)]
@@ -44,10 +57,7 @@ impl Store {
         if !table_exists_locked(&r, "ops_log") {
             return Ok(Vec::new());
         }
-        let mut out = r.filter_map_rows("ops_log", |row| Ok(Some(rows::ops_log_entry(row)?)))?;
-        out.sort_by(|a, b| b.seq.cmp(&a.seq).then_with(|| b.ts.cmp(&a.ts)));
-        out.truncate(limit);
-        Ok(out)
+        recent_ops_locked(&r, limit)
     }
 
     /// Recent memory-filing ops (ingest / drawer / wiki / diary / checkpoint).
@@ -57,7 +67,7 @@ impl Store {
         if !table_exists_locked(&r, "ops_log") {
             return Ok(Vec::new());
         }
-        let mut out = r.filter_map_rows("ops_log", |row| {
+        newest_ops_by_scan(&r, limit, |row| {
             let op_lc = cell_str(row, "op").unwrap_or("").to_ascii_lowercase();
             let prefix_lc = cell_str(row, "prefix").unwrap_or("").to_ascii_lowercase();
             let matches_op = matches!(
@@ -79,15 +89,8 @@ impl Store {
                 prefix_lc.as_str(),
                 "ingest" | "drawer" | "wiki" | "diary" | "checkpoint" | "raw"
             );
-            if matches_op || matches_prefix {
-                Ok(Some(rows::ops_log_entry(row)?))
-            } else {
-                Ok(None)
-            }
-        })?;
-        out.sort_by(|a, b| b.seq.cmp(&a.seq).then_with(|| b.ts.cmp(&a.ts)));
-        out.truncate(limit);
-        Ok(out)
+            matches_op || matches_prefix
+        })
     }
 
     /// Read one ops_log row by primary key `id`.
@@ -108,15 +111,10 @@ impl Store {
         if !table_exists_locked(&r, "ops_log") {
             return Ok(None);
         }
-        let mut found = None;
-        r.scan_each("ops_log", |row| {
-            if cell_i64(row, "seq", 0) == seq {
-                found = Some(rows::ops_log_entry(row)?);
-                return Ok(false);
-            }
-            Ok(true)
-        })?;
-        Ok(found)
+        r.find_by_eq("ops_log", "seq", seq)?
+            .first()
+            .map(rows::ops_log_entry)
+            .transpose()
     }
 
     /// Read ops_log: by `id`, by `seq`, or recent list when both absent.
@@ -163,8 +161,9 @@ pub(super) fn append_ops_log_locked(
             Some(prefix.to_string())
         };
     }
+    let head = next_ops_seq_locked(w)? - 1;
     if out.seq <= 0 {
-        out.seq = next_ops_seq_locked(w)?;
+        out.seq = head + 1;
     }
     #[cfg(any(test, feature = "testkit"))]
     if TEST_FAIL_OPS_LOG_APPEND.with(|f| f.get()) {
@@ -185,6 +184,12 @@ pub(super) fn append_ops_log_locked(
             .opt_string("agent_name", &out.agent_name)
             .build(),
     )?;
+    let rows = w.count_all("ops_log")?;
+    crate::db::schema::upsert_meta(
+        w,
+        META_OPS_LOG_HEAD,
+        &format!("{}:{rows}", head.max(out.seq)),
+    )?;
     Ok(out)
 }
 
@@ -192,13 +197,82 @@ pub(super) fn next_ops_seq_locked(r: &impl LinReader) -> Result<i64> {
     if !table_exists_locked(r, "ops_log") {
         return Ok(1);
     }
+    Ok(max_ops_seq_locked(r)? + 1)
+}
+
+/// Highest `seq` in ops_log (0 when empty): the `meta` record when it is
+/// current, otherwise one scan of the `seq` column.
+fn max_ops_seq_locked(r: &impl LinReader) -> Result<i64> {
+    if let Some(raw) = crate::db::schema::get_meta(r, META_OPS_LOG_HEAD)?
+        && let Some((max_seq, rows)) = raw.split_once(':')
+        && let (Ok(max_seq), Ok(rows)) = (max_seq.parse::<i64>(), rows.parse::<usize>())
+        && rows == r.count_all("ops_log")?
+    {
+        return Ok(max_seq);
+    }
     let mut max_seq = 0i64;
-    r.scan_each("ops_log", |row| {
-        let s = cell_i64(row, "seq", 0);
-        if s > max_seq {
-            max_seq = s;
+    r.scan_each_projected("ops_log", &["seq"], |row| {
+        max_seq = max_seq.max(cell_i64(row, "seq", 0));
+        Ok(true)
+    })?;
+    Ok(max_seq)
+}
+
+/// Newest `limit` rows, `seq` DESC then `ts` DESC.
+fn recent_ops_locked(r: &impl LinReader, limit: usize) -> Result<Vec<OpsLogEntry>> {
+    // `seq` is indexed on disk stores: walk down from the newest number instead
+    // of reading the table. An in-memory store has no such index.
+    if r.disk_v2().is_some() {
+        let wanted = limit.min(r.count_all("ops_log")?);
+        let newest = max_ops_seq_locked(r)?;
+        let floor = newest
+            .saturating_sub(limit as i64)
+            .saturating_sub(SEQ_PROBE_SLACK)
+            .max(0);
+        let mut out = Vec::with_capacity(wanted);
+        let mut seq = newest;
+        while seq > floor && out.len() < wanted {
+            let mut same_seq = r
+                .find_by_eq("ops_log", "seq", seq)?
+                .iter()
+                .map(rows::ops_log_entry)
+                .collect::<Result<Vec<_>>>()?;
+            same_seq.sort_by_key(|entry| std::cmp::Reverse(entry.ts));
+            out.extend(same_seq);
+            seq -= 1;
+        }
+        if out.len() >= wanted {
+            out.truncate(limit);
+            return Ok(out);
+        }
+    }
+    newest_ops_by_scan(r, limit, |_| true)
+}
+
+/// Newest `limit` rows that pass `keep`, `seq` DESC then `ts` DESC. Scans only
+/// [`OPS_RANK_COLS`] and loads full rows for the page it returns.
+fn newest_ops_by_scan(
+    r: &impl LinReader,
+    limit: usize,
+    mut keep: impl FnMut(&lin::Row) -> bool,
+) -> Result<Vec<OpsLogEntry>> {
+    let mut ranked: Vec<(i64, DateTime<Utc>, String)> = Vec::new();
+    r.scan_each_projected("ops_log", OPS_RANK_COLS, |row| {
+        if keep(row)
+            && let Some(id) = cell_str(row, "id")
+        {
+            let ts = crate::db::lin_engine::cell_ts(row, "ts")?;
+            ranked.push((cell_i64(row, "seq", 0), ts, id.to_string()));
         }
         Ok(true)
     })?;
-    Ok(max_seq + 1)
+    ranked.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.cmp(&a.1)));
+    ranked.truncate(limit);
+    let mut out = Vec::with_capacity(ranked.len());
+    for (_, _, id) in ranked {
+        if let Some(row) = r.get_by_id("ops_log", &id)? {
+            out.push(rows::ops_log_entry(&row)?);
+        }
+    }
+    Ok(out)
 }
