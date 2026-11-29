@@ -1,7 +1,7 @@
 //! Object-graph navigation, tunnels, and graph-expanded retrieval tools.
 
 use crate::mcp::error::mcp_error;
-use std::path::Path;
+use std::path::{Component, Path, PathBuf};
 
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::CallToolResult;
@@ -18,13 +18,54 @@ use crate::db::search::{SearchQuery, acquire_corpus_search_guard, search_with_co
 use crate::error::AppError;
 use crate::models::{GraphEdge, GraphFilter, GraphNode, GraphView, SearchHit, SearchMode};
 use crate::models::{pkb_node_kinds, pkb_rel_types};
-use crate::util::run_blocking;
+use crate::util::{refuse_live_database_target, resolve_allowlisted_output_file, run_blocking};
 
 /// Node cap for a graph snapshot export when `max_nodes` is absent.
 const DEFAULT_EXPORT_MAX_NODES: u32 = 500;
 /// Node cap for neighbour / tunnel / graph-search traversals when
 /// `max_nodes` is absent.
 const DEFAULT_TRAVERSAL_MAX_NODES: u32 = 100;
+
+/// Resolve where `export_graph_snapshot` may write: an existing directory under
+/// the DB directory or `RAG_INGEST_ROOTS`, never the live database itself.
+fn resolve_snapshot_path(
+    requested: Option<&str>,
+    db_path: &Path,
+    ingest_roots: &[PathBuf],
+) -> Result<PathBuf, AppError> {
+    let db_dir = match db_path.parent() {
+        Some(parent) if !parent.as_os_str().is_empty() => parent.to_path_buf(),
+        _ => PathBuf::from("."),
+    };
+    let raw = requested
+        .map(str::trim)
+        .filter(|path| !path.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| db_dir.join("graph.json"));
+    if raw
+        .components()
+        .any(|part| matches!(part, Component::ParentDir))
+    {
+        return Err(AppError::forbidden(format!(
+            "export path {} must not contain '..'",
+            raw.display()
+        )));
+    }
+    let mut allowed = ingest_roots.to_vec();
+    allowed.push(db_dir);
+    let out = resolve_allowlisted_output_file(&raw.to_string_lossy(), &allowed)?;
+    refuse_live_database_target(&out, db_path)?;
+    let live = db_path
+        .canonicalize()
+        .unwrap_or_else(|_| db_path.to_path_buf());
+    if out.starts_with(&live) {
+        return Err(AppError::forbidden(format!(
+            "export path {} is inside the live database",
+            out.display()
+        )));
+    }
+    Ok(out)
+}
 
 #[tool_router(router = graph_router, vis = "pub(super)")]
 impl RagServer {
@@ -92,54 +133,11 @@ impl RagServer {
             let view = store
                 .graph()
                 .export_graph_for_ui(Some(max_nodes), include_tags)?;
-            let default_path = store
-                .path()
-                .parent()
-                .map(|parent| parent.join("graph.json"))
-                .unwrap_or_else(|| Path::new("graph.json").to_path_buf());
-            let out = requested_path
-                .as_deref()
-                .map(str::trim)
-                .filter(|path| !path.is_empty())
-                .map(Path::new)
-                .map(Path::to_path_buf)
-                .unwrap_or(default_path);
-            let out = std::fs::canonicalize(out.parent().unwrap_or(Path::new(".")))
-                .map(|parent| {
-                    parent.join(
-                        out.file_name()
-                            .unwrap_or_else(|| std::ffi::OsStr::new("graph.json")),
-                    )
-                })
-                .unwrap_or(out.clone());
-
-            let mut allowed = config.ingest_roots.clone();
-            if let Some(parent) = store.path().parent() {
-                allowed.push(parent.to_path_buf());
-            }
-            let out_canon = if out.exists() {
-                std::fs::canonicalize(&out).unwrap_or(out.clone())
-            } else if let Some(parent) = out.parent() {
-                let parent_c =
-                    std::fs::canonicalize(parent).unwrap_or_else(|_| parent.to_path_buf());
-                parent_c.join(out.file_name().unwrap_or_default())
-            } else {
-                out.clone()
-            };
-            if !allowed.iter().any(|root| {
-                let root_c = std::fs::canonicalize(root).unwrap_or_else(|_| root.clone());
-                out_canon.starts_with(&root_c)
-            }) {
-                return Err(AppError::forbidden(format!(
-                    "export path {} is outside DB directory and RAG_INGEST_ROOTS",
-                    out.display()
-                )));
-            }
-            if let Some(parent) = out.parent() {
-                std::fs::create_dir_all(parent).map_err(|error| {
-                    AppError::db(format!("create parent for {}: {error}", out.display()))
-                })?;
-            }
+            let out = resolve_snapshot_path(
+                requested_path.as_deref(),
+                store.path(),
+                &config.ingest_roots,
+            )?;
             let json = serde_json::to_vec_pretty(&view)
                 .map_err(|error| AppError::db(format!("serialize GraphView: {error}")))?;
             std::fs::write(&out, json)

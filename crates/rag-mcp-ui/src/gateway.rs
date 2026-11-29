@@ -346,10 +346,13 @@ impl GatewayClient for ReqwestGatewayClient {
         for (name, value) in request.headers {
             builder = builder.header(name, value);
         }
+        // The gateway refuses a POST that has neither this content type nor a
+        // credential, so a body-less POST (checkpoint) names it too.
+        if request.body.is_some() || matches!(request.method, Method::Post) {
+            builder = builder.header("Content-Type", "application/json");
+        }
         if let Some(body) = request.body {
-            builder = builder
-                .header("Content-Type", "application/json")
-                .body(body);
+            builder = builder.body(body);
         }
         let response = builder.send().map_err(format_reqwest_transport_error)?;
         let status = response.status().as_u16();

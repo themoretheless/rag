@@ -82,6 +82,13 @@ impl RagServer {
             requested_top_k
         };
         let rerank_query = params.queries.first().cloned().unwrap_or_default();
+        let started = std::time::Instant::now();
+        let budget = std::time::Duration::from_millis(
+            params
+                .timeout_ms
+                .unwrap_or(retrieval::DEFAULT_SEARCH_TIMEOUT_MS)
+                .max(1),
+        );
         let hits = retrieval::multi_query_search(
             &self.store,
             self.embedder.as_ref(),
@@ -107,6 +114,7 @@ impl RagServer {
                     hits,
                     requested_top_k,
                     Some(self.config.max_context_tokens),
+                    budget.saturating_sub(started.elapsed()),
                 )
                 .await
             }

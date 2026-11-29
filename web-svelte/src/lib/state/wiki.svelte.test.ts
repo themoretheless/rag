@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '@/api/client'
 import type { DocumentBody, WikiListResponse, WikiPageMeta, WikiPutResult } from '@/api/types'
 import { ui } from './ui.svelte'
@@ -51,6 +51,11 @@ beforeEach(() => {
   vi.mocked(api.putWiki).mockResolvedValue(saved())
   vi.stubGlobal('localStorage', { getItem: () => null, setItem: vi.fn() })
   vi.spyOn(window, 'confirm').mockReturnValue(true)
+  sessionStorage.clear()
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
 })
 
 describe('wiki catalog pagination', () => {
@@ -189,23 +194,142 @@ describe('wiki save lifecycle', () => {
     remote.resolve(document('a', 'Remote update', 2))
     await save
     expect(window.confirm).not.toHaveBeenCalled()
+    expect(store.page.conflict).toBeNull()
     expect(store.current?.id).toBe('b')
   })
 
-  it('preserves typing during an explicitly approved conflict retry', async () => {
-    const retry = deferred<WikiPutResult>()
-    vi.mocked(api.putWiki).mockRejectedValueOnce(new Error('HTTP 409: conflict')).mockReturnValueOnce(retry.promise)
+  function conflictedStore() {
+    vi.mocked(api.putWiki).mockRejectedValueOnce(new Error('HTTP 409: conflict'))
     vi.mocked(api.document).mockResolvedValueOnce(document('a', 'Remote update', 2))
-    const store = editingStore()
-    const save = store.save()
-    await vi.waitFor(() => expect(api.putWiki).toHaveBeenCalledTimes(2))
-    store.draftContent = 'More typing during retry'
-    store.markDirty()
-    retry.resolve(saved('a', 3))
-    await save
-    expect(store.current?.revision).toBe(3)
-    expect(store.draftContent).toBe('More typing during retry')
+    return editingStore()
+  }
+
+  it('shows both versions on a 409 and neither drops nor re-sends the draft', async () => {
+    const store = conflictedStore()
+    await store.save()
+    expect(window.confirm).not.toHaveBeenCalled()
+    expect(api.putWiki).toHaveBeenCalledTimes(1)
+    expect(store.page.conflict?.remote.content).toBe('Remote update')
+    expect(store.draftContent).toBe('Submitted')
+    expect(store.editing).toBe(true)
     expect(store.dirty).toBe(true)
+    // Saving stays blocked until the user has compared the versions and chosen.
+    await store.save()
+    expect(api.putWiki).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps editing the draft on top of the remote revision when the user keeps theirs', async () => {
+    const store = conflictedStore()
+    await store.save()
+    store.page.keepMine()
+    expect(store.page.conflict).toBeNull()
+    expect(store.current?.revision).toBe(2)
+    expect(store.draftContent).toBe('Submitted')
+    expect(store.dirty).toBe(true)
+    expect(api.putWiki).toHaveBeenCalledTimes(1)
+    vi.mocked(api.putWiki).mockResolvedValueOnce(saved('a', 3))
+    await store.save()
+    expect(api.putWiki).toHaveBeenLastCalledWith(expect.objectContaining({ content: 'Submitted', if_match_revision: 2 }))
+    expect(store.current?.revision).toBe(3)
+    expect(store.dirty).toBe(false)
+  })
+
+  it('takes the remote version but keeps the draft recoverable', async () => {
+    const store = conflictedStore()
+    await store.save()
+    store.page.takeRemote()
+    expect(store.current?.content).toBe('Remote update')
+    expect(store.editing).toBe(false)
+    expect(store.dirty).toBe(false)
+    expect(store.page.recoverable?.content).toBe('Submitted')
+    // Survives a reload: a fresh store finds the set-aside draft for the page.
+    const reloaded = new WikiStore()
+    vi.mocked(api.document).mockResolvedValueOnce(document('a', 'Remote update', 2))
+    await reloaded.openPage('a')
+    expect(reloaded.editing).toBe(false)
+    reloaded.page.restoreDraft()
+    expect(reloaded.editing).toBe(true)
+    expect(reloaded.draftContent).toBe('Submitted')
+    expect(reloaded.dirty).toBe(true)
+    expect(reloaded.page.recoverable).toBeNull()
+  })
+
+  it('sets a cancelled dirty draft aside instead of destroying it', () => {
+    const store = editingStore()
+    store.cancelEdit()
+    expect(store.editing).toBe(false)
+    expect(store.page.recoverable?.content).toBe('Submitted')
+  })
+})
+
+describe('wiki draft persistence', () => {
+  it('persists a dirty draft to sessionStorage and restores it on load', async () => {
+    const store = editingStore()
+    store.closePage()
+    expect(sessionStorage.getItem('rag.wiki.drafts.v1')).toContain('Submitted')
+    const reloaded = new WikiStore()
+    await reloaded.openPage('a')
+    expect(reloaded.editing).toBe(true)
+    expect(reloaded.dirty).toBe(true)
+    expect(reloaded.draftContent).toBe('Submitted')
+    expect(reloaded.page.conflict).toBeNull()
+  })
+
+  it('flags a restored draft whose page moved on instead of saving it blind', async () => {
+    editingStore().closePage()
+    const reloaded = new WikiStore()
+    vi.mocked(api.document).mockResolvedValueOnce(document('a', 'Remote update', 2))
+    await reloaded.openPage('a')
+    expect(reloaded.draftContent).toBe('Submitted')
+    expect(reloaded.page.conflict?.remote.revision).toBe(2)
+    await reloaded.save()
+    expect(api.putWiki).not.toHaveBeenCalled()
+  })
+
+  it('writes typed text to sessionStorage shortly after a keystroke', () => {
+    vi.useFakeTimers()
+    try {
+      const store = editingStore()
+      store.draftContent = 'Typed'
+      store.markDirty()
+      vi.advanceTimersByTime(300)
+      expect(sessionStorage.getItem('rag.wiki.drafts.v1')).toContain('Typed')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('survives blocked sessionStorage', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('quota')
+    })
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    const store = editingStore()
+    await store.openPage('b')
+    await store.openPage('a')
+    expect(store.draftContent).toBe('Submitted')
+  })
+
+  it('guards beforeunload only while a draft is dirty', async () => {
+    const add = vi.spyOn(window, 'addEventListener')
+    const remove = vi.spyOn(window, 'removeEventListener')
+    const guards = (spy: typeof add | typeof remove) => spy.mock.calls.filter(([type]) => type === 'beforeunload')
+    const store = new WikiStore()
+    store.current = document()
+    store.startEdit()
+    expect(guards(add)).toHaveLength(0)
+    store.draftContent = 'Submitted'
+    store.markDirty()
+    expect(guards(add)).toHaveLength(1)
+    const event = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(true)
+    expect(sessionStorage.getItem('rag.wiki.drafts.v1')).toContain('Submitted')
+    await store.save()
+    expect(guards(remove)).toHaveLength(1)
+    expect(guards(remove)[0]![1]).toBe(guards(add)[0]![1])
   })
 })
 

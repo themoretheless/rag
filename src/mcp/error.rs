@@ -12,7 +12,9 @@ use crate::error::AppError;
 ///
 /// Every error carries `data.code` from [`AppError::code`], so agents can
 /// tell a CAS `CONFLICT` from `INVALID_REQUEST` even though both use the
-/// JSON-RPC `invalid_params` class. `Busy` additionally carries retry hints.
+/// JSON-RPC `invalid_params` class. Failures that are not the caller's
+/// (`Busy`, `Timeout`, `Embeddings`, `Llm`, the store) use `internal_error`,
+/// the class HTTP answers with a 5xx; the retryable ones carry retry hints.
 pub fn mcp_error(err: AppError) -> McpError {
     let code = err.code();
     let data = Some(serde_json::json!({ "code": code }));
@@ -20,12 +22,10 @@ pub fn mcp_error(err: AppError) -> McpError {
         AppError::NotFound(msg) => McpError::resource_not_found(msg, data),
         AppError::Config(msg)
         | AppError::Invalid(msg)
-        | AppError::Timeout(msg)
         | AppError::Chunking(msg)
-        | AppError::Embeddings(msg)
         | AppError::Conflict(msg)
         | AppError::Forbidden(msg) => McpError::invalid_params(msg, data),
-        AppError::Busy(msg) => McpError::internal_error(
+        AppError::Busy(msg) | AppError::Timeout(msg) => McpError::internal_error(
             msg,
             Some(serde_json::json!({
                 "code": code,
@@ -33,7 +33,7 @@ pub fn mcp_error(err: AppError) -> McpError {
                 "retry_after_ms": 1_000,
             })),
         ),
-        AppError::Llm(msg) => McpError::internal_error(msg, data),
+        AppError::Llm(msg) | AppError::Embeddings(msg) => McpError::internal_error(msg, data),
         other => McpError::internal_error(other.to_string(), data),
     }
 }
@@ -48,11 +48,18 @@ mod tests {
         let invalid = mcp_error(AppError::config("bad"));
         assert_eq!(invalid.code, ErrorCode::INVALID_PARAMS);
         let timeout = mcp_error(AppError::timeout("budget"));
-        assert_eq!(timeout.code, ErrorCode::INVALID_PARAMS);
-        assert_eq!(
-            timeout.data.expect("timeout data")["code"],
-            "INVALID_REQUEST"
-        );
+        assert_eq!(timeout.code, ErrorCode::INTERNAL_ERROR);
+        let data = timeout.data.expect("timeout data");
+        assert_eq!(data["code"], "TIMEOUT");
+        assert_eq!(data["retryable"], true);
+        for (upstream, code) in [
+            (AppError::embeddings("x"), "EMBEDDINGS_ERROR"),
+            (AppError::llm("x"), "LLM_ERROR"),
+        ] {
+            let error = mcp_error(upstream);
+            assert_eq!(error.code, ErrorCode::INTERNAL_ERROR);
+            assert_eq!(error.data.expect("upstream data")["code"], code);
+        }
         let missing = mcp_error(AppError::not_found("gone"));
         assert_eq!(missing.code, ErrorCode::RESOURCE_NOT_FOUND);
         let busy = mcp_error(AppError::busy("lane"));

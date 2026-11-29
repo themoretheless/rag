@@ -212,6 +212,44 @@ fn read_only_open_requires_an_existing_file_and_never_creates_parents() {
 }
 
 #[test]
+fn read_only_open_never_renames_legacy_file_names() {
+    let root = tempfile::tempdir().expect("tempdir");
+    let path = root.path().join("legacy.duckdb");
+    let writer = Store::open(&path).expect("create store");
+    writer
+        .upsert_document(&sample_doc("kept", "recovery://kept"))
+        .expect("seed");
+    writer.maintenance().checkpoint().expect("checkpoint");
+    drop(writer);
+    // What a directory written before the file names changed looks like.
+    let manifest = path.join(lin::disk::MANIFEST_FILE);
+    let legacy = path.join("manifest.v2.json");
+    assert!(manifest.is_file(), "fixture must be a DiskV2 directory");
+    std::fs::rename(&manifest, &legacy).expect("legacy name");
+    let listing = |dir: &Path| {
+        let mut names: Vec<_> = std::fs::read_dir(dir)
+            .expect("read dir")
+            .map(|entry| entry.expect("entry").file_name())
+            .collect();
+        names.sort();
+        names
+    };
+    let before = listing(&path);
+
+    let error = match Store::open_read_only(&path) {
+        Ok(_) => panic!("a read-only open must not upgrade the directory"),
+        Err(error) => error,
+    };
+    assert!(error.to_string().contains("legacy file names"), "{error}");
+    assert_eq!(listing(&path), before);
+
+    // The writable open is the one that upgrades; then read-only works.
+    drop(Store::open(&path).expect("writable open upgrades"));
+    assert!(manifest.is_file() && !legacy.exists());
+    Store::open_read_only(&path).expect("read-only after upgrade");
+}
+
+#[test]
 fn read_only_open_supports_queries_rejects_writes_and_preserves_backup_bytes() {
     let root = tempfile::tempdir().expect("tempdir");
     let source = root.path().join("source.duckdb");
@@ -304,6 +342,204 @@ fn read_only_open_rejects_old_schema_without_migrating_it() {
         bytes_before
     );
     assert!(!PathBuf::from(format!("{}.wal", old.display())).exists());
+}
+
+#[test]
+fn writable_open_refuses_a_newer_schema_before_any_ddl() {
+    let root = tempfile::tempdir().expect("tempdir");
+    let path = root.path().join("newer.lin");
+    let newer = i64::from(schema::SCHEMA_VERSION + 1);
+    {
+        let store = Store::open(&path).expect("create current DB");
+        let mut w = store.write().expect("write");
+        w.insert_one(
+            "schema_version",
+            RecBuilder::new()
+                .id(format!("v{newer}"))
+                .i64("version", newer)
+                .str("applied_at", format_ts(Utc::now()))
+                .str("note", "written by a newer build")
+                .build(),
+        )
+        .expect("record newer version");
+        // A collection this build declares; a newer build may have dropped it.
+        w.disk_v2_mut()
+            .expect("disk store")
+            .drop_table("kg_facts")
+            .expect("drop table");
+        w.checkpoint().expect("checkpoint");
+    }
+
+    let error = match Store::open(&path) {
+        Ok(_) => panic!("a newer schema must be refused"),
+        Err(error) => error,
+    };
+    assert!(matches!(error, AppError::Config(_)), "{error}");
+    assert!(error.to_string().contains("newer than"), "{error}");
+
+    // No DDL ran: the dropped collection was not re-created.
+    let backend = crate::db::lin_engine::LinBackend::open_read_only(&path).expect("raw open");
+    let backend = std::sync::RwLock::new(backend);
+    let r = crate::db::lin_engine::read_lock(&backend).expect("read");
+    assert!(!r.has_collection("kg_facts"));
+}
+
+#[test]
+fn update_document_meta_refreshes_the_graph_label_on_a_title_change() {
+    let store = open_temp();
+    let doc = sample_doc("d-title", "file://title.md");
+    store
+        .write_document_atomic(&doc, None, DocumentDerivedWrite::ReplaceChunksAndGraph(&[]))
+        .unwrap();
+    let node = store.find_node_by_document_id("d-title").unwrap().unwrap();
+    assert_eq!(node.label, doc.title);
+
+    store
+        .update_document_meta(
+            "d-title",
+            &DocumentMetaUpdate {
+                title: Some("Renamed Title".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap()
+        .unwrap();
+
+    let node = store.find_node_by_document_id("d-title").unwrap().unwrap();
+    assert_eq!(node.label, "Renamed Title");
+}
+
+#[test]
+fn ops_log_sequence_survives_rows_written_past_the_counter() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    for store in [
+        Store::open(&dir.path().join("ops.lin")).expect("open"),
+        Store::open_in_memory().expect("open_in_memory"),
+    ] {
+        let entry = |op: &str| OpsLogEntry {
+            op: op.into(),
+            message: op.into(),
+            ..Default::default()
+        };
+        for expected in 1..=3 {
+            assert_eq!(
+                store.append_ops_log(&entry("ingest")).unwrap().seq,
+                expected
+            );
+        }
+        assert_eq!(store.next_ops_seq().unwrap(), 4);
+
+        // A row written without the append path (migration, an older build).
+        {
+            let mut w = store.write().unwrap();
+            w.insert_one(
+                "ops_log",
+                RecBuilder::new()
+                    .str("id", "direct")
+                    .i64("seq", 50)
+                    .str("ts", format_ts(Utc::now()))
+                    .str("op", "lint")
+                    .str("message", "direct")
+                    .str("payload_json", "{}")
+                    .build(),
+            )
+            .unwrap();
+        }
+        assert_eq!(store.next_ops_seq().unwrap(), 51);
+        assert_eq!(store.append_ops_log(&entry("wiki_write")).unwrap().seq, 51);
+        assert_eq!(store.append_ops_log(&entry("ingest")).unwrap().seq, 52);
+
+        // Newest first across the gap between 3 and 50.
+        let seqs = |rows: Vec<OpsLogEntry>| rows.iter().map(|row| row.seq).collect::<Vec<_>>();
+        assert_eq!(seqs(store.list_recent_ops(3).unwrap()), vec![52, 51, 50]);
+        assert_eq!(
+            seqs(store.list_recent_ops(100).unwrap()),
+            vec![52, 51, 50, 3, 2, 1]
+        );
+        assert_eq!(seqs(store.memories_filed_away(3).unwrap()), vec![52, 51, 3]);
+        assert_eq!(store.get_ops_log_by_seq(50).unwrap().unwrap().id, "direct");
+        assert!(store.get_ops_log_by_seq(4).unwrap().is_none());
+    }
+}
+
+#[test]
+fn revision_history_is_unlimited_by_default_and_trimmed_when_configured() {
+    let revisions_after_six_writes = |keep: Option<usize>| {
+        let store = open_temp();
+        if let Some(keep) = keep {
+            store.set_document_revision_retention(keep).unwrap();
+        }
+        let mut doc = sample_doc("d-history", "file://history.md");
+        for round in 1..=6 {
+            doc.content = format!("body {round}");
+            doc.content_hash = None;
+            store.upsert_document(&doc).unwrap();
+        }
+        // An untouched document keeps its history whatever the limit.
+        assert_eq!(
+            store.get_document("d-history").unwrap().unwrap().revision,
+            6
+        );
+        store
+            .list_document_revisions("d-history")
+            .unwrap()
+            .iter()
+            .map(|revision| revision.revision)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(revisions_after_six_writes(None), vec![5, 4, 3, 2, 1]);
+    assert_eq!(revisions_after_six_writes(Some(0)), vec![5, 4, 3, 2, 1]);
+    assert_eq!(revisions_after_six_writes(Some(2)), vec![5, 4]);
+}
+
+#[test]
+fn re_embedding_stores_only_the_binary_vector() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let path = dir.path().join("reembed.lin");
+    {
+        let store = Store::open(&path).expect("open");
+        let doc = sample_doc("d-vec", "file://vec.md");
+        store.upsert_document(&doc).unwrap();
+        store
+            .insert_chunks(&[Chunk {
+                id: "c-vec".into(),
+                document_id: doc.id.clone(),
+                chunk_index: 0,
+                content: "vector text".into(),
+                embedding: vec![1.0, 0.0],
+                char_start: 0,
+                char_end: 11,
+                metadata_json: "{}".into(),
+            }])
+            .unwrap();
+        let document = store.get_document("d-vec").unwrap().unwrap();
+        let chunks = store.list_chunks_for_document("d-vec").unwrap();
+        store
+            .update_chunk_embeddings_atomic(
+                "d-vec",
+                document.revision,
+                &chunks,
+                &[vec![0.0, 1.0]],
+                None,
+            )
+            .unwrap();
+        let r = store.read().unwrap();
+        let row = r.get_by_id("chunks", "c-vec").unwrap().unwrap();
+        assert_eq!(
+            crate::db::lin_engine::cell_str(&row, "embedding_json"),
+            None
+        );
+    }
+
+    let reopened = Store::open(&path).expect("reopen");
+    let chunks = reopened.list_chunks_for_document("d-vec").unwrap();
+    assert_eq!(chunks.len(), 1);
+    let embedding = &chunks[0].embedding;
+    assert_eq!(embedding.len(), 2);
+    assert!(
+        embedding[0].abs() < 0.05 && (embedding[1] - 1.0).abs() < 0.05,
+        "{embedding:?}"
+    );
 }
 
 #[test]

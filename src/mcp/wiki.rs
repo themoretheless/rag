@@ -453,6 +453,8 @@ impl RagServer {
         let mode =
             retrieval::resolve_search_mode(params.mode.as_deref(), self.config.default_search_mode)
                 .map_err(Self::map_err)?;
+        let started = std::time::Instant::now();
+        let budget = std::time::Duration::from_millis(retrieval::DEFAULT_SEARCH_TIMEOUT_MS);
         let corpus_guard = acquire_corpus_search_guard(&self.store, mode).map_err(Self::map_err)?;
 
         if matches!(mode, SearchMode::Vec | SearchMode::Hybrid) {
@@ -480,11 +482,15 @@ impl RagServer {
             .or(Some(self.config.max_chunks_per_doc));
 
         let query_embedding = if matches!(mode, SearchMode::Vec | SearchMode::Hybrid) {
-            let query_vecs = self
-                .embedder
-                .embed(std::slice::from_ref(&params.query))
-                .await
-                .map_err(mcp_error)?;
+            // The corpus guard is held: a stalled provider must not hold it too.
+            let query_vecs = tokio::time::timeout(
+                budget,
+                self.embedder.embed(std::slice::from_ref(&params.query)),
+            )
+            .await
+            .map_err(|_| AppError::timeout("search timeout budget exceeded during embedding"))
+            .and_then(|vectors| vectors)
+            .map_err(mcp_error)?;
             let emb = query_vecs.into_iter().next().ok_or_else(|| {
                 McpError::internal_error("embedder returned no vector for query", None)
             })?;
@@ -505,7 +511,8 @@ impl RagServer {
             min_score: params.min_score,
             diversity,
             max_chunks_per_document,
-            max_context_tokens,
+            // With a reranker the budget is applied after it has seen the pool.
+            max_context_tokens: max_context_tokens.filter(|_| reranker.is_none()),
             fts_stemmer: self.config.fts_stemmer.clone(),
             ..SearchQuery::default()
         };
@@ -522,6 +529,7 @@ impl RagServer {
                     hits,
                     top_k,
                     max_context_tokens,
+                    budget.saturating_sub(started.elapsed()),
                 )
                 .await
             }

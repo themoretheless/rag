@@ -29,6 +29,8 @@ const META_CHUNKS_GENERATION: &str = "fts_chunks_generation";
 const META_INDEX_GENERATION: &str = "fts_index_generation";
 const META_REBUILD_COUNT: &str = "fts_rebuild_count";
 const META_FORCE_REBUILD: &str = "fts_force_rebuild";
+/// `"<text generation>:<chunks generation>"`, see [`lexical_generation`].
+const META_LEXICAL_GENERATION: &str = "fts_lexical_generation";
 const DEFAULT_STEMMER: &str = "porter";
 const SNIPPET_CHARS: usize = 240;
 
@@ -171,7 +173,8 @@ const ENGLISH_STOPWORDS: &[&str] = &[
 /// Which lexical backend is active after [`ensure_fts`] / [`reindex`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FtsBackend {
-    /// Okapi BM25 lexical index (`lin_bm25`; `DuckDbBm25` name retained for public API compat).
+    /// Okapi BM25 lexical index over `lin` (`lin_bm25` on the wire and in `meta`). The
+    /// variant keeps its pre-`lin` name because it is public API.
     DuckDbBm25,
     /// Rust term-frequency fallback.
     TermFrequency,
@@ -481,10 +484,14 @@ pub(crate) fn mark_embeddings_changed_for<S: AsRef<str>>(
     document_ids: Option<&[S]>,
 ) -> Result<u64> {
     let fts_was_clean = !fts_generation_state(w)?.dirty;
+    let lexical = lexical_generation(w)?;
     let next = match document_ids {
         Some(ids) => mark_chunks_changed_for(w, ids)?,
         None => mark_fts_dirty(w)?,
     };
+    // Chunk ids and text are unchanged, so the BM25 index built for `lexical`
+    // stays valid at chunk generation `next`.
+    upsert_meta(w, META_LEXICAL_GENERATION, &format!("{lexical}:{next}"))?;
     if fts_was_clean {
         upsert_meta(w, META_INDEX_GENERATION, &next.to_string())?;
     }
@@ -494,6 +501,26 @@ pub(crate) fn mark_embeddings_changed_for<S: AsRef<str>>(
 /// Read only the source chunk generation.
 pub fn chunks_generation(r: &impl LinReader) -> Result<u64> {
     Ok(read_u64_meta(r, META_CHUNKS_GENERATION)?.unwrap_or(0))
+}
+
+/// Generation of the chunk ids and text the BM25 index is built from.
+///
+/// It equals [`chunks_generation`] unless the writes since the last text change
+/// touched embeddings only. Those record `"<text generation>:<chunks generation>"`
+/// in `meta`; the record counts only while its chunks generation is the current
+/// one, so a writer that advances the chunk generation without updating it (any
+/// text change, or an older build) falls back to the chunk generation.
+pub(crate) fn lexical_generation(r: &impl LinReader) -> Result<u64> {
+    let chunks = chunks_generation(r)?;
+    if let Some(raw) = get_meta(r, META_LEXICAL_GENERATION)?
+        && let Some((text, recorded_at)) = raw.split_once(':')
+        && let (Ok(text), Ok(recorded_at)) = (text.parse::<u64>(), recorded_at.parse::<u64>())
+        && recorded_at == chunks
+        && text <= chunks
+    {
+        return Ok(text);
+    }
+    Ok(chunks)
 }
 
 /// Generation gap between source chunks and the derived FTS index.
@@ -650,11 +677,6 @@ pub fn probe_ready(r: &impl LinReader) -> bool {
     fts_index_present(r)
 }
 
-/// Compatibility shim: `lin` has built-in lexical indexing without external dynamic extensions.
-pub fn load_fts_extension(_r: &impl LinReader) -> bool {
-    true
-}
-
 // ============================================================================
 // Process-local + Zero-Heap Out-of-Core Mmap Okapi BM25 Inverted Index
 // ============================================================================
@@ -727,14 +749,21 @@ fn legacy_bm25_v2_bin_path(db_dir: &std::path::Path, stemmer: &str) -> std::path
     db_dir.join(format!("bm25_{safe_stemmer}.v2.bin"))
 }
 
+/// Build the index from `eng` and publish it at its final path. lin writes a
+/// temporary file, syncs it and renames it over the destination, so a reader
+/// never opens a partial index.
 fn build_mmap_bm25_on_disk(
-    r: &impl LinReader,
-    db_dir: &std::path::Path,
+    eng: &lin::disk::DiskEngine,
     generation: u64,
     stemmer: &str,
+    store_key: usize,
 ) -> Result<lin::disk::MmapBm25Index> {
+    #[cfg(test)]
+    build_probe::on_build(store_key);
+    #[cfg(not(test))]
+    let _ = store_key;
     let mut builder = lin::disk::MmapBm25Builder::new(generation);
-    r.scan_each_projected("chunks", &["id", "content"], |row| {
+    eng.scan_projected("chunks", Some(&["id", "content"]), |row| {
         let Some(chunk_id) = cell_str(row, "id") else {
             return Ok(true);
         };
@@ -743,6 +772,7 @@ fn build_mmap_bm25_on_disk(
         builder.add_document(chunk_id, &terms);
         Ok(true)
     })?;
+    let db_dir = eng.dir();
     let dst = bm25_v3_mmap_path(db_dir, stemmer);
     let idx = builder.finish_to_file(&dst)?;
     // Clean up obsolete heap-deserialized v2 file if present so disk space is reclaimed!
@@ -849,60 +879,22 @@ fn store_cache_key(store: &Store) -> usize {
     store.backend_key()
 }
 
-fn get_or_open_mmap_bm25(
-    store: &Store,
-    r: &impl LinReader,
-    eng: &lin::disk::DiskEngine,
-    generation: u64,
+fn cached_mmap_bm25(key: usize, generation: u64, stemmer: &str) -> Option<Arc<CachedMmapBm25>> {
+    let cache = BM25_MMAP_CACHE.read().ok()?;
+    cache
+        .get(&key)
+        .filter(|existing| existing.index.generation == generation && existing.stemmer == stemmer)
+        .map(Arc::clone)
+}
+
+fn cache_mmap_bm25(
+    key: usize,
     stemmer: &str,
-) -> Result<Option<Arc<CachedMmapBm25>>> {
-    let key = store_cache_key(store);
-    if let Ok(cache) = BM25_MMAP_CACHE.read()
-        && let Some(existing) = cache.get(&key)
-        && existing.index.generation == generation
-        && existing.stemmer == stemmer
-    {
-        return Ok(Some(Arc::clone(existing)));
-    }
-
-    let v3_path = bm25_v3_mmap_path(eng.dir(), stemmer);
-    if let Some(opened) = lin::disk::MmapBm25Index::open_if_valid(&v3_path, generation) {
-        let handle = Arc::new(CachedMmapBm25 {
-            stemmer: stemmer.to_string(),
-            index: opened,
-        });
-        if let Ok(mut cache) = BM25_MMAP_CACHE.write() {
-            if cache.len() > 64 {
-                cache.clear();
-            }
-            cache.insert(key, Arc::clone(&handle));
-        }
-        return Ok(Some(handle));
-    }
-
-    if eng.is_read_only() {
-        return Ok(None);
-    }
-
-    // Singleflight per-store build so concurrent readers never build the same `.v3.mmap` twice!
-    let _build_guard = BM25_MMAP_BUILD_LOCKS[(key >> 4) & 15]
-        .lock()
-        .unwrap_or_else(|e| e.into_inner());
-    if let Ok(cache) = BM25_MMAP_CACHE.read()
-        && let Some(existing) = cache.get(&key)
-        && existing.index.generation == generation
-        && existing.stemmer == stemmer
-    {
-        return Ok(Some(Arc::clone(existing)));
-    }
-    let idx = if let Some(opened) = lin::disk::MmapBm25Index::open_if_valid(&v3_path, generation) {
-        opened
-    } else {
-        build_mmap_bm25_on_disk(r, eng.dir(), generation, stemmer)?
-    };
+    index: lin::disk::MmapBm25Index,
+) -> Arc<CachedMmapBm25> {
     let handle = Arc::new(CachedMmapBm25 {
         stemmer: stemmer.to_string(),
-        index: idx,
+        index,
     });
     if let Ok(mut cache) = BM25_MMAP_CACHE.write() {
         if cache.len() > 64 {
@@ -910,7 +902,71 @@ fn get_or_open_mmap_bm25(
         }
         cache.insert(key, Arc::clone(&handle));
     }
-    Ok(Some(handle))
+    handle
+}
+
+/// What [`current_mmap_bm25`] found under the store read lock.
+enum MmapBm25Lookup {
+    /// Not a `DiskEngine` store.
+    NotDisk,
+    Ready(Arc<CachedMmapBm25>),
+    /// Read-only store without a current index file.
+    Unavailable,
+    /// The index for this lexical generation has to be built from this view.
+    Missing(u64, Box<lin::disk::DiskEngine>),
+}
+
+/// The cached or on-disk index for the current lexical generation. Holds the
+/// store read lock only for the lookup; with `want_view`, a missing index comes
+/// back with a point-in-time view of the engine to build it from.
+fn current_mmap_bm25(store: &Store, stemmer: &str, want_view: bool) -> Result<MmapBm25Lookup> {
+    let key = store_cache_key(store);
+    let r = store.read()?;
+    let Some(eng) = r.disk_v2() else {
+        return Ok(MmapBm25Lookup::NotDisk);
+    };
+    let generation = lexical_generation(&r)?;
+    if let Some(existing) = cached_mmap_bm25(key, generation, stemmer) {
+        return Ok(MmapBm25Lookup::Ready(existing));
+    }
+    let v3_path = bm25_v3_mmap_path(eng.dir(), stemmer);
+    if let Some(opened) = lin::disk::MmapBm25Index::open_if_valid(&v3_path, generation) {
+        return Ok(MmapBm25Lookup::Ready(cache_mmap_bm25(key, stemmer, opened)));
+    }
+    if eng.is_read_only() || !want_view {
+        return Ok(MmapBm25Lookup::Unavailable);
+    }
+    Ok(MmapBm25Lookup::Missing(
+        generation,
+        Box::new(eng.snapshot_view()),
+    ))
+}
+
+/// Open, or build, the `mmap` BM25 index for the current lexical generation.
+///
+/// The build scans and tokenizes every chunk, so it runs on a point-in-time view
+/// of the engine with the store lock released: writers are not blocked for its
+/// duration. Must not be called with the store lock held. `None` when the store
+/// is not a `DiskEngine` store, or is read-only without a current index file.
+fn prepare_mmap_bm25(store: &Store, stemmer: &str) -> Result<Option<Arc<CachedMmapBm25>>> {
+    match current_mmap_bm25(store, stemmer, false)? {
+        MmapBm25Lookup::NotDisk => return Ok(None),
+        MmapBm25Lookup::Ready(handle) => return Ok(Some(handle)),
+        MmapBm25Lookup::Unavailable | MmapBm25Lookup::Missing(..) => {}
+    }
+    let key = store_cache_key(store);
+    // Singleflight per-store build so concurrent readers never build the same `.v3.mmap` twice!
+    // Taken before the store lock and never under it.
+    let _build_guard = BM25_MMAP_BUILD_LOCKS[(key >> 4) & 15]
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    let (generation, view) = match current_mmap_bm25(store, stemmer, true)? {
+        MmapBm25Lookup::NotDisk | MmapBm25Lookup::Unavailable => return Ok(None),
+        MmapBm25Lookup::Ready(handle) => return Ok(Some(handle)),
+        MmapBm25Lookup::Missing(generation, view) => (generation, view),
+    };
+    let index = build_mmap_bm25_on_disk(&view, generation, stemmer, key)?;
+    Ok(Some(cache_mmap_bm25(key, stemmer, index)))
 }
 
 fn get_or_build_ram_bm25_index(
@@ -940,31 +996,19 @@ fn get_or_build_ram_bm25_index(
 
 /// Persist the zero-heap `mmap` Okapi BM25 inverted index on disk (`<db_dir>/bm25_<stemmer>.v3.mmap`) if backed by `DiskEngineV2`.
 pub fn persist_bm25_disk_cache(store: &Store, stemmer: &str) -> Result<bool> {
-    let r = store.read()?;
-    let Some(eng) = r.disk_v2() else {
+    let clean_stemmer = sanitize_stemmer(stemmer);
+    let Some(_handle) = prepare_mmap_bm25(store, &clean_stemmer)? else {
         return Ok(false);
     };
-    if eng.is_read_only() {
-        return Ok(false);
-    }
-    let clean_stemmer = sanitize_stemmer(stemmer);
-    let generation = chunks_generation(&r)?;
-    let v3_path = bm25_v3_mmap_path(eng.dir(), &clean_stemmer);
-    let idx = if let Some(valid) = lin::disk::MmapBm25Index::open_if_valid(&v3_path, generation) {
+    let r = store.read()?;
+    if let Some(eng) = r.disk_v2() {
+        if eng.is_read_only() {
+            return Ok(false);
+        }
         let old_v2 = legacy_bm25_v2_bin_path(eng.dir(), &clean_stemmer);
         if old_v2.exists() {
             let _ = std::fs::remove_file(old_v2);
         }
-        valid
-    } else {
-        build_mmap_bm25_on_disk(&r, eng.dir(), generation, &clean_stemmer)?
-    };
-    let handle = Arc::new(CachedMmapBm25 {
-        stemmer: clean_stemmer,
-        index: idx,
-    });
-    if let Ok(mut cache) = BM25_MMAP_CACHE.write() {
-        cache.insert(store_cache_key(store), handle);
     }
     Ok(true)
 }
@@ -998,7 +1042,7 @@ pub fn search_bm25_with_stemmer(
 
     // Fast concurrent read check first! If the index is already clean and stemmer matches,
     // we never even acquire the write lock!
-    let (state, generation) = {
+    let state = {
         let r = store.read()?;
         let preferred = stemmer
             .map(sanitize_stemmer)
@@ -1010,36 +1054,41 @@ pub fn search_bm25_with_stemmer(
             && let Some(ref st) = cur_status
             && st.stemmer == preferred
         {
-            (st.clone(), gen_state.chunks_generation)
+            st.clone()
         } else {
             drop(r);
             // Upgrade to singleflight write lock only when dirty or uninitialized
             match store.write() {
-                Ok(mut w) => {
-                    let st = refresh_fts_if_stale_with_stemmer(&mut w, &preferred)?;
-                    let g = chunks_generation(&w)?;
-                    (st, g)
-                }
+                Ok(mut w) => refresh_fts_if_stale_with_stemmer(&mut w, &preferred)?,
                 Err(_) => {
                     // Read-only store (`open_read_only`): score directly without mutating meta!
-                    let r2 = store.read()?;
-                    let g = chunks_generation(&r2)?;
-                    let st = cur_status.unwrap_or(FtsState {
+                    cur_status.unwrap_or(FtsState {
                         backend: FtsBackend::DuckDbBm25,
                         stemmer: preferred,
-                    });
-                    (st, g)
+                    })
                 }
             }
         }
     };
 
-    let r = store.read()?;
     match state.backend {
         FtsBackend::DuckDbBm25 => {
-            search_lin_bm25(store, &r, query, top_k, filters, generation, &state.stemmer)
+            // Before the read lock below: a rebuild must not block writers.
+            let prepared = prepare_mmap_bm25(store, &state.stemmer)?;
+            let r = store.read()?;
+            let generation = lexical_generation(&r)?;
+            search_lin_bm25(
+                store,
+                &r,
+                query,
+                top_k,
+                filters,
+                generation,
+                &state.stemmer,
+                prepared,
+            )
         }
-        FtsBackend::TermFrequency => search_tf(&r, query, top_k, filters),
+        FtsBackend::TermFrequency => search_tf(&store.read()?, query, top_k, filters),
     }
 }
 
@@ -1333,6 +1382,11 @@ fn hydrate_bm25_hits(
     Ok(hits)
 }
 
+/// `generation` is the lexical generation read under `r`; `prepared` is the index
+/// from [`prepare_mmap_bm25`]. A write between the two leaves `prepared` one step
+/// behind `r`, which only hides that write from this query: hits are hydrated
+/// from `r`, and ids that are gone are skipped.
+#[allow(clippy::too_many_arguments)]
 fn search_lin_bm25(
     store: &Store,
     r: &impl LinReader,
@@ -1341,12 +1395,13 @@ fn search_lin_bm25(
     filters: &LexFilters,
     generation: u64,
     stemmer: &str,
+    prepared: Option<Arc<CachedMmapBm25>>,
 ) -> Result<Vec<SearchHit>> {
     if top_k == 0 {
         return Ok(Vec::new());
     }
     if let Some(eng) = r.disk_v2()
-        && let Some(mmap_handle) = get_or_open_mmap_bm25(store, r, eng, generation, stemmer)?
+        && let Some(mmap_handle) = prepared
     {
         let mut q_terms = stem_and_filter_tokens(query, stemmer);
         q_terms.sort();
@@ -1362,7 +1417,7 @@ fn search_lin_bm25(
                 r,
                 eng,
                 &mmap_handle.index,
-                generation,
+                mmap_handle.index.generation,
                 filters,
             )?
         {
@@ -1908,6 +1963,39 @@ fn make_snippet(content: &str, max_chars: usize) -> String {
     format!("{s}...")
 }
 
+/// Test-only observation of physical BM25 index builds.
+#[cfg(test)]
+mod build_probe {
+    use std::cell::RefCell;
+    use std::collections::HashMap;
+    use std::sync::{LazyLock, Mutex};
+
+    static BUILDS: LazyLock<Mutex<HashMap<usize, u64>>> =
+        LazyLock::new(|| Mutex::new(HashMap::new()));
+
+    thread_local! {
+        /// Runs on the building thread while the build is in progress.
+        static DURING_BUILD: RefCell<Option<Box<dyn Fn()>>> = const { RefCell::new(None) };
+    }
+
+    pub fn on_build(store_key: usize) {
+        *BUILDS.lock().unwrap().entry(store_key).or_insert(0) += 1;
+        DURING_BUILD.with(|hook| {
+            if let Some(hook) = hook.borrow().as_ref() {
+                hook();
+            }
+        });
+    }
+
+    pub fn builds(store_key: usize) -> u64 {
+        BUILDS.lock().unwrap().get(&store_key).copied().unwrap_or(0)
+    }
+
+    pub fn set_during_build(hook: Option<Box<dyn Fn()>>) {
+        DURING_BUILD.with(|slot| *slot.borrow_mut() = hook);
+    }
+}
+
 /// Test-only fault injection for derived-index finalization.
 #[cfg(any(test, feature = "testkit"))]
 #[doc(hidden)]
@@ -2261,6 +2349,235 @@ mod tests {
         let after = lifecycle(&store);
         assert!(!after.dirty);
         assert_eq!(after.rebuild_count, before.rebuild_count + 1);
+    }
+
+    #[test]
+    fn index_build_does_not_hold_the_store_lock() {
+        let (_dir, store) = open_store();
+        seed_docs(&store);
+        let written = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        {
+            let store = store.clone();
+            let written = std::sync::Arc::clone(&written);
+            build_probe::set_during_build(Some(Box::new(move || {
+                let (done_tx, done_rx) = std::sync::mpsc::channel();
+                let store = store.clone();
+                std::thread::spawn(move || {
+                    let mut w = store.write().unwrap();
+                    upsert_meta(&mut *w, "written_during_bm25_build", "1").unwrap();
+                    let _ = done_tx.send(());
+                });
+                let finished = done_rx
+                    .recv_timeout(std::time::Duration::from_secs(5))
+                    .is_ok();
+                written.store(finished, std::sync::atomic::Ordering::SeqCst);
+            })));
+        }
+        let hits = search_bm25(&store, "cat", 10, &LexFilters::default());
+        build_probe::set_during_build(None);
+        assert!(!hits.unwrap().is_empty());
+        assert_eq!(build_probe::builds(store_cache_key(&store)), 1);
+        assert!(
+            written.load(std::sync::atomic::Ordering::SeqCst),
+            "a writer must get the store lock while the index is being built"
+        );
+    }
+
+    #[test]
+    fn embedding_only_update_keeps_the_lexical_index() {
+        let (_dir, store) = open_store();
+        seed_docs(&store);
+        let key = store_cache_key(&store);
+        assert!(
+            !search_bm25(&store, "cat", 10, &LexFilters::default())
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(build_probe::builds(key), 1);
+
+        let generation_before = lifecycle(&store).chunks_generation;
+        let document = store.get_document("d1").unwrap().unwrap();
+        let chunks = store.list_chunks_for_document(&document.id).unwrap();
+        let vectors = vec![vec![1.0; 4]; chunks.len()];
+        store
+            .update_chunk_embeddings_atomic(
+                &document.id,
+                document.revision,
+                &chunks,
+                &vectors,
+                None,
+            )
+            .unwrap();
+        assert!(lifecycle(&store).chunks_generation > generation_before);
+
+        let hits = search_bm25(&store, "cat", 10, &LexFilters::default()).unwrap();
+        assert!(hits.iter().any(|hit| hit.chunk_id == "c1"));
+        assert_eq!(build_probe::builds(key), 1, "re-embedding must not rebuild");
+        // A reopened process finds the same file valid.
+        clear_bm25_ram_cache_for_store(&store);
+        assert!(
+            !search_bm25(&store, "cat", 10, &LexFilters::default())
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(build_probe::builds(key), 1);
+
+        let content = "A quokka is a small marsupial.";
+        store
+            .insert_chunks(&[Chunk {
+                id: "c5".into(),
+                document_id: "d1".into(),
+                chunk_index: 2,
+                content: content.into(),
+                embedding: vec![0.0; 4],
+                char_start: 0,
+                char_end: content.len() as i32,
+                metadata_json: "{}".into(),
+            }])
+            .unwrap();
+        let hits = search_bm25(&store, "quokka", 10, &LexFilters::default()).unwrap();
+        assert!(hits.iter().any(|hit| hit.chunk_id == "c5"));
+        assert_eq!(build_probe::builds(key), 2, "a text change must rebuild");
+    }
+
+    /// Timing baseline for lexical search right after a write (A-06). Run with
+    /// `cargo test -p rag-store-duckdb --lib -- --ignored timing_search_after_write --nocapture`.
+    #[test]
+    #[ignore = "timing baseline; run explicitly"]
+    fn timing_search_after_write() {
+        const DOCS: usize = 2_000;
+        const CHUNKS_PER_DOC: usize = 4;
+        const ROUNDS: usize = 7;
+        const WORDS: &[&str] = &[
+            "storage", "engine", "vector", "lexical", "index", "segment", "commit", "replay",
+            "snapshot", "manifest", "revision", "document", "chunk", "graph", "wiki", "search",
+        ];
+        let (_dir, store) = open_store();
+        let now = Utc::now();
+        for doc in 0..DOCS {
+            let id = format!("doc-{doc}");
+            store
+                .upsert_document(&Document {
+                    id: id.clone(),
+                    uri: format!("file://{id}.md"),
+                    title: id.clone(),
+                    content: id.clone(),
+                    metadata_json: "{}".into(),
+                    created_at: now,
+                    updated_at: now,
+                    ..Default::default()
+                })
+                .unwrap();
+            let chunks: Vec<Chunk> = (0..CHUNKS_PER_DOC)
+                .map(|idx| {
+                    let content = (0..60)
+                        .map(|w| WORDS[(doc * 7 + idx * 3 + w * 5) % WORDS.len()])
+                        .collect::<Vec<_>>()
+                        .join(" ");
+                    Chunk {
+                        id: format!("{id}-{idx}"),
+                        document_id: id.clone(),
+                        chunk_index: idx as i32,
+                        char_start: 0,
+                        char_end: content.len() as i32,
+                        content,
+                        embedding: vec![0.5; 32],
+                        metadata_json: "{}".into(),
+                    }
+                })
+                .collect();
+            store.insert_chunks(&chunks).unwrap();
+        }
+        let search = || {
+            let started = std::time::Instant::now();
+            let hits =
+                search_bm25(&store, "snapshot manifest", 10, &LexFilters::default()).unwrap();
+            assert!(!hits.is_empty());
+            started.elapsed().as_secs_f64() * 1000.0
+        };
+        let median = |mut samples: Vec<f64>| {
+            samples.sort_by(f64::total_cmp);
+            samples[samples.len() / 2]
+        };
+        search();
+
+        let warm = median((0..ROUNDS).map(|_| search()).collect());
+        let after_text_write = median(
+            (0..ROUNDS)
+                .map(|round| {
+                    let content = format!("quokka marsupial note {round}");
+                    store
+                        .insert_chunks(&[Chunk {
+                            id: format!("extra-{round}"),
+                            document_id: "doc-0".into(),
+                            chunk_index: (CHUNKS_PER_DOC + round) as i32,
+                            char_start: 0,
+                            char_end: content.len() as i32,
+                            content,
+                            embedding: vec![0.5; 32],
+                            metadata_json: "{}".into(),
+                        }])
+                        .unwrap();
+                    search()
+                })
+                .collect(),
+        );
+        let after_reembed = median(
+            (0..ROUNDS)
+                .map(|round| {
+                    let document = store.get_document("doc-1").unwrap().unwrap();
+                    let chunks = store.list_chunks_for_document(&document.id).unwrap();
+                    let vectors = vec![vec![0.25 + round as f32 * 0.01; 32]; chunks.len()];
+                    store
+                        .update_chunk_embeddings_atomic(
+                            &document.id,
+                            document.revision,
+                            &chunks,
+                            &vectors,
+                            None,
+                        )
+                        .unwrap();
+                    search()
+                })
+                .collect(),
+        );
+        // A write issued while another thread's search is rebuilding the index.
+        let write_during_rebuild = median(
+            (0..ROUNDS)
+                .map(|round| {
+                    let extra = |tag: &str| {
+                        let content = format!("wombat burrow {tag} {round}");
+                        Chunk {
+                            id: format!("{tag}-{round}"),
+                            document_id: "doc-2".into(),
+                            chunk_index: 100 + round as i32,
+                            char_start: 0,
+                            char_end: content.len() as i32,
+                            content,
+                            embedding: vec![0.5; 32],
+                            metadata_json: "{}".into(),
+                        }
+                    };
+                    store.insert_chunks(&[extra("stale")]).unwrap();
+                    let searcher = {
+                        let store = store.clone();
+                        std::thread::spawn(move || {
+                            search_bm25(&store, "snapshot", 10, &LexFilters::default()).unwrap()
+                        })
+                    };
+                    std::thread::sleep(std::time::Duration::from_millis(50));
+                    let started = std::time::Instant::now();
+                    store.insert_chunks(&[extra("during")]).unwrap();
+                    let elapsed = started.elapsed().as_secs_f64() * 1000.0;
+                    searcher.join().unwrap();
+                    elapsed
+                })
+                .collect(),
+        );
+        println!(
+            "timing_search_after_write: chunks={} warm={warm:.1} ms after_text_write={after_text_write:.1} ms after_reembed={after_reembed:.1} ms write_during_rebuild={write_during_rebuild:.1} ms (median of {ROUNDS})",
+            DOCS * CHUNKS_PER_DOC
+        );
     }
 
     #[test]

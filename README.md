@@ -140,6 +140,7 @@ parity) stay in [Limitations](#limitations-honest) and the parity doc.
 | `RAG_HTTP_ALLOW_REMOTE` | `false` | Required, together with at least one role token, for a non-loopback bind; startup is refused without them |
 | `RAG_HTTP_{READ,WRITE,ADMIN}_TOKEN` | (unset) | Bearer credentials per role. With none configured only a loopback bind starts, and every local caller is admin — see [AUTHENTICATION.md](docs/AUTHENTICATION.md) |
 | `RAG_HTTP_ALLOWED_HOSTS` | loopback names/addresses; concrete bind IP | Comma-separated extra Host names/IPs accepted by mounted `/mcp`; wildcard binds require every remote MCP authority explicitly |
+| `RAG_HTTP_ALLOWED_ORIGINS` | dev web UI (`http://127.0.0.1:5174`, `http://localhost:5174`) when a token is required; none otherwise | Comma-separated browser origins, besides the gateway's own, that may call the gateway. A request whose `Origin` is neither the gateway's own nor listed is answered `403 CROSS_ORIGIN`; requests without `Origin` (CLI, egui, agents) are unaffected. Setting it replaces the default. A `POST` must carry `Content-Type: application/json` or an `Authorization` header (`415 CONTENT_TYPE_REQUIRED` otherwise) |
 | `RAG_EMBEDDING_PROVIDER` | `mock` | `mock` \| `openai` \| `openai_compat` \| `ollama` |
 | `RAG_EMBEDDING_BASE_URL` | OpenAI `https://api.openai.com/v1`; Ollama `http://127.0.0.1:11434` | API root (native Ollama or OpenAI-compatible `/v1`) |
 | `RAG_EMBEDDING_API_KEY` | (empty; local defaults to `ollama`) | Required when `provider=openai` against non-local hosts |
@@ -156,10 +157,12 @@ parity) stay in [Limitations](#limitations-honest) and the parity doc.
 | `RAG_DEFAULT_SEARCH_MODE` | `vec` | `vec` \| `lex` \| `hybrid` |
 | `RAG_INGEST_ROOTS` | (empty) | Comma-separated path allowlist for `ingest_file`. **Empty refuses all file paths** |
 | `RAG_INGEST_URL_ALLOW` | (empty) | Comma-separated host allowlist for `ingest_url` (`*.example.com` matches subdomains). **Empty disables `ingest_url`** |
+| `RAG_INGEST_URL_ALLOW_PRIVATE` | `false` | Let `ingest_url` reach loopback, link-local and private addresses. Off: such a host is refused as a literal address and after DNS resolution, on the first URL and on every redirect |
 | `RAG_INGEST_URL_TIMEOUT_SECS` | `30` | HTTP timeout for `ingest_url` fetches |
 | `RAG_INGEST_URL_MAX_BYTES` | `10485760` | Max response bytes accepted by `ingest_url` (10 MiB) |
 | `RAG_REEMBED_BATCH` | `100` | Documents re-embedded per migration batch; batches are resumable, repeat until `reembed_status` shows zero pending |
 | `RAG_CHECKPOINT_ON_START` | `true` | Flush and validate DuckDB WAL before serving |
+| `RAG_DOCUMENT_REVISION_RETENTION` | `0` | Superseded revisions kept per document; `0` keeps all. Older ones are deleted when the document is next written |
 | `RAG_WAL_WARN_BYTES` | `268435456` | Doctor warning threshold for an uncheckpointed WAL |
 | `RAG_AUTO_BACKUP_DIR` | (empty/off) | Directory for periodic checkpointed snapshots |
 | `RAG_AUTO_BACKUP_INTERVAL_SECS` | `86400` | Minimum age before the next automatic snapshot |
@@ -765,7 +768,11 @@ snapshot, Library pagination reuses only applied filters, and Wiki backlinks are
 project-scoped with transport/database errors shown distinctly from a successful
 empty result. Verified backups have a dedicated 30-minute client timeout.
 Snapshot mode is topology-only; `--db` is an exclusive read-only Wiki/Connections
-inspection mode and must not run beside the gateway. All native Wiki writes go
+inspection mode and must not run beside the gateway. Before opening, `--db`
+asks `http://127.0.0.1:7432/health` (or the address in `RAG_HTTP_BIND`) and
+refuses when a server answers, unless that server reports a different database.
+The read-only open never renames files; a directory that still has legacy file
+names must be opened once by the server. All native Wiki writes go
 through the one-writer HTTP gateway.
 
 Short usage: [`docs/EGUI_USAGE.md`](docs/EGUI_USAGE.md). Design: [`docs/EGUI_GRAPH_VIEW.md`](docs/EGUI_GRAPH_VIEW.md).

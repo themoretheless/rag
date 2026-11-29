@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { usePoll } from '@/lib/poll'
+  import { createPollTask, usePoll } from '@/lib/poll'
   import { fmtBytes, fmtMs } from '@/lib/format'
   import { sparkPolyline } from '@/lib/stats'
   import { errorMessage } from '@/lib/async'
@@ -28,23 +28,24 @@
 
 
 
-  async function tick() {
+  const task = createPollTask(async (ticket) => {
     try {
       const next = await api.resources()
+      if (!ticket.current) return
       data = next
       error = ''
       cpuHistory = [...cpuHistory, next.process.cpu_percent].slice(-HISTORY)
       rssHistory = [...rssHistory, next.process.rss_bytes / 2 ** 30].slice(-HISTORY)
       embedHistory = [...embedHistory, next.embedder.in_flight].slice(-HISTORY)
     } catch (cause) {
-      error = errorMessage(cause, 'Не удалось получить /v1/resources')
+      if (ticket.current) error = errorMessage(cause, 'Не удалось получить /v1/resources')
     }
-  }
+  })
 
   onMount(() => {
-    void tick()
+    void task.poll()
   })
-  usePoll(() => void tick(), POLL_MS)
+  usePoll(() => void task.poll(), POLL_MS)
 
   const cpuMax = $derived(Math.max(100, ...cpuHistory) * 1.1)
   const rssMax = $derived(Math.max(1, ...rssHistory) * 1.1)

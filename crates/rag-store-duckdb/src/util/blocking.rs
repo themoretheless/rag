@@ -1,4 +1,4 @@
-//! Run DuckDB-bound or otherwise blocking work off the async runtime.
+//! Run store-bound or otherwise blocking work off the async runtime.
 //!
 //! Both transports and detached maintenance workflows map a lost task
 //! (`JoinError`) onto the same `AppError::Db` shape, so the mapping lives here.
@@ -16,7 +16,7 @@ fn join_error(operation: &str, error: tokio::task::JoinError) -> AppError {
 ///
 /// On the multi-thread runtime the current worker is handed over to blocking
 /// mode (`block_in_place`), so tasks queued on it move to other workers while
-/// DuckDB runs or waits for the store mutex. Unlike [`run_blocking`] it needs
+/// the store runs or waits for its lock. Unlike [`run_blocking`] it needs
 /// no `'static` captures, so handlers keep borrowing their state. On a
 /// current-thread runtime (tests) or outside a runtime the work runs inline.
 pub fn blocking_section<T>(work: impl FnOnce() -> T) -> T {

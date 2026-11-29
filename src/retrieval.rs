@@ -15,7 +15,7 @@ use crate::search_pack::{PackedContext, pack_hits};
 use crate::util::{non_blank, trimmed_non_blank};
 
 pub const MAX_MULTI_GET_DOCUMENTS: usize = 100;
-pub const MAX_NEIGHBOR_RADIUS: u32 = 20;
+pub use crate::db::search::MAX_NEIGHBOR_RADIUS;
 /// Default number of text-only chunks returned by an explicit `include_chunks` read.
 pub const DEFAULT_INCLUDED_CHUNKS: usize = 100;
 /// Hard per-document cap for text-only chunks returned by document reads.
@@ -176,6 +176,12 @@ pub async fn multi_query_search(
     }
     let top_k = command.top_k.unwrap_or(config.default_top_k);
     let mode = resolve_search_mode(command.mode.as_deref(), config.default_search_mode)?;
+    let budget = std::time::Duration::from_millis(
+        command
+            .timeout_ms
+            .unwrap_or(DEFAULT_SEARCH_TIMEOUT_MS)
+            .max(1),
+    );
     let corpus_guard = acquire_corpus_search_guard(store, mode)?;
     let embeddings = if mode.needs_embedding() {
         crate::util::blocking_section(|| {
@@ -186,7 +192,13 @@ pub async fn multi_query_search(
                 .embedding_manifest()
                 .require_embedding_manifest_match(config)
         })?;
-        let vectors = crate::embeddings::embed_exact(embedder, &command.queries).await?;
+        // The corpus guard is held: a stalled provider must not hold it too.
+        let vectors = tokio::time::timeout(
+            budget,
+            crate::embeddings::embed_exact(embedder, &command.queries),
+        )
+        .await
+        .map_err(|_| AppError::timeout("search timeout budget exceeded during embedding"))??;
         vectors.into_iter().map(Some).collect()
     } else {
         vec![None; command.queries.len()]
@@ -677,8 +689,12 @@ pub async fn execute_search_with_llm(
     // caller's `top_k`. Provider errors fall back to the un-reranked ranking.
     let reranker = maybe_build_reranker(config, command_rerank_requested);
     let requested_top_k = query.top_k;
+    let max_context_tokens = query.max_context_tokens;
     if reranker.is_some() {
         query.top_k = requested_top_k.max(config.rerank_top_n).min(MAX_TOP_K);
+        // The reranker must see the whole pool; the token budget is applied to
+        // the reranked prefix in `rerank_hits_or_fallback`.
+        query.max_context_tokens = None;
     }
     let remaining = budget
         .checked_sub(started.elapsed())
@@ -686,7 +702,6 @@ pub async fn execute_search_with_llm(
         .ok_or_else(|| AppError::timeout("search timeout budget exceeded before retrieval"))?;
     query.timeout_ms = Some(remaining.as_millis().max(1).min(u64::MAX as u128) as u64);
     let query_text = query.query_text.clone();
-    let max_context_tokens = query.max_context_tokens;
     // Retrieval lists: original query, then one per rewrite variant, then the
     // HyDE leg (original query text + hypothetical-passage embedding).
     let mut lists = Vec::with_capacity(
@@ -705,7 +720,13 @@ pub async fn execute_search_with_llm(
     let mut leg_vectors = if leg_inputs.is_empty() {
         Vec::new()
     } else {
-        let vectors = embedder.embed(&leg_inputs).await?;
+        let remaining = budget
+            .checked_sub(started.elapsed())
+            .filter(|v| !v.is_zero())
+            .ok_or_else(|| AppError::timeout("search timeout budget exceeded before embedding"))?;
+        let vectors = tokio::time::timeout(remaining, embedder.embed(&leg_inputs))
+            .await
+            .map_err(|_| AppError::timeout("search timeout budget exceeded during embedding"))??;
         if vectors.len() != leg_inputs.len() {
             return Err(AppError::embeddings(format!(
                 "embedder returned {} vectors for {} inputs",
@@ -744,11 +765,25 @@ pub async fn execute_search_with_llm(
         })?);
     }
     let mut hits = if lists.len() > 1 {
-        crate::db::search::fuse_rrf_many(&lists, query.rrf_k, query.top_k)
+        // Each leg kept the per-document cap on its own; their union must too.
+        let fused = crate::db::search::fuse_rrf_many(&lists, query.rrf_k, MAX_TOP_K);
+        let mut fused = match crate::db::search::document_cap(&query) {
+            Some(cap) => crate::db::search::collapse_by_document(fused, cap),
+            None => fused,
+        };
+        fused.truncate(query.top_k);
+        fused
     } else {
         lists.pop().unwrap_or_default()
     };
     transforms.stamp(&mut hits);
+    // Retrieval is what the budget fails on. The reranker only gets what is
+    // left of it and falls back to the retrieved order when that runs out.
+    if started.elapsed() > budget {
+        return Err(AppError::timeout(
+            "search timeout budget exceeded after retrieval",
+        ));
+    }
     if let Some(reranker) = reranker {
         hits = rerank_hits_or_fallback(
             reranker,
@@ -756,13 +791,9 @@ pub async fn execute_search_with_llm(
             hits,
             requested_top_k,
             max_context_tokens,
+            budget.saturating_sub(started.elapsed()),
         )
         .await;
-    }
-    if started.elapsed() > budget {
-        return Err(AppError::timeout(
-            "search timeout budget exceeded after retrieval",
-        ));
     }
     for hit in &mut hits {
         if let Some(explanation) = &mut hit.explanation {
@@ -946,6 +977,7 @@ pub(crate) async fn rerank_hits_or_fallback(
     mut hits: Vec<SearchHit>,
     requested_top_k: usize,
     max_context_tokens: Option<usize>,
+    remaining: std::time::Duration,
 ) -> Vec<SearchHit> {
     let rerank_started = std::time::Instant::now();
     let documents: Vec<String> = hits
@@ -953,7 +985,10 @@ pub(crate) async fn rerank_hits_or_fallback(
         .map(|hit| crate::rerank::truncate_candidate(&hit.content))
         .collect();
     let rerank_ms = || rerank_started.elapsed().as_secs_f64() * 1_000.0;
-    match reranker.rerank(query_text, &documents).await {
+    let reranked = tokio::time::timeout(remaining, reranker.rerank(query_text, &documents))
+        .await
+        .unwrap_or_else(|_| Err(AppError::timeout("rerank exceeded the search time budget")));
+    match reranked {
         Ok(scores) => match crate::rerank::apply_rerank_scores(&mut hits, &scores) {
             Ok(()) => {
                 let ms = rerank_ms();
@@ -1066,6 +1101,91 @@ mod tests {
             rewrite: None,
             hyde: None,
         }
+    }
+
+    struct StalledProvider;
+
+    #[async_trait::async_trait]
+    impl crate::rerank::RerankProvider for StalledProvider {
+        async fn rerank(
+            &self,
+            _query: &str,
+            _documents: &[String],
+        ) -> crate::error::Result<Vec<f32>> {
+            std::future::pending().await
+        }
+    }
+
+    #[async_trait::async_trait]
+    impl EmbeddingProvider for StalledProvider {
+        async fn embed(&self, _texts: &[String]) -> crate::error::Result<Vec<Vec<f32>>> {
+            std::future::pending().await
+        }
+
+        fn dimensions(&self) -> usize {
+            8
+        }
+    }
+
+    #[tokio::test]
+    async fn stalled_reranker_falls_back_to_the_retrieved_order() {
+        let hits: Vec<SearchHit> = ["first", "second", "third"]
+            .into_iter()
+            .map(|id| SearchHit {
+                chunk_id: id.into(),
+                content: id.into(),
+                ..SearchHit::default()
+            })
+            .collect();
+        let reranked = tokio::time::timeout(
+            std::time::Duration::from_secs(10),
+            rerank_hits_or_fallback(
+                std::sync::Arc::new(StalledProvider),
+                "query",
+                hits,
+                2,
+                None,
+                std::time::Duration::from_millis(20),
+            ),
+        )
+        .await
+        .expect("a stalled reranker must not stall the search");
+        let ids: Vec<&str> = reranked.iter().map(|hit| hit.chunk_id.as_str()).collect();
+        assert_eq!(ids, ["first", "second"]);
+        assert!(reranked.iter().all(|hit| {
+            hit.explanation.as_ref().is_some_and(|explanation| {
+                explanation.reasons.iter().any(|r| r == "rerank_fallback")
+            })
+        }));
+    }
+
+    #[tokio::test]
+    async fn multi_query_embedding_is_bounded_by_the_search_timeout() {
+        let store = crate::testkit::temp_store();
+        let config = Config {
+            embedding_dims: 8,
+            ..Config::for_tests()
+        };
+        let command = MultiQuerySearchCommand {
+            queries: vec!["one".into(), "two".into()],
+            mode: Some("vec".into()),
+            timeout_ms: Some(20),
+            ..MultiQuerySearchCommand::default()
+        };
+        let outcome = tokio::time::timeout(
+            std::time::Duration::from_secs(10),
+            multi_query_search(&store, &StalledProvider, &config, command),
+        )
+        .await
+        .expect("a stalled embedder must not hold the corpus guard");
+        assert!(matches!(outcome, Err(AppError::Timeout(_))), "{outcome:?}");
+        // The guard is released: a writer can take the corpus lane again.
+        assert!(
+            store
+                .corpus_lane()
+                .try_embedding_write_guard(&config, "test")
+                .is_ok()
+        );
     }
 
     #[tokio::test]

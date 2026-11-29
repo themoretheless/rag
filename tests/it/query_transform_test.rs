@@ -224,6 +224,89 @@ async fn rewrite_fuses_variant_lists_and_stamps_explanation() {
     assert!(first.score_rrf.is_some());
 }
 
+/// Persist one document whose chunks are exactly `pieces`.
+async fn ingest_chunks(store: &Store, embedder: &MockEmbedder, pieces: &[&str], title: &str) {
+    let now = Utc::now();
+    let document_id = Uuid::new_v4().to_string();
+    store
+        .documents()
+        .upsert_document(&Document {
+            id: document_id.clone(),
+            uri: format!("file:///{title}.md"),
+            title: title.to_string(),
+            content: pieces.join("\n\n"),
+            metadata_json: "{}".to_string(),
+            created_at: now,
+            updated_at: now,
+            ..Default::default()
+        })
+        .expect("upsert_document");
+    let texts: Vec<String> = pieces.iter().map(|piece| piece.to_string()).collect();
+    let embeddings = embedder.embed(&texts).await.expect("embed chunks");
+    let chunks: Vec<Chunk> = texts
+        .into_iter()
+        .zip(embeddings)
+        .enumerate()
+        .map(|(index, (content, embedding))| Chunk {
+            id: Uuid::new_v4().to_string(),
+            document_id: document_id.clone(),
+            chunk_index: index as i32,
+            char_start: 0,
+            char_end: content.len() as i32,
+            content,
+            embedding,
+            metadata_json: "{}".into(),
+        })
+        .collect();
+    store
+        .chunks()
+        .insert_chunks(&chunks)
+        .expect("insert_chunks");
+}
+
+#[tokio::test]
+async fn fused_legs_keep_the_per_document_cap() {
+    let (_dir, store) = open_temp_store();
+    let embedder = MockEmbedder::new(DIMS);
+    // Each leg finds a different chunk of the same document.
+    ingest_chunks(
+        &store,
+        &embedder,
+        &[
+            "quartz lattice resonance primer",
+            "onyx ledger reconciliation guide",
+        ],
+        "big",
+    )
+    .await;
+    ingest_chunks(&store, &embedder, &["quartz onyx glossary"], "small").await;
+    let config = test_config(&store);
+    let stub = StubLlm {
+        reply: "onyx ledger".into(),
+        calls: Arc::new(AtomicUsize::new(0)),
+    };
+    let hits = execute_search_with_llm(
+        &store,
+        &embedder,
+        &config,
+        SearchCommand {
+            max_chunks_per_document: Some(1),
+            ..command("lattice resonance quartz", "lex", true, false)
+        },
+        Some(&stub),
+    )
+    .await
+    .expect("rewrite search");
+
+    assert!(reasons(&hits[0]).contains(&"multi_query_rrf".to_string()));
+    let from_big = hits
+        .iter()
+        .filter(|hit| hit.document_title == "big")
+        .count();
+    assert_eq!(from_big, 1, "{hits:?}");
+    assert!(hits.iter().any(|hit| hit.document_title == "small"));
+}
+
 #[tokio::test]
 async fn rewrite_llm_error_falls_back_to_plain_search() {
     let (_dir, store) = open_temp_store();

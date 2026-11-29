@@ -47,10 +47,9 @@ pub use catalog::{
 pub use embedding_identity::EmbeddingIdentity;
 pub use fts::{
     FtsBackend, FtsGenerationState, FtsState, LexFilters, chunks_generation, ensure_fts,
-    ensure_fts_with_stemmer, fts_generation_state, fts_index_present, fts_status,
-    load_fts_extension, mark_fts_dirty, probe_ready, refresh_fts_if_stale,
-    refresh_fts_if_stale_with_stemmer, reindex, reindex_with_stemmer, search_bm25,
-    search_bm25_with_stemmer,
+    ensure_fts_with_stemmer, fts_generation_state, fts_index_present, fts_status, mark_fts_dirty,
+    probe_ready, refresh_fts_if_stale, refresh_fts_if_stale_with_stemmer, reindex,
+    reindex_with_stemmer, search_bm25, search_bm25_with_stemmer,
 };
 pub use kg::KgFactInput;
 pub use source_dedupe::{

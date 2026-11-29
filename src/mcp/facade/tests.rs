@@ -2312,3 +2312,51 @@ async fn dropped_guarded_mutation_keeps_the_lane_until_work_and_fts_finish() {
     .await
     .expect("lane released once the blocking work finished");
 }
+
+#[tokio::test]
+async fn export_graph_snapshot_stays_inside_allowed_roots_and_out_of_the_live_database() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let allowed = dir.path().join("allowed");
+    let db_dir = dir.path().join("db");
+    std::fs::create_dir_all(&allowed).expect("mkdir allowed");
+    std::fs::create_dir_all(&db_dir).expect("mkdir db");
+    let db_path = db_dir.join("snap.duckdb");
+    let store = crate::testkit::open_test_store(&db_path).expect("open");
+    let config = test_config(db_path.clone(), vec![allowed.clone()], 32);
+    let embedder: Arc<dyn EmbeddingProvider> = Arc::new(MockEmbedder::new(32));
+    let server = RagServer::from_context(crate::context::AppContext::new(store, embedder, config));
+    let export = |path: Option<String>| {
+        server.export_graph_snapshot(Parameters(ExportGraphSnapshotParams {
+            path,
+            max_nodes: None,
+            include_tags: None,
+        }))
+    };
+
+    // `<root>/missing/../../x`: the parent does not exist yet, so nothing can
+    // canonicalize it; the raw path must not pass the root check.
+    let escape = allowed
+        .join("missing")
+        .join("..")
+        .join("..")
+        .join("escaped.json");
+    assert!(export(Some(escape.display().to_string())).await.is_err());
+    assert!(!dir.path().join("escaped.json").exists());
+    assert!(!allowed.join("missing").exists());
+
+    if db_path.is_dir() {
+        let inside_db = db_path.join("graph.json");
+        assert!(export(Some(inside_db.display().to_string())).await.is_err());
+        assert!(!inside_db.exists());
+    }
+    assert!(export(Some(db_path.display().to_string())).await.is_err());
+
+    export(Some(allowed.join("graph.json").display().to_string()))
+        .await
+        .expect("export under an ingest root");
+    assert!(allowed.join("graph.json").is_file());
+    export(None)
+        .await
+        .expect("default export next to the database");
+    assert!(db_dir.join("graph.json").is_file());
+}

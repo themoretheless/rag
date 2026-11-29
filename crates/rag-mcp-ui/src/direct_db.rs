@@ -8,18 +8,18 @@ use std::fmt;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
+use rag_store_duckdb::Store;
 use rag_store_duckdb::db::store::WikiPageMetaFilter;
 use rag_store_duckdb::models::{GraphFilter, GraphView, UI_GRAPH_EXPORT_MAX_NODES};
-use rag_store_duckdb::Store;
 
 use crate::cli::ExportArgs;
 use crate::dto::{
-    sort_wiki_pages, BacklinkItem, DocumentBody, ExportResult, GraphSourceKind, LoadedGraph,
-    WikiPageMeta, WikiPutRequest,
+    BacklinkItem, DocumentBody, ExportResult, GraphSourceKind, LoadedGraph, WikiPageMeta,
+    WikiPutRequest, sort_wiki_pages,
 };
-use crate::snapshot::{write_graph_snapshot, write_snapshot_bytes, SnapshotEnvelopeOut};
+use crate::snapshot::{SnapshotEnvelopeOut, write_graph_snapshot, write_snapshot_bytes};
 use crate::source::{DocumentSource, ExpandRequest, READ_ONLY_SOURCE};
-use crate::topology::{merge_graph_views, pkb_default_rel_types, UI_HARD_MAX_NODES};
+use crate::topology::{UI_HARD_MAX_NODES, merge_graph_views, pkb_default_rel_types};
 
 /// Read-only DuckDB file (Mode A). Direct writes are forbidden; mutations go
 /// through the HTTP gateway.
@@ -56,10 +56,64 @@ impl DbSource {
         if let Some(store) = slot.as_ref() {
             return Ok(store.clone());
         }
+        // Tests open temporary databases and must not depend on what listens locally.
+        #[cfg(not(test))]
+        {
+            let base = guard_gateway_base(std::env::var("RAG_HTTP_BIND").ok().as_deref());
+            let client = crate::gateway::client(GATEWAY_PROBE_TIMEOUT_SECS)?;
+            refuse_when_gateway_serves(&self.path, &client, &base)?;
+        }
         let store = Store::open_read_only(&self.path).map_err(|error| describe(&error))?;
         *slot = Some(store.clone());
         Ok(store)
     }
+}
+
+/// How long the `--db` guard waits for a gateway to answer.
+#[cfg(not(test))]
+const GATEWAY_PROBE_TIMEOUT_SECS: u64 = 2;
+
+/// Where a local rag-mcp gateway would listen: `RAG_HTTP_BIND` when set (a
+/// wildcard address is probed on loopback), else the documented default.
+fn guard_gateway_base(bind: Option<&str>) -> String {
+    let bind = bind
+        .map(str::trim)
+        .filter(|bind| !bind.is_empty())
+        .unwrap_or("127.0.0.1:7432");
+    let bind = bind
+        .strip_prefix("0.0.0.0:")
+        .or_else(|| bind.strip_prefix("[::]:"))
+        .map_or_else(|| bind.to_string(), |port| format!("127.0.0.1:{port}"));
+    format!("http://{bind}")
+}
+
+/// Refuse a direct open while a server answers at `base`: it is the one writer
+/// and owns the database. Only a healthy gateway that names a different
+/// database is let through.
+fn refuse_when_gateway_serves(
+    path: &std::path::Path,
+    client: &dyn crate::gateway::GatewayClient,
+    base: &str,
+) -> Result<(), String> {
+    let api = crate::gateway::GatewayApi::new(client, base);
+    let Ok(response) = api.get_response("health?summary=true") else {
+        // Nothing answers: no server to collide with.
+        return Ok(());
+    };
+    let resolved = |path: &std::path::Path| path.canonicalize().unwrap_or_else(|_| path.into());
+    let served = serde_json::from_str::<serde_json::Value>(&response.body)
+        .ok()
+        .filter(|_| response.is_success())
+        .and_then(|health| health["db_path"].as_str().map(PathBuf::from));
+    if served.is_some_and(|served| resolved(&served) != resolved(path)) {
+        return Ok(());
+    }
+    Err(format!(
+        "A rag-mcp server is answering at {base}, so {} is not opened directly (--db). \
+         The server is the only process that may hold the database: run \
+         `rag-mcp-ui --http {base}` instead, or stop the server first.",
+        path.display()
+    ))
 }
 
 impl DocumentSource for DbSource {
@@ -484,6 +538,52 @@ mod tests {
         })
     }
 
+    struct FixedGateway(Result<crate::gateway::Response, String>);
+
+    impl crate::gateway::GatewayClient for FixedGateway {
+        fn execute(
+            &self,
+            request: crate::gateway::Request,
+        ) -> Result<crate::gateway::Response, String> {
+            assert_eq!(request.url, "http://127.0.0.1:7432/health?summary=true");
+            self.0.clone()
+        }
+    }
+
+    #[test]
+    fn direct_open_is_refused_while_a_gateway_answers() {
+        // Paths that do not exist compare as written.
+        let dir = std::env::temp_dir().join("rag-mcp-ui-gateway-guard-missing");
+        let db = dir.join("rag.duckdb");
+        let base = guard_gateway_base(None);
+        assert_eq!(base, "http://127.0.0.1:7432");
+        assert_eq!(
+            guard_gateway_base(Some("0.0.0.0:9000")),
+            "http://127.0.0.1:9000"
+        );
+        assert_eq!(
+            guard_gateway_base(Some(" 127.0.0.1:7500 ")),
+            "http://127.0.0.1:7500"
+        );
+        let answer = |status: u16, body: String| {
+            let gateway = FixedGateway(Ok(crate::gateway::Response { status, body }));
+            refuse_when_gateway_serves(&db, &gateway, &base)
+        };
+        let health = |path: &Path| serde_json::json!({"ok": true, "db_path": path}).to_string();
+
+        // No listener: the open goes ahead.
+        let offline = FixedGateway(Err("connection refused".into()));
+        assert!(refuse_when_gateway_serves(&db, &offline, &base).is_ok());
+        // The server holds this very database.
+        let error = answer(200, health(&db)).expect_err("same database");
+        assert!(error.contains("--http http://127.0.0.1:7432"), "{error}");
+        // A server that will not say what it serves is treated as the owner.
+        assert!(answer(401, r#"{"ok":false,"code":"AUTH_REQUIRED"}"#.into()).is_err());
+        assert!(answer(200, r#"{"ok":true}"#.into()).is_err());
+        // A healthy gateway on another database does not block this one.
+        assert!(answer(200, health(&dir.join("other.duckdb"))).is_ok());
+    }
+
     #[test]
     fn one_read_only_store_is_reused_across_calls() {
         let suffix = SystemTime::now()
@@ -652,11 +752,13 @@ mod tests {
             loaded.view.nodes[0].document_id.as_deref(),
             Some("alpha-doc")
         );
-        assert!(!loaded
-            .view
-            .nodes
-            .iter()
-            .any(|node| node.document_id.as_deref() == Some("beta-doc")));
+        assert!(
+            !loaded
+                .view
+                .nodes
+                .iter()
+                .any(|node| node.document_id.as_deref() == Some("beta-doc"))
+        );
 
         fs::remove_dir_all(&dir).expect("remove temp directory");
     }
@@ -692,11 +794,13 @@ mod tests {
 
         let focused = load_live_db(&db, Some("late-seed"), 1, None, false).expect("focused export");
         assert!(focused.view.nodes.iter().any(|node| node.id == "late-seed"));
-        assert!(focused
-            .view
-            .nodes
-            .iter()
-            .any(|node| node.id == "late-neighbor"));
+        assert!(
+            focused
+                .view
+                .nodes
+                .iter()
+                .any(|node| node.id == "late-neighbor")
+        );
         assert!(focused.view.edges.iter().any(|edge| edge.id == "late-edge"));
 
         fs::remove_dir_all(&dir).expect("remove temp directory");
@@ -755,11 +859,13 @@ mod tests {
 
         let tags_on = load_live_db(&db, Some("Seed"), 1, None, true).expect("focused tags on");
         assert!(tags_on.view.nodes.iter().any(|node| node.id == "tag"));
-        assert!(tags_on
-            .view
-            .edges
-            .iter()
-            .any(|edge| edge.rel_type == "tagged"));
+        assert!(
+            tags_on
+                .view
+                .edges
+                .iter()
+                .any(|edge| edge.rel_type == "tagged")
+        );
         assert!(!tags_on.view.nodes.iter().any(|node| node.id == "hidden"));
 
         let current = GraphView {
@@ -772,10 +878,12 @@ mod tests {
         let expanded_on =
             expand_neighbors_store(&db, &current, "seed", 10, None, true).expect("expand tags on");
         assert!(expanded_on.nodes.iter().any(|node| node.id == "tag"));
-        assert!(expanded_on
-            .edges
-            .iter()
-            .any(|edge| edge.rel_type == "tagged"));
+        assert!(
+            expanded_on
+                .edges
+                .iter()
+                .any(|edge| edge.rel_type == "tagged")
+        );
 
         fs::remove_dir_all(&dir).expect("remove temp directory");
     }

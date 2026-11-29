@@ -5,6 +5,7 @@
   import { api } from '@/api/client'
   import type { WikiPageMeta } from '@/api/types'
   import { linkAtCaret, insertWikiLink, wikiTemplates } from '@/lib/wikiEditing'
+  import { reviewDiff } from '@/lib/reviewDiff'
   import { tick, onDestroy } from 'svelte'
   let body: HTMLTextAreaElement
   let matches = $state<WikiPageMeta[]>([])
@@ -51,6 +52,19 @@
 </script>
 
 <div class="editor">
+  {#if wiki.page.conflict}
+    {@const remote = wiki.page.conflict.remote}
+    <section class="conflict" role="alert">
+      <strong>{ui.t('saveConflictTitle')}</strong>
+      <p>{ui.t('saveConflictRemote', { rev: remote.revision ?? '?', title: remote.title })} · {ui.t('saveConflictDraft', { title: wiki.draftTitle })}</p>
+      <details open><summary>{ui.t('saveConflictDiff')}</summary><div class="diff">{#each reviewDiff(remote.content, wiki.draftContent) as line}<pre class:added={line.kind === 'added'} class:removed={line.kind === 'removed'}>{line.kind === 'added' ? '+ ' : line.kind === 'removed' ? '− ' : '  '}{line.text}</pre>{/each}</div></details>
+      <details><summary>{ui.t('saveConflictRemoteText')}</summary><pre class="remote">{remote.content}</pre></details>
+      <div class="choices">
+        <button onclick={() => wiki.page.keepMine()}>{ui.t('saveConflictKeep')}</button>
+        <button onclick={() => wiki.page.takeRemote()}>{ui.t('saveConflictDiscard')}</button>
+      </div>
+    </section>
+  {/if}
   <input
     class="title"
     bind:value={wiki.draftTitle}
@@ -92,6 +106,14 @@
   .templates p, .completions p { font-size:12px; color:var(--text-muted); }
   .completions { max-height:240px; overflow:auto; padding:8px; border:1px solid var(--border); }
   @media(max-width:850px) { .workspace { flex-direction:column; } }
+  .conflict { border:1px solid var(--danger, #b42318); border-radius:8px; padding:12px; max-height:45vh; overflow:auto; flex-shrink:0; }
+  .conflict p { margin:6px 0; font-size:12px; color:var(--text-muted); }
+  .conflict summary { cursor:pointer; }
+  .conflict .remote { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .choices { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .diff pre { margin:0; padding:2px 8px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .added { background:#14532d44; }
+  .removed { background:#7f1d1d44; }
 
   .editor {
     flex: 1;

@@ -107,7 +107,7 @@ pub struct Config {
     pub max_context_tokens: usize,
     /// Max chunks retained per document when applying diversity collapse.
     pub max_chunks_per_doc: usize,
-    /// DuckDB FTS stemmer name (`porter`, language names, or `none` for CJK/code).
+    /// FTS stemmer name (`porter`, language names, or `none` for CJK/code).
     pub fts_stemmer: String,
     /// Default `search` mode when the tool omits `mode`.
     pub default_search_mode: SearchMode,
@@ -139,6 +139,10 @@ pub struct Config {
     /// Env: `RAG_WIKI_REQUIRE_IF_MATCH` (default **false**). Creates may still omit it.
     /// Omit-if-match = last-write-wins when this flag is false.
     pub wiki_require_if_match: bool,
+    /// Superseded revisions kept per document; older ones are deleted when a new
+    /// one is recorded. `0` (default) keeps every revision.
+    /// Env: `RAG_DOCUMENT_REVISION_RETENTION`.
+    pub document_revision_retention: usize,
     /// Rerank backend (`RAG_RERANK_PROVIDER`: off|mock|openai_compat|ollama, default **off**).
     pub rerank_provider: providers::RerankProviderKind,
     /// Rerank API base URL (`RAG_RERANK_BASE_URL`).
@@ -169,6 +173,9 @@ pub struct Config {
     /// host patterns; `*.example.com` matches subdomains). Empty = `ingest_url`
     /// is disabled and refuses every URL with a clear error.
     pub ingest_url_allow: Vec<String>,
+    /// Let `ingest_url` reach loopback, link-local and private addresses
+    /// (`RAG_INGEST_URL_ALLOW_PRIVATE`, default **false**).
+    pub ingest_url_allow_private: bool,
     /// HTTP timeout for `ingest_url` fetches (`RAG_INGEST_URL_TIMEOUT_SECS`, default **30**).
     pub ingest_url_timeout_secs: u64,
     /// Max response bytes accepted by `ingest_url` (`RAG_INGEST_URL_MAX_BYTES`,
@@ -188,6 +195,10 @@ pub struct Config {
     /// Extra allowed `Host` values for the HTTP gateway and MCP-over-HTTP.
     /// Env: `RAG_HTTP_ALLOWED_HOSTS` (comma-separated), unset = loopback only.
     pub http_allowed_hosts: Option<String>,
+    /// Browser origins, besides the gateway's own, whose requests the HTTP
+    /// gateway accepts. Env: `RAG_HTTP_ALLOWED_ORIGINS` (comma-separated);
+    /// unset = the dev web UI origins, and only when a token is required.
+    pub http_allowed_origins: Option<String>,
     /// Directories synced periodically by the MCP server.
     /// Env: `RAG_AUTO_SYNC_ROOTS` (`;`-separated); empty disables auto-sync.
     pub auto_sync_roots: Vec<String>,
@@ -226,9 +237,12 @@ pub struct Config {
     pub sync_node_id: Option<String>,
     /// Primary to replicate from; `None` makes this node the primary. Env: `RAG_PRIMARY_URL`.
     pub sync_primary_url: Option<String>,
+    /// Accept a plain `http://` primary that is not on loopback (the admin
+    /// token then travels unencrypted). Env: `RAG_PRIMARY_ALLOW_HTTP` (default false).
+    pub sync_primary_allow_http: bool,
     /// Bearer token sent to the primary. Env: `RAG_PRIMARY_TOKEN`.
     pub sync_primary_token: Option<Secret>,
-    /// Run DuckDB `CHECKPOINT` at start-up. Env: `RAG_CHECKPOINT_ON_START` (default true).
+    /// Checkpoint the store at start-up. Env: `RAG_CHECKPOINT_ON_START` (default true).
     pub checkpoint_on_start: bool,
     /// Serve only HTTP (no stdio MCP). Env: `RAG_HTTP_ONLY` (default false).
     pub http_only: bool,
@@ -344,6 +358,7 @@ impl Default for Config {
             tool_surface: ToolSurface::Spine,
             http_bind: None,
             wiki_require_if_match: false,
+            document_revision_retention: 0,
             rerank_provider: providers::RerankProviderKind::Off,
             rerank_base_url: String::new(),
             rerank_api_key: String::new(),
@@ -358,12 +373,14 @@ impl Default for Config {
             hyde_model: None,
             hyde_cache_size: limits::DEFAULT_CACHE_SIZE,
             ingest_url_allow: Vec::new(),
+            ingest_url_allow_private: false,
             ingest_url_timeout_secs: 30,
             ingest_url_max_bytes: 10 * 1024 * 1024,
             reembed_batch: 100,
             fts_stale_generation_threshold: 64,
             fts_maint_interval_secs: 300,
             http_allowed_hosts: None,
+            http_allowed_origins: None,
             auto_sync_roots: Vec::new(),
             auto_sync_interval_secs: 3600,
             eval_history_path: None,
@@ -382,6 +399,7 @@ impl Default for Config {
             call_log_capacity: limits::DEFAULT_CAPACITY,
             sync_node_id: None,
             sync_primary_url: None,
+            sync_primary_allow_http: false,
             sync_primary_token: None,
             checkpoint_on_start: true,
             http_only: false,
@@ -546,7 +564,9 @@ impl Config {
             parse_bind(b)?;
         }
         let wiki_require_if_match = parse_bool_env("RAG_WIKI_REQUIRE_IF_MATCH", false)?;
+        let document_revision_retention = parse_usize("RAG_DOCUMENT_REVISION_RETENTION", "0")?;
         let http_allowed_hosts = env::var("RAG_HTTP_ALLOWED_HOSTS").ok();
+        let http_allowed_origins = env::var("RAG_HTTP_ALLOWED_ORIGINS").ok();
         let auto_sync_roots = env::var("RAG_AUTO_SYNC_ROOTS")
             .map(|raw| parse_auto_sync_roots(&raw))
             .unwrap_or_default();
@@ -609,6 +629,7 @@ impl Config {
         let call_log_capacity = positive_usize("RAG_CALL_LOG_CAPACITY", limits::DEFAULT_CAPACITY);
         let sync_node_id = env::var("RAG_NODE_ID").ok();
         let sync_primary_url = env::var("RAG_PRIMARY_URL").ok();
+        let sync_primary_allow_http = parse_bool_env("RAG_PRIMARY_ALLOW_HTTP", false)?;
         let sync_primary_token = env::var("RAG_PRIMARY_TOKEN").ok().map(Secret::from);
         // Lenient flags: an unparseable value keeps the default, as before.
         let lenient_flag = |name: &str, default: bool| {
@@ -672,6 +693,7 @@ impl Config {
             .filter(|entry| !entry.is_empty())
             .map(str::to_string)
             .collect();
+        let ingest_url_allow_private = parse_bool_env("RAG_INGEST_URL_ALLOW_PRIVATE", false)?;
         let ingest_url_timeout_secs = parse_u64("RAG_INGEST_URL_TIMEOUT_SECS", "30")?;
         let ingest_url_max_bytes = parse_usize("RAG_INGEST_URL_MAX_BYTES", "10485760")?;
 
@@ -719,6 +741,7 @@ impl Config {
             tool_surface,
             http_bind,
             wiki_require_if_match,
+            document_revision_retention,
             rerank_provider,
             rerank_base_url,
             rerank_api_key,
@@ -733,12 +756,14 @@ impl Config {
             hyde_model,
             hyde_cache_size,
             ingest_url_allow,
+            ingest_url_allow_private,
             ingest_url_timeout_secs,
             ingest_url_max_bytes,
             reembed_batch,
             fts_stale_generation_threshold,
             fts_maint_interval_secs,
             http_allowed_hosts,
+            http_allowed_origins,
             auto_sync_roots,
             auto_sync_interval_secs,
             eval_history_path,
@@ -757,6 +782,7 @@ impl Config {
             call_log_capacity,
             sync_node_id,
             sync_primary_url,
+            sync_primary_allow_http,
             sync_primary_token,
             checkpoint_on_start,
             http_only,
@@ -889,6 +915,17 @@ impl Config {
             }
         }
 
+        if let Some(primary) = self.sync_primary_url.as_deref()
+            && !self.sync_primary_allow_http
+            && !primary_url_is_encrypted_or_loopback(primary)
+        {
+            return Err(AppError::config(
+                "RAG_PRIMARY_URL must use https:// unless the primary is on loopback: the \
+                 replica sends the primary's admin token with every request. Put TLS in front \
+                 of the primary, or set RAG_PRIMARY_ALLOW_HTTP=true on a trusted network",
+            ));
+        }
+
         for pattern in &self.ingest_url_allow {
             let pattern = pattern.trim();
             if pattern.is_empty()
@@ -1001,6 +1038,34 @@ pub fn parse_env_truthy(raw: &str) -> Option<bool> {
 }
 
 /// Read a bool env var. Unset → `default`. Known tokens → value. Other → error.
+/// True for an `https://` URL, or an `http://` URL whose host is loopback.
+fn primary_url_is_encrypted_or_loopback(url: &str) -> bool {
+    let url = url.trim();
+    let scheme_is = |scheme: &str| {
+        url.get(..scheme.len())
+            .is_some_and(|head| head.eq_ignore_ascii_case(scheme))
+    };
+    if scheme_is("https://") {
+        return true;
+    }
+    if !scheme_is("http://") {
+        return false;
+    }
+    let authority = url["http://".len()..]
+        .split(['/', '?', '#'])
+        .next()
+        .unwrap_or_default();
+    let host_port = authority.rsplit('@').next().unwrap_or_default();
+    let host = match host_port.strip_prefix('[') {
+        Some(bracketed) => bracketed.split(']').next().unwrap_or_default(),
+        None => host_port.split(':').next().unwrap_or_default(),
+    };
+    host.eq_ignore_ascii_case("localhost")
+        || host
+            .parse::<std::net::IpAddr>()
+            .is_ok_and(|address| address.is_loopback())
+}
+
 fn parse_bool_env(var: &str, default: bool) -> Result<bool, AppError> {
     match env::var(var) {
         Err(_) => Ok(default),
@@ -1109,6 +1174,43 @@ mod tests {
     }
 
     #[test]
+    fn primary_url_needs_https_unless_loopback_or_opted_out() {
+        let with_primary = |url: &str, allow_http: bool| Config {
+            sync_primary_url: Some(url.into()),
+            sync_primary_allow_http: allow_http,
+            ..sample_config()
+        };
+        for accepted in [
+            "https://main.example:7432",
+            "HTTPS://main.example",
+            "http://127.0.0.1:7432",
+            "http://localhost:7432/",
+            "http://[::1]:7432",
+        ] {
+            assert!(
+                with_primary(accepted, false).validate().is_ok(),
+                "{accepted}"
+            );
+        }
+        for refused in [
+            "http://main.example:7432",
+            "http://192.168.1.10:7432",
+            "http://localhost.evil.example:7432",
+            "http://127.0.0.1@main.example:7432",
+            "main.example:7432",
+            "ftp://main.example",
+        ] {
+            let error = with_primary(refused, false).validate().expect_err(refused);
+            assert!(
+                error.to_string().contains("RAG_PRIMARY_ALLOW_HTTP"),
+                "{error}"
+            );
+            assert!(with_primary(refused, true).validate().is_ok(), "{refused}");
+        }
+        assert!(sample_config().validate().is_ok());
+    }
+
+    #[test]
     fn validate_rejects_zero_caps() {
         let mut cfg = sample_config();
         cfg.max_context_tokens = 0;
@@ -1171,6 +1273,7 @@ mod tests {
         let cfg = Config::for_tests();
         assert!(cfg.validate().is_ok());
         assert!(!cfg.wiki_require_if_match);
+        assert_eq!(cfg.document_revision_retention, 0);
         assert_eq!(cfg.tool_surface, ToolSurface::Full);
         assert_eq!(cfg.embedding_provider, EmbeddingProviderKind::Mock);
     }

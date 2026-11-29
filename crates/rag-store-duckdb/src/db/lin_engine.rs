@@ -229,6 +229,11 @@ pub fn is_legacy_lin_v1_dir(path: &Path) -> bool {
             || path.join("log").is_file())
 }
 
+/// True when `dir` holds a DiskV2 manifest under its pre-rename file name only.
+fn has_legacy_disk_v2_filenames(dir: &Path) -> bool {
+    dir.join("manifest.v2.json").is_file() && !dir.join(lin::disk::MANIFEST_FILE).exists()
+}
+
 fn upgrade_legacy_disk_v2_filenames_if_needed(dir: &Path) {
     if !dir.is_dir() {
         return;
@@ -287,6 +292,9 @@ pub struct BridgeEmbedder {
     /// frame are discarded on replay. Further writes are refused until the process
     /// restarts and replays the WAL from a clean tail.
     commit_failed: std::sync::atomic::AtomicBool,
+    /// Superseded revisions kept per document (`0` = all). Not an embedder
+    /// concern: this is the per-store state every writer can reach.
+    revision_retention: std::sync::atomic::AtomicUsize,
 }
 
 impl BridgeEmbedder {
@@ -295,7 +303,18 @@ impl BridgeEmbedder {
             embed_id: embed_id.into(),
             staged: StdMutex::new(HashMap::new()),
             commit_failed: std::sync::atomic::AtomicBool::new(false),
+            revision_retention: std::sync::atomic::AtomicUsize::new(0),
         })
+    }
+
+    pub fn set_revision_retention(&self, keep: usize) {
+        self.revision_retention
+            .store(keep, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    pub fn revision_retention(&self) -> usize {
+        self.revision_retention
+            .load(std::sync::atomic::Ordering::Relaxed)
     }
 
     pub fn mark_commit_failed(&self) {
@@ -497,7 +516,14 @@ impl LinBackend {
                 path.display()
             )));
         }
-        upgrade_legacy_disk_v2_filenames_if_needed(&clean);
+        // A read-only open never renames: another process may own the directory.
+        if has_legacy_disk_v2_filenames(&clean) {
+            return Err(AppError::db(format!(
+                "'{}' still uses legacy file names (manifest.v2.json); a read-only open does \
+                 not rename files. Open it once with the server (writable) to upgrade it",
+                path.display()
+            )));
+        }
         if is_disk_v2_dir(&clean) {
             let bridge = BridgeEmbedder::new("nomic-embed-text/768");
             let engine =
@@ -2315,19 +2341,30 @@ impl LinWriter for LinTx<'_> {
     }
 }
 
+/// A panic while the store lock was held poisons it. The lock guards no invariant
+/// a panic can break half-way that an error return could not: a transaction rolls
+/// back in `LinTx::drop` during the unwind. Keep serving instead of failing every
+/// call until restart.
+fn recover_poisoned_lock(backend: &RwLock<LinBackend>) {
+    backend.clear_poison();
+    tracing::error!("lin store lock was poisoned by a panic; continuing with the lock cleared");
+}
+
 /// Acquire a shared read lock on `Arc<RwLock<LinBackend>>`.
 pub fn read_lock(backend: &RwLock<LinBackend>) -> Result<LinReadGuard<'_>> {
-    let guard = backend
-        .read()
-        .map_err(|e| AppError::db(format!("lin rwlock read poisoned: {e}")))?;
+    let guard = backend.read().unwrap_or_else(|poisoned| {
+        recover_poisoned_lock(backend);
+        poisoned.into_inner()
+    });
     Ok(LinReadGuard::new(guard))
 }
 
 /// Acquire an exclusive write lock on `Arc<RwLock<LinBackend>>`.
 pub fn write_lock(backend: &RwLock<LinBackend>) -> Result<LinWriteGuard<'_>> {
-    let guard = backend
-        .write()
-        .map_err(|e| AppError::db(format!("lin rwlock write poisoned: {e}")))?;
+    let guard = backend.write().unwrap_or_else(|poisoned| {
+        recover_poisoned_lock(backend);
+        poisoned.into_inner()
+    });
     LinWriteGuard::new(guard)
 }
 
@@ -2806,5 +2843,28 @@ impl RecBuilder {
 
     pub fn build(self) -> Vec<(String, Value)> {
         self.fields
+    }
+}
+
+#[cfg(test)]
+mod lock_tests {
+    use super::*;
+
+    #[test]
+    fn a_panic_under_the_store_lock_does_not_disable_the_store() {
+        let backend = Arc::new(RwLock::new(LinBackend::open_memory()));
+        let poisoner = Arc::clone(&backend);
+        let panicked = std::thread::spawn(move || {
+            let _guard = write_lock(&poisoner).expect("write lock");
+            panic!("injected panic under the store lock");
+        })
+        .join();
+        assert!(panicked.is_err());
+        assert!(backend.is_poisoned());
+
+        assert!(read_lock(&backend).is_ok());
+        assert!(!backend.is_poisoned());
+        let mut w = write_lock(&backend).expect("write lock after a panic");
+        w.ensure_col("t", false, &[("id", "id")]).expect("write");
     }
 }

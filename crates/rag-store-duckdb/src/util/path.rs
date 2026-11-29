@@ -32,7 +32,7 @@ pub fn resolve_allowlisted_output_file(raw: &str, roots: &[PathBuf]) -> Result<P
     Ok(resolved)
 }
 
-/// Refuse an output path that resolves to the active DuckDB file.
+/// Refuse an output path that resolves to the active database.
 pub fn refuse_live_database_target(path: &Path, database_path: &Path) -> Result<()> {
     let database = database_path
         .canonicalize()
@@ -59,7 +59,7 @@ pub fn refuse_live_database_target(path: &Path, database_path: &Path) -> Result<
     Ok(())
 }
 
-/// Paths written by a DuckDB backup: the database copy and its integrity sidecars.
+/// Paths written by a backup: the database copy and its integrity sidecars.
 pub fn backup_artifact_paths(path: &Path) -> [PathBuf; 3] {
     [
         path.to_path_buf(),

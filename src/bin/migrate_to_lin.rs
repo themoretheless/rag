@@ -9,10 +9,12 @@
 //! ```
 //!
 //! Opens `--src` strictly read-only via `duckdb`, discovers all present tables and columns,
-//! streams all 35 `rag-mcp` collections into `lin` (converting `chunks.embedding_json` into
-//! native binary `Cell::Vec(Arc<[f32]>)` without storing bulky JSON text), runs `schema::migrate`
-//! backfills and `fts::ensure_fts`, materializes a Zstd-compressed `.lin` directory snapshot,
-//! and verifies 1:1 row counts + read-only reopen + vector dimensions.
+//! streams all 35 `rag-mcp` collections into `lin` (converting `chunks.embedding` `FLOAT[]`,
+//! or the older `chunks.embedding_json`, into native binary `Cell::Vec(Arc<[f32]>)` without
+//! storing bulky JSON text), runs the schema backfills and `fts::ensure_fts`, materializes a
+//! Zstd-compressed `.lin` directory snapshot in a staging directory next to `--dst`, verifies
+//! 1:1 row counts + vector counts + read-only reopen + vector dimensions, and only then
+//! moves it to `--dst`. The destination records lin's own schema version.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -367,29 +369,80 @@ struct TableReport {
     exact_1_to_1: bool,
 }
 
-#[allow(clippy::too_many_lines)]
+/// Sibling of `dst` the migration is built and verified in before it replaces `dst`.
+fn staging_path(dst: &Path) -> Result<PathBuf> {
+    let name = dst
+        .file_name()
+        .ok_or_else(|| anyhow!("--dst has no final path component: {}", dst.display()))?;
+    let mut staging_name = std::ffi::OsString::from(".");
+    staging_name.push(name);
+    staging_name.push(".migrating");
+    Ok(dst.with_file_name(staging_name))
+}
+
+fn remove_path_if_exists(path: &Path) -> Result<()> {
+    match std::fs::symlink_metadata(path) {
+        Ok(meta) if meta.is_dir() => std::fs::remove_dir_all(path)
+            .with_context(|| format!("failed to remove existing directory {}", path.display())),
+        Ok(_) => std::fs::remove_file(path)
+            .with_context(|| format!("failed to remove existing file {}", path.display())),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(error).with_context(|| format!("failed to stat {}", path.display())),
+    }
+}
+
+/// Convert a DuckDB `FLOAT[]` value into a vector. `NULL` is `None` (a chunk
+/// without a vector); a `NULL` or non-numeric element is an error.
+fn native_embedding(value: duckdb::types::Value, chunk_id: &str) -> Result<Option<Vec<f32>>> {
+    use duckdb::types::Value;
+    let items = match value {
+        Value::Null => return Ok(None),
+        Value::List(items) | Value::Array(items) => items,
+        other => bail!("chunk id={chunk_id}: unexpected embedding column value {other:?}"),
+    };
+    let mut out = Vec::with_capacity(items.len());
+    for item in items {
+        match item {
+            Value::Float(f) => out.push(f),
+            Value::Double(f) => out.push(f as f32),
+            other => bail!("chunk id={chunk_id}: unexpected embedding element {other:?}"),
+        }
+    }
+    Ok(Some(out))
+}
+
+/// Migrate `--src` into a staging directory next to `--dst`, verify it there, and
+/// only then replace `--dst`. A failed run leaves an existing `--dst` untouched.
 fn run_migration(args: &CliArgs) -> Result<()> {
-    let t0 = Instant::now();
     if !args.src.exists() {
         bail!("source DuckDB file does not exist: {}", args.src.display());
     }
-    if args.dst.exists() {
-        if !args.overwrite {
-            bail!(
-                "destination already exists: {} (pass --overwrite to replace)",
-                args.dst.display()
-            );
-        }
-        if args.dst.is_dir() {
-            std::fs::remove_dir_all(&args.dst).with_context(|| {
-                format!("failed to remove existing directory {}", args.dst.display())
-            })?;
-        } else {
-            std::fs::remove_file(&args.dst).with_context(|| {
-                format!("failed to remove existing file {}", args.dst.display())
-            })?;
-        }
+    if args.dst.exists() && !args.overwrite {
+        bail!(
+            "destination already exists: {} (pass --overwrite to replace)",
+            args.dst.display()
+        );
     }
+    let staging = staging_path(&args.dst)?;
+    remove_path_if_exists(&staging)?;
+    if let Err(error) = migrate_into(args, &staging) {
+        let _ = remove_path_if_exists(&staging);
+        return Err(error);
+    }
+    remove_path_if_exists(&args.dst)?;
+    std::fs::rename(&staging, &args.dst).with_context(|| {
+        format!(
+            "failed to move the verified migration {} to {}",
+            staging.display(),
+            args.dst.display()
+        )
+    })?;
+    Ok(())
+}
+
+#[allow(clippy::too_many_lines)]
+fn migrate_into(args: &CliArgs, out_dir: &Path) -> Result<()> {
+    let t0 = Instant::now();
 
     let src_bytes = dir_or_file_bytes(&args.src);
     println!(
@@ -410,6 +463,7 @@ fn run_migration(args: &CliArgs) -> Result<()> {
     let mem_store = Store::open_in_memory().context("failed to initialize in-memory lin Store")?;
     let mut reports: BTreeMap<String, TableReport> = BTreeMap::new();
     let mut migrated_vectors = 0usize;
+    let mut source_vectors = 0usize;
     let mut detected_dims: Option<usize> = None;
 
     {
@@ -768,12 +822,29 @@ fn run_migration(args: &CliArgs) -> Result<()> {
             );
         }
 
-        // 6. chunks (JSON embeddings -> native binary Cell::Vec(Arc<[f32]>))
+        // 6. chunks (native FLOAT[] `embedding` (schema v26+) or legacy `embedding_json`
+        //    -> native binary Cell::Vec(Arc<[f32]>))
         if let Some(cols) = schema_map.get("chunks") {
             let src_rows = count_duck_table(&conn, "chunks")?;
             let t_chunks = Instant::now();
+            let mut vector_conditions = Vec::new();
+            if cols.contains("embedding") {
+                vector_conditions.push("len(\"embedding\") > 0");
+            }
+            if cols.contains("embedding_json") {
+                // A non-empty JSON array of numbers contains a digit; `[]` and NULL do not.
+                vector_conditions.push("regexp_matches(\"embedding_json\", '[0-9]')");
+            }
+            if !vector_conditions.is_empty() {
+                let sql = format!(
+                    "SELECT COUNT(*) FROM \"chunks\" WHERE {}",
+                    vector_conditions.join(" OR ")
+                );
+                let count: i64 = conn.query_row(&sql, [], |r| r.get(0))?;
+                source_vectors = count.max(0) as usize;
+            }
             let sql = format!(
-                "SELECT {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {} FROM \"chunks\"",
+                "SELECT {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {} FROM \"chunks\"",
                 sql_col(cols, "id"),
                 sql_col(cols, "document_id"),
                 sql_col(cols, "chunk_index"),
@@ -786,6 +857,7 @@ fn run_migration(args: &CliArgs) -> Result<()> {
                 sql_col(cols, "metadata_json"),
                 sql_col(cols, "parent_chunk_id"),
                 sql_col(cols, "embedding_digest"),
+                sql_col(cols, "embedding"),
             );
             let mut stmt = conn.prepare(&sql)?;
             let mut rows = stmt.query([])?;
@@ -806,9 +878,21 @@ fn run_migration(args: &CliArgs) -> Result<()> {
                 let parent_chunk_id: Option<String> = r.get(10)?;
                 let existing_digest: Option<i64> = r.get(11)?;
 
+                let native = native_embedding(r.get(12)?, &id)?;
+
                 let json_str = embedding_json.as_deref().unwrap_or("[]");
-                let vec_f32: Vec<f32> = serde_json::from_str(json_str)
-                    .with_context(|| format!("failed to parse embedding_json for chunk id={id}"))?;
+                let (vec_f32, computed_digest) = match native {
+                    Some(vec) if !vec.is_empty() => {
+                        let digest = embedding_digest_str(&serde_json::to_string(&vec)?);
+                        (vec, digest)
+                    }
+                    _ => {
+                        let vec: Vec<f32> = serde_json::from_str(json_str).with_context(|| {
+                            format!("failed to parse embedding_json for chunk id={id}")
+                        })?;
+                        (vec, embedding_digest_str(json_str))
+                    }
+                };
                 let has_vec = !vec_f32.is_empty();
                 if has_vec {
                     if detected_dims.is_none() {
@@ -817,7 +901,7 @@ fn run_migration(args: &CliArgs) -> Result<()> {
                     bridge.stage(id.clone(), Arc::from(vec_f32.into_boxed_slice()));
                     migrated_vectors += 1;
                 }
-                let digest = existing_digest.unwrap_or_else(|| embedding_digest_str(json_str));
+                let digest = existing_digest.unwrap_or(computed_digest);
 
                 batch.push(
                     RecBuilder::new()
@@ -1401,42 +1485,9 @@ fn run_migration(args: &CliArgs) -> Result<()> {
             );
         }
 
-        // 16. schema_version (upserted by v{version}; Store::open_in_memory also ensures v25)
-        if let Some(cols) = schema_map.get("schema_version") {
-            let src_rows = count_duck_table(&conn, "schema_version")?;
-            let sql = format!(
-                "SELECT {}, {}, {} FROM \"schema_version\"",
-                sql_col(cols, "version"),
-                sql_ts_col(cols, "applied_at"),
-                sql_col(cols, "note"),
-            );
-            let mut stmt = conn.prepare(&sql)?;
-            let mut rows = stmt.query([])?;
-            while let Some(r) = rows.next()? {
-                let version: i64 = r.get(0)?;
-                let applied_at: Option<String> = r.get(1)?;
-                let note: Option<String> = r.get(2)?;
-                let id = format!("v{version}");
-                w.upsert_by_id(
-                    "schema_version",
-                    &id,
-                    RecBuilder::new()
-                        .str("id", &id)
-                        .i64("version", version)
-                        .str("applied_at", normalize_ts_or_now(applied_at))
-                        .opt_string("note", &note)
-                        .build(),
-                )?;
-            }
-            reports.insert(
-                "schema_version".into(),
-                TableReport {
-                    src_rows,
-                    dst_rows: 0,
-                    exact_1_to_1: false,
-                },
-            );
-        }
+        // 16. schema_version: not copied. The destination is a lin store and keeps the
+        //     lin `SCHEMA_VERSION` row written by `Store::open_in_memory`; a DuckDB
+        //     version number (for example 26) does not describe a lin schema.
 
         // 17. meta (upserted by key)
         if let Some(cols) = schema_map.get("meta") {
@@ -1451,6 +1502,10 @@ fn run_migration(args: &CliArgs) -> Result<()> {
             while let Some(r) = rows.next()? {
                 let key: String = r.get(0)?;
                 let value: String = r.get(1)?;
+                if key == "schema_version" {
+                    // The lin schema version is set by the destination store.
+                    continue;
+                }
                 schema::upsert_meta(&mut *w, &key, &value)?;
             }
             reports.insert(
@@ -2277,8 +2332,70 @@ fn run_migration(args: &CliArgs) -> Result<()> {
             );
         }
 
+        // 34. chunk_embedding_quarantine (schema v26+: chunks whose vector is NULL)
+        if let Some(cols) = schema_map.get("chunk_embedding_quarantine") {
+            let src_rows = count_duck_table(&conn, "chunk_embedding_quarantine")?;
+            let sql = format!(
+                "SELECT {}, {}, {}, {}, {} FROM \"chunk_embedding_quarantine\"",
+                sql_col(cols, "chunk_id"),
+                sql_col(cols, "document_id"),
+                sql_col(cols, "raw_embedding_json"),
+                sql_col(cols, "reason"),
+                sql_ts_col(cols, "quarantined_at"),
+            );
+            let mut stmt = conn.prepare(&sql)?;
+            let mut rows = stmt.query([])?;
+            let mut batch = Vec::with_capacity(ROW_BATCH_SIZE);
+            while let Some(r) = rows.next()? {
+                let chunk_id: String = r.get(0)?;
+                let document_id: String = r.get(1)?;
+                let raw_embedding_json: Option<String> = r.get(2)?;
+                let reason: Option<String> = r.get(3)?;
+                let quarantined_at: Option<String> = r.get(4)?;
+                batch.push(
+                    RecBuilder::new()
+                        .str("id", &chunk_id)
+                        .str("chunk_id", &chunk_id)
+                        .str("document_id", document_id)
+                        .opt_string("raw_embedding_json", &raw_embedding_json)
+                        .str("reason", reason.unwrap_or_default())
+                        .str("quarantined_at", normalize_ts_or_now(quarantined_at))
+                        .build(),
+                );
+                if batch.len() >= ROW_BATCH_SIZE {
+                    w.insert_records("chunk_embedding_quarantine", std::mem::take(&mut batch))?;
+                }
+            }
+            if !batch.is_empty() {
+                w.insert_records("chunk_embedding_quarantine", batch)?;
+            }
+            reports.insert(
+                "chunk_embedding_quarantine".into(),
+                TableReport {
+                    src_rows,
+                    dst_rows: 0,
+                    exact_1_to_1: true,
+                },
+            );
+        }
+
+        if migrated_vectors != source_vectors {
+            bail!(
+                "vector count mismatch: the source has {source_vectors} chunks with a vector, \
+                 {migrated_vectors} were read"
+            );
+        }
+
         println!("==> Running schema v25 backfills & FTS readiness metadata...");
         schema::migrate(&mut *w).map_err(|e| anyhow!("schema::migrate failed: {e}"))?;
+        // The in-memory store is already at the lin schema version, so `migrate` skips
+        // its backfills; rows copied from an older source still need them.
+        schema::backfill_graph_node_label_keys(&mut *w)
+            .map_err(|e| anyhow!("label_key backfill failed: {e}"))?;
+        schema::backfill_graph_edge_origins(&mut *w)
+            .map_err(|e| anyhow!("edge origin backfill failed: {e}"))?;
+        schema::backfill_chunk_parent_ids(&mut *w)
+            .map_err(|e| anyhow!("parent_chunk_id backfill failed: {e}"))?;
         fts::ensure_fts(&mut *w).map_err(|e| anyhow!("fts::ensure_fts failed: {e}"))?;
 
         println!(
@@ -2286,7 +2403,7 @@ fn run_migration(args: &CliArgs) -> Result<()> {
             args.dst.display()
         );
         let t_snap = Instant::now();
-        w.materialize_durable_dir(&args.dst)
+        w.materialize_durable_dir(out_dir)
             .map_err(|e| anyhow!("materialize_durable_dir failed: {e}"))?;
         println!(
             "    Snapshot written in {:.2}s",
@@ -2300,7 +2417,7 @@ fn run_migration(args: &CliArgs) -> Result<()> {
     // Reopen durable Store (read-write + read-only) to verify persistence, catalog hash,
     // 1:1 row counts, binary vector integrity, and lexical/vector search readiness.
     println!("==> Verifying durable reopen & 1:1 row counts...");
-    let verified = Store::open(&args.dst)
+    let verified = Store::open(out_dir)
         .map_err(|e| anyhow!("failed to reopen migrated Store read-write: {e}"))?;
     {
         let r = verified
@@ -2319,26 +2436,36 @@ fn run_migration(args: &CliArgs) -> Result<()> {
             }
         }
 
-        // Sample first non-empty vector from `chunks` and verify native Cell::Vec round-trip.
+        // Count the vectors in `chunks` and verify the native Cell::Vec round-trip.
         let mut verified_sample_vec: Option<usize> = None;
+        let mut stored_vectors = 0usize;
         r.scan_each("chunks", |row| {
             let v = cell_vec_f32(row, "embedding");
             if !v.is_empty() {
-                verified_sample_vec = Some(v.len());
-                return Ok(false);
+                stored_vectors += 1;
+                verified_sample_vec.get_or_insert(v.len());
             }
             Ok(true)
         })
         .map_err(|e| anyhow!("chunks vector scan failed: {e}"))?;
-        if migrated_vectors > 0 {
-            let got_dims = verified_sample_vec.ok_or_else(|| {
-                anyhow!("expected {migrated_vectors} vectors in chunks, found 0 after reopen")
-            })?;
-            if let Some(exp) = detected_dims
-                && got_dims != exp
-            {
-                bail!("vector dimension mismatch after reopen: expected {exp}, got {got_dims}");
-            }
+        if stored_vectors != source_vectors {
+            bail!(
+                "vector count mismatch after reopen: the source has {source_vectors} chunks \
+                 with a vector, the migrated store has {stored_vectors}"
+            );
+        }
+        if let (Some(exp), Some(got_dims)) = (detected_dims, verified_sample_vec)
+            && got_dims != exp
+        {
+            bail!("vector dimension mismatch after reopen: expected {exp}, got {got_dims}");
+        }
+        let stored_version = schema::current_schema_version(&r)
+            .map_err(|e| anyhow!("schema version read failed: {e}"))?;
+        if stored_version != Some(schema::SCHEMA_VERSION) {
+            bail!(
+                "migrated store has schema version {stored_version:?}, expected {}",
+                schema::SCHEMA_VERSION
+            );
         }
     }
 
@@ -2377,7 +2504,7 @@ fn run_migration(args: &CliArgs) -> Result<()> {
     drop(verified);
 
     // Also verify concurrent read-only reopen (`Store::open_read_only`).
-    let ro = Store::open_read_only(&args.dst)
+    let ro = Store::open_read_only(out_dir)
         .map_err(|e| anyhow!("Store::open_read_only verification failed: {e}"))?;
     let ro_docs = ro
         .read()
@@ -2389,7 +2516,7 @@ fn run_migration(args: &CliArgs) -> Result<()> {
     }
     drop(ro);
 
-    let dst_bytes = dir_or_file_bytes(&args.dst);
+    let dst_bytes = dir_or_file_bytes(out_dir);
     println!(
         "\n=== Migration Summary: {} -> {} ===",
         args.src.display(),
@@ -2434,5 +2561,152 @@ mod path_guard_tests {
         assert!(same_or_nested_path(&store, &store.join("inner.lin")));
         assert!(same_or_nested_path(dir.path(), &store));
         assert!(!same_or_nested_path(&store, &dir.path().join("other.lin")));
+    }
+}
+
+#[cfg(test)]
+mod duckdb_migration_tests {
+    use super::*;
+
+    fn args(src: &Path, dst: &Path, overwrite: bool) -> CliArgs {
+        CliArgs {
+            src: src.to_path_buf(),
+            dst: dst.to_path_buf(),
+            overwrite,
+            backup_only: false,
+            vacuum_only: false,
+        }
+    }
+
+    /// A DuckDB file shaped like schema v26: native `FLOAT[]` vectors, no
+    /// `embedding_json`, a quarantine table, version row 26.
+    fn write_v26_source(path: &Path) {
+        let conn = Connection::open(path).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE chunks (
+               id VARCHAR PRIMARY KEY, document_id VARCHAR NOT NULL, chunk_index INTEGER NOT NULL,
+               content TEXT NOT NULL, embedding FLOAT[], char_start INTEGER NOT NULL,
+               char_end INTEGER NOT NULL, created_at TIMESTAMP NOT NULL);
+             INSERT INTO chunks VALUES
+               ('c1', 'd1', 0, 'alpha rust function', [0.5, 0.25, 0.125, 1.0], 0, 5, now()),
+               ('c2', 'd1', 1, 'beta data', [1.0, 0.0, 0.0, 0.0], 5, 9, now()),
+               ('c3', 'd1', 2, 'gamma', NULL, 9, 14, now());
+             CREATE TABLE chunk_embedding_quarantine (
+               chunk_id VARCHAR PRIMARY KEY, document_id VARCHAR NOT NULL,
+               raw_embedding_json VARCHAR, reason VARCHAR NOT NULL,
+               quarantined_at TIMESTAMP NOT NULL);
+             INSERT INTO chunk_embedding_quarantine VALUES
+               ('c3', 'd1', '[1,', 'unparseable', now());
+             CREATE TABLE schema_version (
+               version INTEGER PRIMARY KEY, applied_at TIMESTAMP NOT NULL, note VARCHAR);
+             INSERT INTO schema_version VALUES (25, now(), 'older'), (26, now(), 'native');
+             CREATE TABLE meta (key VARCHAR PRIMARY KEY, value VARCHAR NOT NULL);
+             INSERT INTO meta VALUES ('schema_version', '26');",
+        )
+        .unwrap();
+    }
+
+    fn stored_vectors(store: &Store) -> BTreeMap<String, Vec<f32>> {
+        let r = store.read().unwrap();
+        let mut out = BTreeMap::new();
+        r.scan_each("chunks", |row| {
+            let id = rag_mcp::db::lin_engine::cell_string(row, "id");
+            out.insert(id, cell_vec_f32(row, "embedding"));
+            Ok(true)
+        })
+        .unwrap();
+        out
+    }
+
+    #[test]
+    fn v26_native_vectors_quarantine_and_lin_version_are_migrated() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("rag.duckdb");
+        let dst = dir.path().join("rag.lin");
+        write_v26_source(&src);
+
+        run_migration(&args(&src, &dst, false)).unwrap();
+
+        let store = Store::open_read_only(&dst).unwrap();
+        let vectors = stored_vectors(&store);
+        assert_eq!(vectors["c1"], vec![0.5, 0.25, 0.125, 1.0]);
+        assert_eq!(vectors["c2"], vec![1.0, 0.0, 0.0, 0.0]);
+        assert!(vectors["c3"].is_empty());
+
+        let r = store.read().unwrap();
+        let quarantined = r
+            .get_by_id("chunk_embedding_quarantine", "c3")
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            rag_mcp::db::lin_engine::cell_string(&quarantined, "raw_embedding_json"),
+            "[1,"
+        );
+        assert_eq!(
+            rag_mcp::db::lin_engine::cell_string(&quarantined, "reason"),
+            "unparseable"
+        );
+        assert_eq!(
+            schema::current_schema_version(&r).unwrap(),
+            Some(schema::SCHEMA_VERSION)
+        );
+        assert_eq!(
+            schema::get_meta(&r, "schema_version").unwrap().as_deref(),
+            Some(schema::SCHEMA_VERSION.to_string().as_str())
+        );
+        assert!(!staging_path(&dst).unwrap().exists());
+    }
+
+    #[test]
+    fn legacy_embedding_json_is_still_migrated() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("rag.duckdb");
+        let dst = dir.path().join("rag.lin");
+        let conn = Connection::open(&src).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE chunks (
+               id VARCHAR PRIMARY KEY, document_id VARCHAR NOT NULL, chunk_index INTEGER NOT NULL,
+               content TEXT NOT NULL, embedding_json TEXT NOT NULL, char_start INTEGER NOT NULL,
+               char_end INTEGER NOT NULL, created_at TIMESTAMP NOT NULL);
+             INSERT INTO chunks VALUES
+               ('c1', 'd1', 0, 'alpha', '[0.5,0.25]', 0, 5, now()),
+               ('c2', 'd1', 1, 'beta', '[]', 5, 9, now());",
+        )
+        .unwrap();
+        drop(conn);
+
+        run_migration(&args(&src, &dst, false)).unwrap();
+
+        let store = Store::open_read_only(&dst).unwrap();
+        let vectors = stored_vectors(&store);
+        assert_eq!(vectors["c1"], vec![0.5, 0.25]);
+        assert!(vectors["c2"].is_empty());
+    }
+
+    #[test]
+    fn failed_migration_keeps_the_existing_destination() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("rag.duckdb");
+        let dst = dir.path().join("rag.lin");
+        let conn = Connection::open(&src).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE chunks (
+               id VARCHAR PRIMARY KEY, document_id VARCHAR NOT NULL, chunk_index INTEGER NOT NULL,
+               content TEXT NOT NULL, embedding_json TEXT NOT NULL, char_start INTEGER NOT NULL,
+               char_end INTEGER NOT NULL, created_at TIMESTAMP NOT NULL);
+             INSERT INTO chunks VALUES ('c1', 'd1', 0, 'alpha', 'not json', 0, 5, now());",
+        )
+        .unwrap();
+        drop(conn);
+        std::fs::create_dir(&dst).unwrap();
+        std::fs::write(dst.join("marker"), b"previous store").unwrap();
+
+        let error = run_migration(&args(&src, &dst, true)).unwrap_err();
+        assert!(format!("{error:#}").contains("embedding_json"), "{error:#}");
+        assert_eq!(
+            std::fs::read(dst.join("marker")).unwrap(),
+            b"previous store"
+        );
+        assert!(!staging_path(&dst).unwrap().exists());
     }
 }

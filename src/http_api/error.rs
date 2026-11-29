@@ -11,9 +11,8 @@ use crate::error::AppError;
 pub(super) fn status_for(err: &AppError) -> StatusCode {
     match err {
         AppError::NotFound(_) => StatusCode::NOT_FOUND,
-        AppError::Config(_) | AppError::Invalid(_) | AppError::Timeout(_) => {
-            StatusCode::BAD_REQUEST
-        }
+        AppError::Config(_) | AppError::Invalid(_) => StatusCode::BAD_REQUEST,
+        AppError::Timeout(_) => StatusCode::GATEWAY_TIMEOUT,
         AppError::Conflict(_) => StatusCode::CONFLICT,
         AppError::Forbidden(_) => StatusCode::FORBIDDEN,
         AppError::Busy(_) => StatusCode::SERVICE_UNAVAILABLE,
@@ -67,12 +66,20 @@ mod tests {
 
     #[test]
     fn request_errors_share_the_bad_request_status() {
-        for err in [
-            AppError::config("x"),
-            AppError::invalid("x"),
-            AppError::timeout("x"),
-        ] {
+        for err in [AppError::config("x"), AppError::invalid("x")] {
             assert_eq!(status_for(&err), StatusCode::BAD_REQUEST);
+        }
+    }
+
+    #[test]
+    fn timeout_is_a_retryable_gateway_timeout_and_upstream_errors_are_server_errors() {
+        let response = api_err(AppError::timeout("budget"));
+        assert_eq!(response.status(), StatusCode::GATEWAY_TIMEOUT);
+        assert_eq!(response.headers()["retry-after"], "1");
+        for upstream in [AppError::embeddings("x"), AppError::llm("x")] {
+            let response = api_err(upstream);
+            assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+            assert!(response.headers().get("retry-after").is_none());
         }
     }
 

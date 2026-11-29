@@ -1,15 +1,14 @@
-//! DuckDB store of rag-mcp and the domain types it persists.
+//! Store of rag-mcp and the domain types it persists. The store runs on `lin`;
+//! the crate keeps the name it had when the store was DuckDB.
 //!
 //! | Module | Layer | Role |
 //! |--------|-------|------|
 //! | [`models`], [`error`], [`config`], [`util`], [`graph`], [`search_pack`], [`tool_spec`] | domain | plain types, `AppError`, config values, pure helpers |
 //! | [`db`] | store | schema, migrations, repositories, vector/FTS search |
 //!
-//! The domain modules live here rather than in a crate of their own because
-//! the store implements DuckDB traits for them (`ToSql`/`FromSql` for the
-//! string-coded enums, `From<duckdb::Error>` for `AppError`, see
-//! `db/sql_types.rs`); the orphan rule allows that only in the crate that owns
-//! the types. Domain modules must not import `db` (checked by the
+//! The domain modules live here rather than in a crate of their own: they moved
+//! in when the store implemented DuckDB traits for them and the orphan rule
+//! required it. Domain modules must not import `db` (checked by the
 //! architecture test in the root crate). The root crate `rag-mcp` re-exports
 //! every module, so `rag_mcp::db::…`, `rag_mcp::models::…` keep working.
 

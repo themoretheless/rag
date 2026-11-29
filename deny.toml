@@ -27,6 +27,10 @@ ignore = [
     { id = "RUSTSEC-2026-0368", reason = "zip 6 is a libduckdb-sys build-dependency unpacking DuckDB's bundled archive" },
     { id = "RUSTSEC-2026-0369", reason = "zip 6 is a libduckdb-sys build-dependency unpacking DuckDB's bundled archive" },
     { id = "RUSTSEC-2026-0429", reason = "zip 6 is a libduckdb-sys build-dependency unpacking DuckDB's bundled archive" },
+    # chrono 0.4.45 is flagged unmaintained (no vulnerability). It is a direct
+    # dependency used in 68 source files and is also pulled in by arrow, so
+    # replacing it is a separate migration: docs/refactor/REMAINING.md.
+    { id = "RUSTSEC-2026-0543", reason = "chrono is unmaintained, not vulnerable; migration tracked in docs/refactor/REMAINING.md" },
 ]
 
 [licenses]

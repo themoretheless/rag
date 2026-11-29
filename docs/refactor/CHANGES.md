@@ -115,6 +115,57 @@ HTTP statuses did not change anywhere below unless stated.
     `llm_status`) and their HTTP routes return the same data as before; only
     the `list_rooms` trim above differs.
 
+## Audit of 2026-11-29: error classes (A-26)
+
+These supersede "wire codes and HTTP statuses did not change" above.
+
+| Error | Before | Now |
+|---|---|---|
+| Exhausted time budget (`timeout: …`) | code `INVALID_REQUEST`; HTTP 400; MCP `invalid_params` (-32602) | code `TIMEOUT`; HTTP 504 with `Retry-After: 1`; MCP `internal_error` (-32603) with `data.retryable = true`, `data.retry_after_ms = 1000` |
+| Embedding provider failure | code `EMBEDDINGS_ERROR`; HTTP 500; MCP `invalid_params` (-32602) | code and HTTP status unchanged; MCP `internal_error` (-32603) |
+| Chat LLM failure | code `LLM_ERROR`; HTTP 500; MCP `internal_error` | unchanged (listed because it now shares one class with embeddings on both transports) |
+
+A client that retried only on `STORE_BUSY` may now also retry on `TIMEOUT`;
+one that matched `INVALID_REQUEST` to detect a timed-out search must match
+`TIMEOUT`.
+
+## Audit of 2026-11-29: other visible changes
+
+Details per finding are in [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md).
+
+- **HTTP origins (A-05).** A request whose `Origin` is neither the gateway's
+  own nor in `RAG_HTTP_ALLOWED_ORIGINS` gets `403 CROSS_ORIGIN`, with or
+  without a valid token. Default list: the dev web UI
+  (`http://127.0.0.1:5174`, `http://localhost:5174`), and only when a token is
+  required. A `POST` outside `/mcp` without `Content-Type: application/json`
+  and without an `Authorization` header gets `415 CONTENT_TYPE_REQUIRED`
+  (`curl -X POST …/v1/operations/checkpoint` needs
+  `-H 'Content-Type: application/json'`).
+- **HTTP roles (A-27).** `POST /v1/ingest/url` needs Write, `GET /v1/resources`
+  and `GET /v1/reembed-status` need Read; all three needed Admin before.
+- **`export_graph_snapshot` (A-01)** refuses `..`, the database directory and
+  a missing parent directory (it used to create it).
+- **Wiki writes without an etag (A-08)** are retried once from a fresh read
+  when the page changed meanwhile and can now answer `CONFLICT` if it changed
+  again.
+- **`ingest_url` (A-09)** refuses loopback, link-local and private addresses
+  unless `RAG_INGEST_URL_ALLOW_PRIVATE=true`, and a redirect through a host
+  that is not in `RAG_INGEST_URL_ALLOW`.
+- **Search (A-15, A-16, A-17, A-24).** With `rerank=true` the token budget is
+  applied after reranking; a reranker slower than `timeout_ms` yields the
+  un-reranked order with a `rerank_fallback` reason instead of an error;
+  `rewrite`/`hyde` results keep `max_chunks_per_document`; `neighbor_chunks`
+  is capped at 20.
+- **Shutdown (A-10).** A running `/v1/jobs/sync` job is cancelled and ends
+  `cancelled` (requeue-safe); new jobs are refused with `STORE_BUSY` while the
+  server stops.
+- **`rag-mcp-ui --db` (A-21)** refuses to open while a gateway answers at
+  `RAG_HTTP_BIND` / `127.0.0.1:7432` (unless it reports another database), and
+  a read-only open of a directory with legacy file names fails instead of
+  renaming them.
+- **Replicas (A-30).** `RAG_PRIMARY_URL` must be `https://` unless the host is
+  loopback; set `RAG_PRIMARY_ALLOW_HTTP=true` to keep a plain-http primary.
+
 ## CLI binaries
 
 All binaries parse arguments with clap. Flags, defaults and meanings are

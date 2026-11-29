@@ -1,6 +1,6 @@
 <script lang="ts">
   import { agentsResource } from '@/api/resources.svelte'
-  import { usePoll } from '@/lib/poll'
+  import { createPollTask, usePoll } from '@/lib/poll'
   import { onMount } from 'svelte'
   import { api, loadPanels } from '@/api/client'
   import type { ActivityItem, AgentInfo, StorageStatus, SyncState } from '@/api/types'
@@ -39,24 +39,27 @@
     return [...result.values()].slice(0, 5)
   })
 
-  async function load() {
+  // Results of a superseded load are dropped so an older response cannot overwrite a newer one.
+  const task = createPollTask(async (ticket) => {
     busy = true
     error = ''
     const failures = await loadPanels([
-      ['статус БД', async () => { status = await api.statusSummary() }],
-      ['клиенты', async () => { agents = await agentsResource.refresh() }],
-      ['активность', async () => { activity = await api.activity(80) }],
-      ['sync', async () => { sync = await api.syncStatus() }],
+      ['статус БД', async () => { const next = await api.statusSummary(); if (ticket.current) status = next }],
+      ['клиенты', async () => { const next = await agentsResource.refresh(); if (ticket.current) agents = next }],
+      ['активность', async () => { const next = await api.activity(80); if (ticket.current) activity = next }],
+      ['sync', async () => { const next = await api.syncStatus(); if (ticket.current) sync = next }],
     ])
+    if (!ticket.current) return
     error = failures.length ? `Не обновлены: ${failures.join(', ')}` : ''
     updatedAt = new Date()
     busy = false
-  }
+  })
+  const load = () => task.refresh()
 
   onMount(() => {
     void load()
   })
-  usePoll(() => void load(), 10_000)
+  usePoll(() => void task.poll(), 10_000)
 </script>
 
 <div class="sync-page screen">

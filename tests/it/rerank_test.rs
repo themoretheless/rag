@@ -184,6 +184,34 @@ async fn rerank_changes_order_and_stamps_score() {
 }
 
 #[tokio::test]
+async fn rerank_sees_the_whole_pool_before_the_token_budget_is_applied() {
+    let (_dir, store) = open_temp_store();
+    let embedder = MockEmbedder::new(DIMS);
+    seed_divergent_corpus(&store, &embedder).await;
+    let config = rerank_config(RerankProviderKind::Mock);
+    // Room for one citation: packed in lexical order the budget ends inside
+    // Doc A, so Doc B never reaches the reranker that would put it first.
+    let tight = |rerank| SearchCommand {
+        max_context_tokens: Some(30),
+        ..search_command("alpha beta", rerank)
+    };
+
+    let baseline = execute_search(&store, &embedder, &config, tight(None))
+        .await
+        .expect("baseline search");
+    assert_eq!(baseline.len(), 1);
+    assert_eq!(baseline[0].document_title, "Doc A");
+
+    let reranked = execute_search(&store, &embedder, &config, tight(Some(true)))
+        .await
+        .expect("reranked search");
+    assert_eq!(reranked[0].document_title, "Doc B");
+    assert!(reranked[0].score_rerank.is_some());
+    let packed: String = reranked.iter().map(|hit| hit.content.as_str()).collect();
+    assert!(rag_mcp::search_pack::estimate_tokens(&packed) <= 30);
+}
+
+#[tokio::test]
 async fn rerank_provider_failure_falls_back_to_unreranked_order() {
     let (_dir, store) = open_temp_store();
     let embedder = MockEmbedder::new(DIMS);

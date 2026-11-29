@@ -252,6 +252,7 @@ pub async fn serve_with_shutdown(
         );
     }
     let state = HttpState::from_context(context, mcp_http).with_auth_posture(posture);
+    state.jobs.attach_background(&background);
     sync::spawn_worker(state.clone(), &background);
     let api = api_router(state);
 
@@ -611,24 +612,6 @@ fn sanitize_client_host(value: &str) -> Option<String> {
         return None;
     }
     Some(value.to_ascii_lowercase())
-}
-
-fn loopback_origin(origin: &str) -> bool {
-    [
-        "http://127.0.0.1",
-        "https://127.0.0.1",
-        "http://localhost",
-        "https://localhost",
-        "http://[::1]",
-        "https://[::1]",
-    ]
-    .iter()
-    .any(|prefix| {
-        origin == *prefix
-            || origin
-                .strip_prefix(prefix)
-                .is_some_and(|tail| tail.starts_with(':'))
-    })
 }
 
 #[allow(dead_code)]

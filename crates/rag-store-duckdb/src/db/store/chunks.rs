@@ -430,7 +430,6 @@ impl Store {
                             .i64("chunk_index", i64::from(chunk.chunk_index))
                             .str("content", &chunk.content)
                             .opt_str("snippet", has_vec.then_some("1"))
-                            .opt_str("embedding_json", has_vec.then_some(json.as_str()))
                             .i64("char_start", i64::from(chunk.char_start))
                             .i64("char_end", i64::from(chunk.char_end))
                             .str("created_at", created_at)

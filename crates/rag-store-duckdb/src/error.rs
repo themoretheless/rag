@@ -18,7 +18,7 @@ pub enum AppError {
     #[error("timeout: {0}")]
     Timeout(String),
 
-    /// DuckDB / storage failures.
+    /// Storage (`lin`) failures.
     #[error("database error: {0}")]
     Db(String),
 
@@ -42,7 +42,7 @@ pub enum AppError {
     #[error("not found: {0}")]
     NotFound(String),
 
-    /// Full-text search / BM25 (DuckDB FTS or Rust fallback) failures.
+    /// Full-text search / BM25 (or Rust term-frequency fallback) failures.
     #[error("FTS error: {0}")]
     Fts(String),
 
@@ -88,7 +88,8 @@ impl AppError {
     /// transports pick it up without touching their mappers.
     pub fn code(&self) -> &'static str {
         match self {
-            AppError::Config(_) | AppError::Invalid(_) | AppError::Timeout(_) => "INVALID_REQUEST",
+            AppError::Config(_) | AppError::Invalid(_) => "INVALID_REQUEST",
+            AppError::Timeout(_) => "TIMEOUT",
             AppError::Db(_) => "DATABASE_ERROR",
             AppError::Embeddings(_) => "EMBEDDINGS_ERROR",
             AppError::Llm(_) => "LLM_ERROR",
@@ -105,7 +106,7 @@ impl AppError {
 
     /// Whether a client may retry the identical request after a short delay.
     pub fn is_retryable(&self) -> bool {
-        matches!(self, AppError::Busy(_))
+        matches!(self, AppError::Busy(_) | AppError::Timeout(_))
     }
 
     /// Convenience constructor for LLM chat errors.
@@ -174,14 +175,18 @@ mod tests {
     use super::AppError;
 
     #[test]
-    fn only_busy_is_retryable_and_codes_are_stable() {
+    fn busy_and_timeout_are_retryable_and_codes_are_stable() {
         assert_eq!(AppError::busy("lane").code(), "STORE_BUSY");
         assert!(AppError::busy("lane").is_retryable());
         assert_eq!(AppError::config("x").code(), "INVALID_REQUEST");
         assert!(!AppError::config("x").is_retryable());
-        for same_wire in [AppError::invalid("x"), AppError::timeout("x")] {
-            assert_eq!(same_wire.code(), "INVALID_REQUEST");
-            assert!(!same_wire.is_retryable());
+        assert_eq!(AppError::invalid("x").code(), "INVALID_REQUEST");
+        assert!(!AppError::invalid("x").is_retryable());
+        // An exhausted time budget is not the caller's mistake: own code, retryable.
+        assert_eq!(AppError::timeout("x").code(), "TIMEOUT");
+        assert!(AppError::timeout("x").is_retryable());
+        for upstream in [AppError::embeddings("x"), AppError::llm("x")] {
+            assert!(!upstream.is_retryable());
         }
         assert_eq!(
             AppError::Other(anyhow::anyhow!("boom")).code(),

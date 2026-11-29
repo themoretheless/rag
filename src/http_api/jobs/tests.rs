@@ -277,6 +277,82 @@ async fn final_fts_failure_is_completed_with_errors_and_retains_report() {
     assert!(generation.dirty, "next lexical read must retry FTS");
 }
 
+struct SlowEmbedder {
+    started: Arc<tokio::sync::Semaphore>,
+}
+
+#[async_trait::async_trait]
+impl crate::embeddings::EmbeddingProvider for SlowEmbedder {
+    async fn embed(&self, texts: &[String]) -> crate::error::Result<Vec<Vec<f32>>> {
+        self.started.add_permits(1);
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        Ok(texts.iter().map(|_| vec![0.5; 16]).collect())
+    }
+
+    fn dimensions(&self) -> usize {
+        16
+    }
+}
+
+#[tokio::test]
+async fn shutdown_cancels_running_jobs_and_waits_for_them() {
+    let root = tempfile::tempdir().unwrap();
+    for index in 0..40 {
+        std::fs::write(root.path().join(format!("note-{index}.md")), "# note").unwrap();
+    }
+    let state = state(root.path());
+    let background = crate::background::BackgroundTasks::new();
+    state.jobs.attach_background(&background);
+    let started = Arc::new(tokio::sync::Semaphore::new(0));
+    let job = state
+        .jobs
+        .start_source_sync(
+            SyncJobRequest {
+                path: root.path().display().to_string(),
+                remove_deleted: false,
+                wing: None,
+                room: None,
+                max_file_bytes: None,
+            },
+            state.store.clone(),
+            Arc::new(SlowEmbedder {
+                started: started.clone(),
+            }),
+            (*state.config).clone(),
+        )
+        .unwrap();
+    tokio::time::timeout(std::time::Duration::from_secs(30), started.acquire())
+        .await
+        .unwrap()
+        .unwrap()
+        .forget();
+
+    // What main does before the final checkpoint.
+    let still_running = background
+        .shutdown(std::time::Duration::from_secs(30))
+        .await;
+    assert!(still_running.is_empty(), "{still_running:?}");
+    let after = state.jobs.get(&job.id).unwrap();
+    assert_eq!(after.status, JobStatus::Cancelled);
+    assert!(after.requeue_safe);
+    assert!(state.store.documents().list_documents().unwrap().len() < 40);
+
+    // Nothing may start once shutdown has begun.
+    let refused = state.jobs.start_source_sync(
+        SyncJobRequest {
+            path: root.path().display().to_string(),
+            remove_deleted: false,
+            wing: None,
+            room: None,
+            max_file_bytes: None,
+        },
+        state.store.clone(),
+        state.embedder.clone(),
+        (*state.config).clone(),
+    );
+    assert!(matches!(refused, Err(AppError::Busy(_))));
+}
+
 #[tokio::test]
 async fn queued_job_can_be_cancelled_before_it_enters_writer_lane() {
     let root = tempfile::tempdir().unwrap();

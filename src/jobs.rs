@@ -85,6 +85,9 @@ pub(crate) struct JobRegistryInner {
     /// Serializes snapshot writes so each one stores the newest in-memory
     /// state (see [`JobRegistry::persist`]).
     pub(crate) persist_order: Mutex<()>,
+    /// Process shutdown owner, set once by the HTTP gateway; see
+    /// [`JobRegistry::attach_background`].
+    pub(crate) background: std::sync::OnceLock<crate::background::BackgroundTasks>,
 }
 
 /// Process-local job state with optional DuckDB snapshots. All write-side jobs
@@ -110,8 +113,18 @@ impl JobRegistry {
                 next_sequence: AtomicU64::new(1),
                 store,
                 persist_order: Mutex::new(()),
+                background: std::sync::OnceLock::new(),
             }),
         }
+    }
+
+    /// Tie jobs to the process shutdown: their cancellation tokens derive from
+    /// `background`'s token and [`BackgroundTasks::shutdown`] waits for them, so
+    /// no job is still writing when the final checkpoint runs.
+    ///
+    /// [`BackgroundTasks::shutdown`]: crate::background::BackgroundTasks::shutdown
+    pub fn attach_background(&self, background: &crate::background::BackgroundTasks) {
+        let _ = self.inner.background.set(background.clone());
     }
 
     /// Create a registry that persists job history to `store`.
@@ -268,8 +281,14 @@ impl JobRegistry {
                 "max_file_bytes must be greater than zero",
             ));
         }
+        let background = self.inner.background.get();
+        if background.is_some_and(|background| background.is_cancelled()) {
+            return Err(AppError::busy("the server is shutting down"));
+        }
         let id = Uuid::new_v4().to_string();
-        let cancellation = CancellationToken::new();
+        let cancellation = background.map_or_else(CancellationToken::new, |background| {
+            background.token().child_token()
+        });
         let snapshot = JobSnapshot {
             id: id.clone(),
             kind: "source_sync".into(),
@@ -316,7 +335,7 @@ impl JobRegistry {
         self.persist(&snapshot)?;
 
         let registry = self.clone();
-        tokio::spawn(async move {
+        let job = async move {
             let _writer_guard = registry.inner.writer_lane.lock().await;
             if !registry.mark_running_if_queued(&id) {
                 return;
@@ -349,7 +368,13 @@ impl JobRegistry {
                     registry.finish_failed_requeueable(&id, error.to_string());
                 }
             }
-        });
+        };
+        match background {
+            Some(background) => background.spawn("source-sync-job", job),
+            None => {
+                tokio::spawn(job);
+            }
+        }
 
         Ok(snapshot)
     }
