@@ -517,3 +517,24 @@ enforced by the orphan rule).
 
 LOC after the split (`.rs`, tests included): root `src/` 61 679,
 `crates/rag-store-duckdb` 38 326, `crates/rag-code-intel` 58 095.
+
+## Audit A-06: lexical search right after a write
+
+How: `cargo test -p rag-store-duckdb --lib -- --ignored timing_search_after_write --nocapture`
+(test in `crates/rag-store-duckdb/src/db/fts.rs`). Debug profile
+(`CARGO_PROFILE_TEST_DEBUG=0`, `CARGO_INCREMENTAL=0`), a `DiskEngine` store of
+2 000 documents × 4 chunks (8 000 chunks of 60 words), 32-dim embeddings,
+top_k 10, median of 7 rounds, two runs each, 2026-11-29. "Before" is the code
+at `43aafd5` with only the timing test added.
+
+| metric | before | after |
+|---|---:|---:|
+| lexical search, warm | 0.4–0.5 ms | 0.4 ms |
+| lexical search after a one-chunk text write (full index rebuild) | 619–669 ms | 648–741 ms |
+| lexical search after re-embedding one document | 590–660 ms | 0.5–0.7 ms |
+| one-chunk write issued 50 ms into another thread's rebuild | 563–577 ms | 0.8–0.9 ms |
+
+The rebuild after a text change is still a full rebuild and costs the same (an
+incremental index is out of scope); it now runs on a point-in-time view with
+the store lock released, so the concurrent write no longer waits for it. A
+re-embed no longer invalidates the index.
