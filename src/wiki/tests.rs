@@ -1377,6 +1377,66 @@ async fn wiki_update_preserves_omitted_placement_state_and_arbitrary_metadata() 
 }
 
 #[tokio::test]
+async fn write_without_etag_keeps_a_metadata_change_made_while_embedding() {
+    let store = open_store();
+    let config = sample_config(16);
+    let plain: Arc<dyn EmbeddingProvider> = Arc::new(CountingEmbedder {
+        calls: Arc::new(AtomicUsize::new(0)),
+        dims: 16,
+    });
+    let created = write_wiki_page_command(&store, &plain, &config, test_wiki_command("raced"))
+        .await
+        .unwrap();
+
+    let started = Arc::new(tokio::sync::Semaphore::new(0));
+    let release = Arc::new(tokio::sync::Semaphore::new(0));
+    let gated: Arc<dyn EmbeddingProvider> = Arc::new(GatedEmbedder {
+        started: started.clone(),
+        release: release.clone(),
+        dims: 16,
+    });
+    let (writing_store, writing_config) = (store.clone(), config.clone());
+    let write = tokio::spawn(async move {
+        let mut command = test_wiki_command("raced");
+        command.content = "A rewritten body, sent without an etag".into();
+        write_wiki_page_command(&writing_store, &gated, &writing_config, command).await
+    });
+    tokio::time::timeout(std::time::Duration::from_secs(30), started.acquire())
+        .await
+        .unwrap()
+        .unwrap()
+        .forget();
+    // The write has read the page and is embedding; pin the page meanwhile.
+    store
+        .documents()
+        .update_document_meta(
+            &created.document_id,
+            &crate::models::DocumentMetaUpdate {
+                pinned: Some(true),
+                ..Default::default()
+            },
+        )
+        .unwrap()
+        .unwrap();
+    release.add_permits(8);
+    let written = tokio::time::timeout(std::time::Duration::from_secs(30), write)
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+
+    let stored = store
+        .documents()
+        .get_document(&created.document_id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(stored.content, "A rewritten body, sent without an etag");
+    assert!(stored.pinned, "the concurrent pin must survive the write");
+    assert_eq!(stored.revision, written.revision);
+    assert_eq!(written.revision, created.revision + 2);
+}
+
+#[tokio::test]
 async fn wiki_require_if_match_blocks_update_without_revision() {
     let store = open_store();
     let dims = 16usize;

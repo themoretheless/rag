@@ -155,6 +155,46 @@ pub(crate) async fn write_wiki_page_synced_command(
     sync: crate::db::sync::WikiSyncWrite<'_>,
     create_only: bool,
 ) -> Result<(Option<WikiWriteResult>, i64)> {
+    // A local write without an etag still builds the document from a read
+    // taken before embedding. Commit it against that revision, and when the
+    // page moved meanwhile redo the write once from a fresh read, so a
+    // concurrent metadata change is merged instead of undone.
+    let guarded = matches!(sync, crate::db::sync::WikiSyncWrite::Local(_))
+        && command.options.if_match_revision.is_none()
+        && !create_only;
+    if !guarded {
+        return write_wiki_page_attempt(store, embedder, config, command, sync, create_only, false)
+            .await;
+    }
+    let first = write_wiki_page_attempt(
+        store,
+        embedder,
+        config,
+        command.clone(),
+        sync.clone(),
+        create_only,
+        true,
+    )
+    .await;
+    match first {
+        Err(AppError::Conflict(_)) => {
+            write_wiki_page_attempt(store, embedder, config, command, sync, create_only, true).await
+        }
+        other => other,
+    }
+}
+
+/// One read-embed-commit pass. `pin_read_revision` makes the commit conditional
+/// on the revision this pass read when the caller sent no `if_match`.
+async fn write_wiki_page_attempt(
+    store: &Store,
+    embedder: &Arc<dyn EmbeddingProvider>,
+    config: &Config,
+    command: WikiWriteCommand,
+    sync: crate::db::sync::WikiSyncWrite<'_>,
+    create_only: bool,
+    pin_read_revision: bool,
+) -> Result<(Option<WikiWriteResult>, i64)> {
     let incoming = !matches!(sync, crate::db::sync::WikiSyncWrite::Local(_));
     // Every transport and nested wiki workflow shares this boundary. Keep the
     // lease through embedding and commit so reembed_all cannot change identity
@@ -235,6 +275,13 @@ pub(crate) async fn write_wiki_page_synced_command(
         }
         (Uuid::new_v4().to_string(), now)
     };
+
+    let if_match = if_match.or_else(|| {
+        existing
+            .as_ref()
+            .filter(|_| pin_read_revision)
+            .map(|document| document.revision)
+    });
 
     let title = if title.trim().is_empty() {
         slug.clone()
