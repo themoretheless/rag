@@ -173,6 +173,9 @@ pub struct Config {
     /// host patterns; `*.example.com` matches subdomains). Empty = `ingest_url`
     /// is disabled and refuses every URL with a clear error.
     pub ingest_url_allow: Vec<String>,
+    /// Let `ingest_url` reach loopback, link-local and private addresses
+    /// (`RAG_INGEST_URL_ALLOW_PRIVATE`, default **false**).
+    pub ingest_url_allow_private: bool,
     /// HTTP timeout for `ingest_url` fetches (`RAG_INGEST_URL_TIMEOUT_SECS`, default **30**).
     pub ingest_url_timeout_secs: u64,
     /// Max response bytes accepted by `ingest_url` (`RAG_INGEST_URL_MAX_BYTES`,
@@ -367,6 +370,7 @@ impl Default for Config {
             hyde_model: None,
             hyde_cache_size: limits::DEFAULT_CACHE_SIZE,
             ingest_url_allow: Vec::new(),
+            ingest_url_allow_private: false,
             ingest_url_timeout_secs: 30,
             ingest_url_max_bytes: 10 * 1024 * 1024,
             reembed_batch: 100,
@@ -684,6 +688,7 @@ impl Config {
             .filter(|entry| !entry.is_empty())
             .map(str::to_string)
             .collect();
+        let ingest_url_allow_private = parse_bool_env("RAG_INGEST_URL_ALLOW_PRIVATE", false)?;
         let ingest_url_timeout_secs = parse_u64("RAG_INGEST_URL_TIMEOUT_SECS", "30")?;
         let ingest_url_max_bytes = parse_usize("RAG_INGEST_URL_MAX_BYTES", "10485760")?;
 
@@ -746,6 +751,7 @@ impl Config {
             hyde_model,
             hyde_cache_size,
             ingest_url_allow,
+            ingest_url_allow_private,
             ingest_url_timeout_secs,
             ingest_url_max_bytes,
             reembed_batch,

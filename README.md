@@ -157,6 +157,7 @@ parity) stay in [Limitations](#limitations-honest) and the parity doc.
 | `RAG_DEFAULT_SEARCH_MODE` | `vec` | `vec` \| `lex` \| `hybrid` |
 | `RAG_INGEST_ROOTS` | (empty) | Comma-separated path allowlist for `ingest_file`. **Empty refuses all file paths** |
 | `RAG_INGEST_URL_ALLOW` | (empty) | Comma-separated host allowlist for `ingest_url` (`*.example.com` matches subdomains). **Empty disables `ingest_url`** |
+| `RAG_INGEST_URL_ALLOW_PRIVATE` | `false` | Let `ingest_url` reach loopback, link-local and private addresses. Off: such a host is refused as a literal address and after DNS resolution, on the first URL and on every redirect |
 | `RAG_INGEST_URL_TIMEOUT_SECS` | `30` | HTTP timeout for `ingest_url` fetches |
 | `RAG_INGEST_URL_MAX_BYTES` | `10485760` | Max response bytes accepted by `ingest_url` (10 MiB) |
 | `RAG_REEMBED_BATCH` | `100` | Documents re-embedded per migration batch; batches are resumable, repeat until `reembed_status` shows zero pending |
