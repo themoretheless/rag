@@ -287,6 +287,9 @@ pub struct BridgeEmbedder {
     /// frame are discarded on replay. Further writes are refused until the process
     /// restarts and replays the WAL from a clean tail.
     commit_failed: std::sync::atomic::AtomicBool,
+    /// Superseded revisions kept per document (`0` = all). Not an embedder
+    /// concern: this is the per-store state every writer can reach.
+    revision_retention: std::sync::atomic::AtomicUsize,
 }
 
 impl BridgeEmbedder {
@@ -295,7 +298,18 @@ impl BridgeEmbedder {
             embed_id: embed_id.into(),
             staged: StdMutex::new(HashMap::new()),
             commit_failed: std::sync::atomic::AtomicBool::new(false),
+            revision_retention: std::sync::atomic::AtomicUsize::new(0),
         })
+    }
+
+    pub fn set_revision_retention(&self, keep: usize) {
+        self.revision_retention
+            .store(keep, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    pub fn revision_retention(&self) -> usize {
+        self.revision_retention
+            .load(std::sync::atomic::Ordering::Relaxed)
     }
 
     pub fn mark_commit_failed(&self) {

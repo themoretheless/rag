@@ -94,7 +94,11 @@ pub fn open_configured(config: &Config) -> Result<Store, AppError> {
     install_store_hooks();
     let backend = configured_backend(config)?;
     match backend {
-        BackendKind::DuckDb => open_store(&config.db_path),
+        BackendKind::DuckDb => {
+            let store = open_store(&config.db_path)?;
+            store.set_document_revision_retention(config.document_revision_retention)?;
+            Ok(store)
+        }
         other => Err(AppError::config(format!(
             "storage backend '{}' is recognized but not implemented; export_bundle/export_vault before migrating",
             other.as_str()

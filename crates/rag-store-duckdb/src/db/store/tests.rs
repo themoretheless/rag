@@ -425,6 +425,36 @@ fn ops_log_sequence_survives_rows_written_past_the_counter() {
 }
 
 #[test]
+fn revision_history_is_unlimited_by_default_and_trimmed_when_configured() {
+    let revisions_after_six_writes = |keep: Option<usize>| {
+        let store = open_temp();
+        if let Some(keep) = keep {
+            store.set_document_revision_retention(keep).unwrap();
+        }
+        let mut doc = sample_doc("d-history", "file://history.md");
+        for round in 1..=6 {
+            doc.content = format!("body {round}");
+            doc.content_hash = None;
+            store.upsert_document(&doc).unwrap();
+        }
+        // An untouched document keeps its history whatever the limit.
+        assert_eq!(
+            store.get_document("d-history").unwrap().unwrap().revision,
+            6
+        );
+        store
+            .list_document_revisions("d-history")
+            .unwrap()
+            .iter()
+            .map(|revision| revision.revision)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(revisions_after_six_writes(None), vec![5, 4, 3, 2, 1]);
+    assert_eq!(revisions_after_six_writes(Some(0)), vec![5, 4, 3, 2, 1]);
+    assert_eq!(revisions_after_six_writes(Some(2)), vec![5, 4]);
+}
+
+#[test]
 fn upsert_get_find_list_delete_and_stats() {
     let store = open_temp();
     let doc = sample_doc("d1", "file://a.md");

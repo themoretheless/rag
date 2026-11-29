@@ -341,6 +341,14 @@ impl Store {
         })
     }
 
+    /// Keep at most `keep` superseded revisions per document; `0` (the default)
+    /// keeps all of them. Applies to revisions recorded from now on: a document's
+    /// older revisions are trimmed the next time it is written.
+    pub fn set_document_revision_retention(&self, keep: usize) -> Result<()> {
+        self.write()?.bridge_embedder().set_revision_retention(keep);
+        Ok(())
+    }
+
     /// Filesystem path of the opened database.
     pub fn path(&self) -> &Path {
         &self.path
@@ -1373,6 +1381,7 @@ pub(crate) fn upsert_document_cas_locked(
                     .str("superseded_at", format_ts(Utc::now()))
                     .build(),
             )?;
+            prune_document_revisions_locked(w, &prev_doc.id)?;
         }
 
         w.update_where(
@@ -1422,6 +1431,40 @@ pub(crate) fn upsert_document_cas_locked(
         )?;
     }
     Ok(new_rev)
+}
+
+/// Delete the oldest superseded revisions of `document_id` beyond the store's
+/// retention limit. No-op while the limit is `0` (keep all).
+fn prune_document_revisions_locked(w: &mut impl LinWriter, document_id: &str) -> Result<()> {
+    let keep = w.bridge_embedder().revision_retention();
+    if keep == 0 {
+        return Ok(());
+    }
+    let mut revisions: Vec<(i64, String)> = Vec::new();
+    w.for_each_by_eq_projected(
+        "document_revisions",
+        "document_id",
+        document_id,
+        Some(&["id", "revision"]),
+        |row| {
+            if let Some(id) = cell_str(row, "id") {
+                revisions.push((cell_i64(row, "revision", 0), id.to_string()));
+            }
+            Ok(true)
+        },
+    )?;
+    if revisions.len() <= keep {
+        return Ok(());
+    }
+    revisions.sort();
+    let excess = revisions.len() - keep;
+    let ids: Vec<String> = revisions
+        .into_iter()
+        .take(excess)
+        .map(|(_, id)| id)
+        .collect();
+    w.delete_by_ids("document_revisions", &ids)?;
+    Ok(())
 }
 
 /// JSON-encode chunk embeddings (kept for digest computation and validation).

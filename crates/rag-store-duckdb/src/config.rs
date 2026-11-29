@@ -139,6 +139,10 @@ pub struct Config {
     /// Env: `RAG_WIKI_REQUIRE_IF_MATCH` (default **false**). Creates may still omit it.
     /// Omit-if-match = last-write-wins when this flag is false.
     pub wiki_require_if_match: bool,
+    /// Superseded revisions kept per document; older ones are deleted when a new
+    /// one is recorded. `0` (default) keeps every revision.
+    /// Env: `RAG_DOCUMENT_REVISION_RETENTION`.
+    pub document_revision_retention: usize,
     /// Rerank backend (`RAG_RERANK_PROVIDER`: off|mock|openai_compat|ollama, default **off**).
     pub rerank_provider: providers::RerankProviderKind,
     /// Rerank API base URL (`RAG_RERANK_BASE_URL`).
@@ -344,6 +348,7 @@ impl Default for Config {
             tool_surface: ToolSurface::Spine,
             http_bind: None,
             wiki_require_if_match: false,
+            document_revision_retention: 0,
             rerank_provider: providers::RerankProviderKind::Off,
             rerank_base_url: String::new(),
             rerank_api_key: String::new(),
@@ -546,6 +551,7 @@ impl Config {
             parse_bind(b)?;
         }
         let wiki_require_if_match = parse_bool_env("RAG_WIKI_REQUIRE_IF_MATCH", false)?;
+        let document_revision_retention = parse_usize("RAG_DOCUMENT_REVISION_RETENTION", "0")?;
         let http_allowed_hosts = env::var("RAG_HTTP_ALLOWED_HOSTS").ok();
         let auto_sync_roots = env::var("RAG_AUTO_SYNC_ROOTS")
             .map(|raw| parse_auto_sync_roots(&raw))
@@ -719,6 +725,7 @@ impl Config {
             tool_surface,
             http_bind,
             wiki_require_if_match,
+            document_revision_retention,
             rerank_provider,
             rerank_base_url,
             rerank_api_key,
@@ -1171,6 +1178,7 @@ mod tests {
         let cfg = Config::for_tests();
         assert!(cfg.validate().is_ok());
         assert!(!cfg.wiki_require_if_match);
+        assert_eq!(cfg.document_revision_retention, 0);
         assert_eq!(cfg.tool_surface, ToolSurface::Full);
         assert_eq!(cfg.embedding_provider, EmbeddingProviderKind::Mock);
     }

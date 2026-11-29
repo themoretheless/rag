@@ -160,6 +160,7 @@ parity) stay in [Limitations](#limitations-honest) and the parity doc.
 | `RAG_INGEST_URL_MAX_BYTES` | `10485760` | Max response bytes accepted by `ingest_url` (10 MiB) |
 | `RAG_REEMBED_BATCH` | `100` | Documents re-embedded per migration batch; batches are resumable, repeat until `reembed_status` shows zero pending |
 | `RAG_CHECKPOINT_ON_START` | `true` | Flush and validate DuckDB WAL before serving |
+| `RAG_DOCUMENT_REVISION_RETENTION` | `0` | Superseded revisions kept per document; `0` keeps all. Older ones are deleted when the document is next written |
 | `RAG_WAL_WARN_BYTES` | `268435456` | Doctor warning threshold for an uncheckpointed WAL |
 | `RAG_AUTO_BACKUP_DIR` | (empty/off) | Directory for periodic checkpointed snapshots |
 | `RAG_AUTO_BACKUP_INTERVAL_SECS` | `86400` | Minimum age before the next automatic snapshot |
