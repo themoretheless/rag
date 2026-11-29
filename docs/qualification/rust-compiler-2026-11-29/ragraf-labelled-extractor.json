@@ -1,0 +1,833 @@
+{
+  "parse_status": "ok",
+  "symbols": [
+    {
+      "node_id": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "kind": "file",
+      "name": "lib.rs",
+      "fqn": "src/lib.rs",
+      "start_line": 1,
+      "end_line": 31,
+      "start_byte": 0,
+      "end_byte": 883,
+      "signature": null,
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust"
+      }
+    },
+    {
+      "node_id": "02b5feb00e64756ff49ed22f7a1d7bca69eca0d2",
+      "kind": "class",
+      "name": "User",
+      "fqn": "src/lib.rs:User",
+      "start_line": 1,
+      "end_line": 1,
+      "start_byte": 0,
+      "end_byte": 16,
+      "signature": "pub struct User;",
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "035cfd30e87abbf8"
+      }
+    },
+    {
+      "node_id": "1951e6acb6974afead242104e47dd66698442867",
+      "kind": "function",
+      "name": "save",
+      "fqn": "src/lib.rs:save",
+      "start_line": 3,
+      "end_line": 3,
+      "start_byte": 33,
+      "end_byte": 63,
+      "signature": "pub fn save(&self) -> u8 { 7 }",
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "0de9de13a51afae5"
+      }
+    },
+    {
+      "node_id": "0f9d41717fd503293ba1bf43820cc3ed25e189e7",
+      "kind": "method",
+      "name": "save",
+      "fqn": "src/lib.rs:save",
+      "start_line": 3,
+      "end_line": 3,
+      "start_byte": 33,
+      "end_byte": 63,
+      "signature": "pub fn save(&self) -> u8 { 7 }",
+      "parent_fqn": "src/lib.rs:save",
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "0de9de13a51afae5"
+      }
+    },
+    {
+      "node_id": "9207c26acd0c0bbcefa88f1428bd465664361da8",
+      "kind": "class",
+      "name": "Other",
+      "fqn": "src/lib.rs:Other",
+      "start_line": 5,
+      "end_line": 5,
+      "start_byte": 66,
+      "end_byte": 83,
+      "signature": "pub struct Other;",
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "51ec949d82154395"
+      }
+    },
+    {
+      "node_id": "c26840023c4936f154e7a0ad07ed225c84ee5e51",
+      "kind": "function",
+      "name": "save",
+      "fqn": "src/lib.rs:save",
+      "start_line": 7,
+      "end_line": 7,
+      "start_byte": 101,
+      "end_byte": 131,
+      "signature": "pub fn save(&self) -> u8 { 9 }",
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "17d321defef5a0dd"
+      }
+    },
+    {
+      "node_id": "e920b2517d3e3976d3883eb3b1e84ee4dd6b8e19",
+      "kind": "method",
+      "name": "save",
+      "fqn": "src/lib.rs:save",
+      "start_line": 7,
+      "end_line": 7,
+      "start_byte": 101,
+      "end_byte": 131,
+      "signature": "pub fn save(&self) -> u8 { 9 }",
+      "parent_fqn": "src/lib.rs:save",
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "17d321defef5a0dd"
+      }
+    },
+    {
+      "node_id": "ba4263334648d934209f44bc3ce7d62fd8e0dad5",
+      "kind": "class",
+      "name": "Holder",
+      "fqn": "src/lib.rs:Holder",
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 134,
+      "end_byte": 171,
+      "signature": "pub struct Holder { pub inner: User }",
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "4e73a3059b49ea9d"
+      }
+    },
+    {
+      "node_id": "b7004dae33cc6bb5a4d6f34630f39122ef29fde0",
+      "kind": "property",
+      "name": "inner",
+      "fqn": "src/lib.rs:inner",
+      "start_line": 9,
+      "end_line": 9,
+      "start_byte": 154,
+      "end_byte": 169,
+      "signature": "pub inner: User",
+      "parent_fqn": "src/lib.rs:Holder",
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "d838710b5208891a"
+      }
+    },
+    {
+      "node_id": "c3a4f5f60fa676a74ead49ec606664a3658cb456",
+      "kind": "function",
+      "name": "destructured",
+      "fqn": "src/lib.rs:destructured",
+      "start_line": 10,
+      "end_line": 13,
+      "start_byte": 172,
+      "end_byte": 269,
+      "signature": "pub fn destructured(holder: Holder) -> u8 {",
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "61790119bd21bb2c"
+      }
+    },
+    {
+      "node_id": "4e6c0d69e5664ed1dd6017cdc875e0cdaa476b2e",
+      "kind": "function",
+      "name": "typed",
+      "fqn": "src/lib.rs:typed",
+      "start_line": 14,
+      "end_line": 14,
+      "start_byte": 270,
+      "end_byte": 319,
+      "signature": "pub fn typed(value: Other) -> u8 { value.save() }",
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "c5530c3e9cf61397"
+      }
+    },
+    {
+      "node_id": "ebac39bbf6fcc94d7c24f365ea289963bdd2fa6e",
+      "kind": "function",
+      "name": "tuple",
+      "fqn": "src/lib.rs:tuple",
+      "start_line": 15,
+      "end_line": 18,
+      "start_byte": 320,
+      "end_byte": 426,
+      "signature": "pub fn tuple(value: (User, Other)) -> u8 {",
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "9c9b6426041defad"
+      }
+    },
+    {
+      "node_id": "6bdffa19f61a13e78beb61758fbd6cfa447f946d",
+      "kind": "interface",
+      "name": "Save",
+      "fqn": "src/lib.rs:Save",
+      "start_line": 19,
+      "end_line": 19,
+      "start_byte": 427,
+      "end_byte": 467,
+      "signature": "pub trait Save { fn save(&self) -> u8; }",
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "c70392b53735a4d8"
+      }
+    },
+    {
+      "node_id": "2d2e13d35af9420de7dde941cf398c49f5f26a44",
+      "kind": "function",
+      "name": "save",
+      "fqn": "src/lib.rs:save",
+      "start_line": 19,
+      "end_line": 19,
+      "start_byte": 444,
+      "end_byte": 465,
+      "signature": "fn save(&self) -> u8;",
+      "parent_fqn": "src/lib.rs:Save",
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "189f784cb101987e"
+      }
+    },
+    {
+      "node_id": "62efd250d4d7e763b9b6a37230fbd43692b67659",
+      "kind": "method",
+      "name": "save",
+      "fqn": "src/lib.rs:save",
+      "start_line": 19,
+      "end_line": 19,
+      "start_byte": 444,
+      "end_byte": 465,
+      "signature": "fn save(&self) -> u8;",
+      "parent_fqn": "src/lib.rs:save",
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "189f784cb101987e"
+      }
+    },
+    {
+      "node_id": "41c79e6d4d2376a5a729dbd2b2175c7972419e2e",
+      "kind": "function",
+      "name": "save",
+      "fqn": "src/lib.rs:save",
+      "start_line": 20,
+      "end_line": 20,
+      "start_byte": 489,
+      "end_byte": 516,
+      "signature": "fn save(&self) -> u8 { 11 }",
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "194dbfde9ae7a9c5"
+      }
+    },
+    {
+      "node_id": "454120d18cedffaa55c09995be68e0a7b0d51e85",
+      "kind": "method",
+      "name": "save",
+      "fqn": "src/lib.rs:save",
+      "start_line": 20,
+      "end_line": 20,
+      "start_byte": 489,
+      "end_byte": 516,
+      "signature": "fn save(&self) -> u8 { 11 }",
+      "parent_fqn": "src/lib.rs:save",
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "194dbfde9ae7a9c5"
+      }
+    },
+    {
+      "node_id": "068d2adddb4e969e1a1920eba65e4831c59b3bfe",
+      "kind": "function",
+      "name": "generic",
+      "fqn": "src/lib.rs:generic",
+      "start_line": 21,
+      "end_line": 21,
+      "start_byte": 519,
+      "end_byte": 575,
+      "signature": "pub fn generic<T: Save>(value: T) -> u8 { value.save() }",
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "189937e15a6d1e24"
+      }
+    },
+    {
+      "node_id": "4f279b786e4c0d60fbb67c91fc1c309e86a9f595",
+      "kind": "function",
+      "name": "explicit",
+      "fqn": "src/lib.rs:explicit",
+      "start_line": 22,
+      "end_line": 22,
+      "start_byte": 576,
+      "end_byte": 643,
+      "signature": "pub fn explicit(value: User) -> u8 { <User as Save>::save(&value) }",
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "a0a273a5b8b76090"
+      }
+    },
+    {
+      "node_id": "16aa9b5bdfc0dbf1c91b5ebb976c147db9bf9636",
+      "kind": "function",
+      "name": "independent_values",
+      "fqn": "src/lib.rs:independent_values",
+      "start_line": 23,
+      "end_line": 30,
+      "start_byte": 644,
+      "end_byte": 882,
+      "signature": "#[test]",
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust",
+        "tags": true,
+        "body_sha": "a3a157a296df53fa"
+      }
+    },
+    {
+      "node_id": "63d8a93362eb6e34a798a0373bfe3b1aaf6c5539",
+      "kind": "external",
+      "name": "save()",
+      "fqn": "rust:save()",
+      "start_line": 12,
+      "end_line": 12,
+      "start_byte": 0,
+      "end_byte": 0,
+      "signature": null,
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust",
+        "external": true
+      }
+    },
+    {
+      "node_id": "d0ca0f480b8d67fccb15f84a7c253de40694e4ab",
+      "kind": "external",
+      "name": "save(&value)",
+      "fqn": "rust:save(&value)",
+      "start_line": 22,
+      "end_line": 22,
+      "start_byte": 0,
+      "end_byte": 0,
+      "signature": null,
+      "parent_fqn": null,
+      "props": {
+        "lang": "rust",
+        "external": true
+      }
+    }
+  ],
+  "edges": [
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "02b5feb00e64756ff49ed22f7a1d7bca69eca0d2",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 1,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "1951e6acb6974afead242104e47dd66698442867",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 3,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "1951e6acb6974afead242104e47dd66698442867",
+      "dst": "0f9d41717fd503293ba1bf43820cc3ed25e189e7",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 3,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "9207c26acd0c0bbcefa88f1428bd465664361da8",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 5,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "c26840023c4936f154e7a0ad07ed225c84ee5e51",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 7,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "c26840023c4936f154e7a0ad07ed225c84ee5e51",
+      "dst": "e920b2517d3e3976d3883eb3b1e84ee4dd6b8e19",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 7,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "ba4263334648d934209f44bc3ce7d62fd8e0dad5",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 9,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "ba4263334648d934209f44bc3ce7d62fd8e0dad5",
+      "dst": "b7004dae33cc6bb5a4d6f34630f39122ef29fde0",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 9,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "c3a4f5f60fa676a74ead49ec606664a3658cb456",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 10,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "4e6c0d69e5664ed1dd6017cdc875e0cdaa476b2e",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 14,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "ebac39bbf6fcc94d7c24f365ea289963bdd2fa6e",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 15,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "6bdffa19f61a13e78beb61758fbd6cfa447f946d",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 19,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "6bdffa19f61a13e78beb61758fbd6cfa447f946d",
+      "dst": "2d2e13d35af9420de7dde941cf398c49f5f26a44",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 19,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "2d2e13d35af9420de7dde941cf398c49f5f26a44",
+      "dst": "62efd250d4d7e763b9b6a37230fbd43692b67659",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 19,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "41c79e6d4d2376a5a729dbd2b2175c7972419e2e",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 20,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "41c79e6d4d2376a5a729dbd2b2175c7972419e2e",
+      "dst": "454120d18cedffaa55c09995be68e0a7b0d51e85",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 20,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "068d2adddb4e969e1a1920eba65e4831c59b3bfe",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 21,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "4f279b786e4c0d60fbb67c91fc1c309e86a9f595",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 22,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "16aa9b5bdfc0dbf1c91b5ebb976c147db9bf9636",
+      "kind": "contains",
+      "provenance": "stated",
+      "evidence_line": 23,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "c3a4f5f60fa676a74ead49ec606664a3658cb456",
+      "dst": "63d8a93362eb6e34a798a0373bfe3b1aaf6c5539",
+      "kind": "calls_heuristic",
+      "provenance": "derived",
+      "evidence_line": 12,
+      "confidence": 0.4,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "4e6c0d69e5664ed1dd6017cdc875e0cdaa476b2e",
+      "dst": "63d8a93362eb6e34a798a0373bfe3b1aaf6c5539",
+      "kind": "calls_heuristic",
+      "provenance": "derived",
+      "evidence_line": 14,
+      "confidence": 0.4,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "ebac39bbf6fcc94d7c24f365ea289963bdd2fa6e",
+      "dst": "63d8a93362eb6e34a798a0373bfe3b1aaf6c5539",
+      "kind": "calls_heuristic",
+      "provenance": "derived",
+      "evidence_line": 17,
+      "confidence": 0.4,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "ebac39bbf6fcc94d7c24f365ea289963bdd2fa6e",
+      "dst": "63d8a93362eb6e34a798a0373bfe3b1aaf6c5539",
+      "kind": "calls_heuristic",
+      "provenance": "derived",
+      "evidence_line": 17,
+      "confidence": 0.4,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "068d2adddb4e969e1a1920eba65e4831c59b3bfe",
+      "dst": "63d8a93362eb6e34a798a0373bfe3b1aaf6c5539",
+      "kind": "calls_heuristic",
+      "provenance": "derived",
+      "evidence_line": 21,
+      "confidence": 0.4,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "4f279b786e4c0d60fbb67c91fc1c309e86a9f595",
+      "dst": "d0ca0f480b8d67fccb15f84a7c253de40694e4ab",
+      "kind": "calls_heuristic",
+      "provenance": "derived",
+      "evidence_line": 22,
+      "confidence": 0.4,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "02b5feb00e64756ff49ed22f7a1d7bca69eca0d2",
+      "kind": "defines",
+      "provenance": "stated",
+      "evidence_line": 1,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "1951e6acb6974afead242104e47dd66698442867",
+      "kind": "defines",
+      "provenance": "stated",
+      "evidence_line": 3,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "9207c26acd0c0bbcefa88f1428bd465664361da8",
+      "kind": "defines",
+      "provenance": "stated",
+      "evidence_line": 5,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "c26840023c4936f154e7a0ad07ed225c84ee5e51",
+      "kind": "defines",
+      "provenance": "stated",
+      "evidence_line": 7,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "ba4263334648d934209f44bc3ce7d62fd8e0dad5",
+      "kind": "defines",
+      "provenance": "stated",
+      "evidence_line": 9,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "c3a4f5f60fa676a74ead49ec606664a3658cb456",
+      "kind": "defines",
+      "provenance": "stated",
+      "evidence_line": 10,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "4e6c0d69e5664ed1dd6017cdc875e0cdaa476b2e",
+      "kind": "defines",
+      "provenance": "stated",
+      "evidence_line": 14,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "ebac39bbf6fcc94d7c24f365ea289963bdd2fa6e",
+      "kind": "defines",
+      "provenance": "stated",
+      "evidence_line": 15,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "6bdffa19f61a13e78beb61758fbd6cfa447f946d",
+      "kind": "defines",
+      "provenance": "stated",
+      "evidence_line": 19,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "41c79e6d4d2376a5a729dbd2b2175c7972419e2e",
+      "kind": "defines",
+      "provenance": "stated",
+      "evidence_line": 20,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "068d2adddb4e969e1a1920eba65e4831c59b3bfe",
+      "kind": "defines",
+      "provenance": "stated",
+      "evidence_line": 21,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "4f279b786e4c0d60fbb67c91fc1c309e86a9f595",
+      "kind": "defines",
+      "provenance": "stated",
+      "evidence_line": 22,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    },
+    {
+      "src": "252e775e363f8512904fdcd4a3621ed31c0359a9",
+      "dst": "16aa9b5bdfc0dbf1c91b5ebb976c147db9bf9636",
+      "kind": "defines",
+      "provenance": "stated",
+      "evidence_line": 23,
+      "confidence": 1.0,
+      "sources": [
+        "tree-sitter-php"
+      ],
+      "props": {}
+    }
+  ]
+}

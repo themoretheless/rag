@@ -1,0 +1,5 @@
+2026-11-29T17:48:50.564502+04:00  WARN notify error: No path was found. about ["/Users/themoretheless/Library/Application Support/rust-analyzer/rust-analyzer.toml"]
+2026-11-29T17:49:23.75303+04:00  WARN overly long loop turn took 153.180666ms:
+(event handling took 26.125µs): Response { id: RequestId(I32(3394)), error: None }
+(cancellation took None)
+                (garbage collection took None)

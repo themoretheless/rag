@@ -1,0 +1,18 @@
+
+  GitNexus Analyzer (1.6.12)
+  Warning: no .git directory found — commit-tracking and incremental updates disabled.
+
+
+  GitNexus Analyzer (1.6.12)
+  Warning: no .git directory found — commit-tracking and incremental updates disabled.
+
+{"level":30,"time":1795952421840,"name":"gitnexus","event":"graph_reference_integrity","repoPath":"/tmp/rag-rust-peers-20261129/labelled-fixture","version":1,"checkedSites":5,"unverifiedEdges":2,"duplicatesSuppressed":0,"status":"unverified","unverifiedByReason":{"opaqueIdentity":1,"collapsedIdentity":1,"pointOnly":0,"extractedCoordinates":0,"partialMapping":0,"sourceChanged":0,"sourceUnavailable":0,"missingSourceSnapshot":0},"msg":"Source-reference ingestion checks completed (not a database publication receipt)"}
+[2KFTS disabled for this index. To enable keyword search, run gitnexus analyze without --skip-fts and with GITNEXUS_SKIP_FTS unset.
+
+  Repository indexed successfully (4.7s)
+
+  21 nodes | 30 edges | 2 clusters | 0 flows
+  /tmp/rag-rust-peers-20261129/labelled-fixture
+
+  FTS disabled for this index. To enable keyword search, run gitnexus analyze without --skip-fts and with GITNEXUS_SKIP_FTS unset.
+

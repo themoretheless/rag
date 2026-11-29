@@ -1,0 +1,1189 @@
+{
+  "date": "2026-11-29",
+  "status": "measurements_completed",
+  "runtime_scope": "frozen optimized Rust server; exact native/MCP frozen SCIP correspondence",
+  "index_format": 92,
+  "full_plan_complete": false,
+  "performance_qualified": false,
+  "reason": "Busy desktop and dispersion; different internal graph/search work. Cold means new index, not cold OS caches.",
+  "primary": "Pinned library source projection; every peer covers exactly2/18/45 Rust files",
+  "secondary": "Full default repository root includes benchmark/haystack data and varying file filters",
+  "oracle_independent_of_rust_analyzer": false,
+  "independent_rustc_spot_checks": 4,
+  "rustc_library_checks": 3,
+  "binary_sha256": "1a42dc8ab83bca175e94006666ac0990180c200c7c3b102695c149eafe8a645b",
+  "helper_sha256": "6d8a2ba98851e694b9388f27976fc10d8dee54c191c06e184c177e92fddf9fd9",
+  "production_database_touched": false,
+  "placement": {
+    "cpu": "Apple M4 Max",
+    "memory_bytes": "137438953472",
+    "logical_cpus": "16",
+    "macos_version": "27.3",
+    "architecture": "arm64",
+    "placement": "All clients/databases on this Mac; no container or remote server",
+    "date": "2026-11-29"
+  },
+  "pins": {
+    "itoa": "1577ed901354d0d7448ac162328f9dbf5183124c",
+    "ryu": "75f9e707e77c89717ffb9c2a01fe2c28a016cc82",
+    "memchr": "bd6068c30e9074a90c285e47912fa0b047d07597"
+  },
+  "source_harness_sha256": {
+    "scripts/real_rust_common_graph.py": "7a7ca952a896bbb5525d74a85c0417b0cff56aff2e5d3f0eea13d3d2990f8e85",
+    "scripts/bench_real_rust_rag.py": "2e6a648ea3e56faccc06f0c57fa5bd0e1989991209c1bb5377d48975ae849bd5",
+    "scripts/export_real_rust_files.py": "cd582e2b01b4355e32ee20867eace50de3f3fec62ebe387ec2b0f6731d09a8c7",
+    "scripts/export_real_rust_peers.py": "a742854d7f92a1f555935f00b50d59c0bc72fefbc6a76ee107752b01b420f4ef",
+    "scripts/summarize_real_rust_comparison.py": "f2ab0f3288761a8c691b5ec09bf5f0e34f4d8807a090b7c254135a897ab4e942",
+    "scripts/qualify_real_rust_compiler.py": "cdb62087cec800381a19019fbbd8b83202090ef121191689e50ee3ad0bbd999e",
+    "scripts/test_real_rust_comparison.py": "d3588d8c0bf9fd92b78e7309bbfdcae663f492b56287f8fedbf2fa46bedd1b1e",
+    "scripts/bench_real_rust_peers.py": "5b7a3e04936088a99507a48be8bf21df5dc9514f734a6731b1051379fd6f2f10",
+    "scripts/audit_real_rust_results.py": "9d2d1baf0dca76d853dbfa3368798399e20d78a41b1ca67621ed6172d8fd0625",
+    "scripts/audit_real_rust_thir.py": "80fdf0b319516021d250fbf91054757f5c2adb7fb8d1c10b97c29ad2828636ad"
+  },
+  "evidence": {
+    "audit.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/audit.json",
+      "sha256": "efb955e4f68d9c02e05ec1c962311634694cc3eb67ef9ce1b6113eca650302db",
+      "bytes": 134819,
+      "uncompressed_sha256": "efb955e4f68d9c02e05ec1c962311634694cc3eb67ef9ce1b6113eca650302db"
+    },
+    "comparison.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/comparison.json",
+      "sha256": "0c7b2c558328bdf7709e868c7a26dad162269c5e704616997f29ed950911bfc3",
+      "bytes": 814616,
+      "uncompressed_sha256": "0c7b2c558328bdf7709e868c7a26dad162269c5e704616997f29ed950911bfc3"
+    },
+    "latency-summary.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/latency-summary.json",
+      "sha256": "c6cadac095fa3d77cb17dd59e762835ebecc58441704037095ebfe8a3edb23f5",
+      "bytes": 9885,
+      "uncompressed_sha256": "c6cadac095fa3d77cb17dd59e762835ebecc58441704037095ebfe8a3edb23f5"
+    },
+    "capture-timings.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/capture-timings.json",
+      "sha256": "290fcd584619fcc3db77f35e585d77932ea5c2df81fa0aacc443d7fbf9192ab7",
+      "bytes": 3027,
+      "uncompressed_sha256": "290fcd584619fcc3db77f35e585d77932ea5c2df81fa0aacc443d7fbf9192ab7"
+    },
+    "file-coverage.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/file-coverage.json",
+      "sha256": "2a5439ae9c4824657e8f08d1af72c1aa5f6614aa5d0d06d64c771a05917869ac",
+      "bytes": 10181,
+      "uncompressed_sha256": "2a5439ae9c4824657e8f08d1af72c1aa5f6614aa5d0d06d64c771a05917869ac"
+    },
+    "library-inputs.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/library-inputs.json",
+      "sha256": "679197f8bedb287af5159f0331f8a7dac128146cb90c4b51835e56da1fd3b5aa",
+      "bytes": 7174,
+      "uncompressed_sha256": "679197f8bedb287af5159f0331f8a7dac128146cb90c4b51835e56da1fd3b5aa"
+    },
+    "pins.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/pins.json",
+      "sha256": "efb74a46fb7ec698a59e328486f8576dee4139e642a8e5b01c2494eec18bd94c",
+      "bytes": 165,
+      "uncompressed_sha256": "efb74a46fb7ec698a59e328486f8576dee4139e642a8e5b01c2494eec18bd94c"
+    },
+    "host.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/host.json",
+      "sha256": "5748b49b21c7e56267ebbb043fbe4ba32e55c53e93ecc3a314139ce13666a901",
+      "bytes": 246,
+      "uncompressed_sha256": "5748b49b21c7e56267ebbb043fbe4ba32e55c53e93ecc3a314139ce13666a901"
+    },
+    "versions.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/versions.json",
+      "sha256": "b7f4d744930fbe65dc23ef488d09062c4751c0f238f7f2fc733c2722cb3457c9",
+      "bytes": 1498,
+      "uncompressed_sha256": "b7f4d744930fbe65dc23ef488d09062c4751c0f238f7f2fc733c2722cb3457c9"
+    },
+    "capture-compiler.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/capture-compiler.json",
+      "sha256": "0a283820d08e80eeaf798cbd09830c634823553006bf9f772d873360f811a9a4",
+      "bytes": 500,
+      "uncompressed_sha256": "0a283820d08e80eeaf798cbd09830c634823553006bf9f772d873360f811a9a4"
+    },
+    "cbm-project-name-alignment.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/cbm-project-name-alignment.json",
+      "sha256": "cb446956b9a384ffabad08c1d14c5e4608c486340ac5e877a167c225ba9f3659",
+      "bytes": 599,
+      "uncompressed_sha256": "cb446956b9a384ffabad08c1d14c5e4608c486340ac5e877a167c225ba9f3659"
+    },
+    "pipeline.log": {
+      "source": "/tmp/rag-real-comparison-library-20261129/pipeline.log",
+      "sha256": "5c8d02165bdd377895f0f3f75943c97a1947d824420487d95e6f6f15c242b41e",
+      "bytes": 1159,
+      "uncompressed_sha256": "5c8d02165bdd377895f0f3f75943c97a1947d824420487d95e6f6f15c242b41e"
+    },
+    "build/release-manifest.json": {
+      "source": "/tmp/rag-real-release-20261129/release-manifest.json",
+      "sha256": "70e86e5cb1ca17c2a0dc5f486e003244f74996330b1cef69e9811bce76f0b078",
+      "bytes": 3950,
+      "uncompressed_sha256": "70e86e5cb1ca17c2a0dc5f486e003244f74996330b1cef69e9811bce76f0b078"
+    },
+    "build/prepare-release-manifest.json": {
+      "source": "/tmp/rag-real-release-20261129/prepare-release-manifest.json",
+      "sha256": "3633e25abb7caaecbcb7e8ccc6e4f02fd9d872f8c344dcb017b5b94f020d74c8",
+      "bytes": 2100,
+      "uncompressed_sha256": "3633e25abb7caaecbcb7e8ccc6e4f02fd9d872f8c344dcb017b5b94f020d74c8"
+    },
+    "build/state.json": {
+      "source": "/tmp/rag-real-release-20261129/state.json",
+      "sha256": "39816e56875cbadbf6c6b602519a3425796efaf9d4bc1afc52830ed345555d6c",
+      "bytes": 3577,
+      "uncompressed_sha256": "39816e56875cbadbf6c6b602519a3425796efaf9d4bc1afc52830ed345555d6c"
+    },
+    "build/source-inputs.json": {
+      "source": "/tmp/rag-real-release-20261129/source-inputs.json",
+      "sha256": "e45d7fc813cd9142d072b6c91d4ae07fa9810d3e5f5fa7c9cfc7ac8b6dae44da",
+      "bytes": 517675,
+      "uncompressed_sha256": "e45d7fc813cd9142d072b6c91d4ae07fa9810d3e5f5fa7c9cfc7ac8b6dae44da"
+    },
+    "build/native-compatibility.json": {
+      "source": "/tmp/rag-real-release-20261129/native-compatibility.json",
+      "sha256": "27e49c1aba5ed5fdda280872b1eaffe242bae2eb135ab6485dfadb9b71f319df",
+      "bytes": 569,
+      "uncompressed_sha256": "27e49c1aba5ed5fdda280872b1eaffe242bae2eb135ab6485dfadb9b71f319df"
+    },
+    "build/cargo.jsonl.gz": {
+      "source": "/tmp/rag-real-release-20261129/cargo.jsonl",
+      "sha256": "cc062d70cc922029a6c1244834120bdcfac8ab9aa519bb93b836abfed4d87b13",
+      "bytes": 37721,
+      "uncompressed_sha256": "56d6aab2daec9782081b17d01e59a296a08e2d5329f28323e4a1a3acf69076ca"
+    },
+    "build/cargo-stderr.log": {
+      "source": "/tmp/rag-real-release-20261129/cargo-stderr.log",
+      "sha256": "1fe9310128f2bd8d2a2f1b7015fd38e7c00c1aa95295c13117393b78c98d00c9",
+      "bytes": 14371,
+      "uncompressed_sha256": "1fe9310128f2bd8d2a2f1b7015fd38e7c00c1aa95295c13117393b78c98d00c9"
+    },
+    "build/verification.json": {
+      "source": "/tmp/rag-real-comparison-20261129/release-verification.json",
+      "sha256": "523d9fdc63d956615a1f92328bd25d5e90e8b9293620e4230fcddb58356ab558",
+      "bytes": 1041,
+      "uncompressed_sha256": "523d9fdc63d956615a1f92328bd25d5e90e8b9293620e4230fcddb58356ab558"
+    },
+    "labels/itoa.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/itoa-oracle.json",
+      "sha256": "6b11bb10011692e7616d5700bca2e68acf45f195a07b69e7187f139def297642",
+      "bytes": 28791,
+      "uncompressed_sha256": "6b11bb10011692e7616d5700bca2e68acf45f195a07b69e7187f139def297642"
+    },
+    "common-cohort/itoa.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/itoa-common-cohort.json",
+      "sha256": "4298834ffbc042eb1198316ed2fcec0ca7929e835c06c84f131e206deacb469d",
+      "bytes": 10394,
+      "uncompressed_sha256": "4298834ffbc042eb1198316ed2fcec0ca7929e835c06c84f131e206deacb469d"
+    },
+    "quality/itoa/ast-report.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-itoa/ast-report.json",
+      "sha256": "488e82f2aa8ad3996d81864b6bc7ae31947917a472e65ce12e2e486f61b81db9",
+      "bytes": 22583,
+      "uncompressed_sha256": "488e82f2aa8ad3996d81864b6bc7ae31947917a472e65ce12e2e486f61b81db9"
+    },
+    "quality/itoa/ast-scored.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-itoa/ast-scored.json",
+      "sha256": "77162c246eea6b1c7104999631f985a9161ca78b5405a4c3a610d8c284cd28e8",
+      "bytes": 54679,
+      "uncompressed_sha256": "77162c246eea6b1c7104999631f985a9161ca78b5405a4c3a610d8c284cd28e8"
+    },
+    "quality/itoa/ast-native.json.gz": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-itoa/ast-native.json",
+      "sha256": "f3ae69eeaf4b7d1f79a28940893d53fad044e74b58b8d094736dbebb7267cd6e",
+      "bytes": 23454,
+      "uncompressed_sha256": "c0307e5423aac2cf82bfcb9ed25e05fcd9a47863218d770b6ff5200f3ce131c2"
+    },
+    "quality/itoa/compiler-report.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-itoa/compiler-report.json",
+      "sha256": "149a3023f2bedd22afd1b5ff6528b3f489d32c1ec5a7609165764f527fcea37f",
+      "bytes": 24399,
+      "uncompressed_sha256": "149a3023f2bedd22afd1b5ff6528b3f489d32c1ec5a7609165764f527fcea37f"
+    },
+    "quality/itoa/compiler-scored.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-itoa/compiler-scored.json",
+      "sha256": "7e329b371841c83d16a56b8e35b47ff5a3463a1e9de5896214c9e1e479db50b6",
+      "bytes": 54828,
+      "uncompressed_sha256": "7e329b371841c83d16a56b8e35b47ff5a3463a1e9de5896214c9e1e479db50b6"
+    },
+    "quality/itoa/compiler-native.json.gz": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-itoa/compiler-native.json",
+      "sha256": "0eb1237c6cb702915638054c603c5bacebe87510c282229ab5b90425a07dba66",
+      "bytes": 23920,
+      "uncompressed_sha256": "c7fe0d4eee5cc5797e36ce4861d57e41a87894216eaf10a8d22bf2b9fad27592"
+    },
+    "peers/cbm-itoa.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/cbm-itoa-graph.json",
+      "sha256": "d55901204c9a6c95b6377d6c9dbb9e9ef213517d45fe1f114bd625283c1b8e9a",
+      "bytes": 3273,
+      "uncompressed_sha256": "d55901204c9a6c95b6377d6c9dbb9e9ef213517d45fe1f114bd625283c1b8e9a"
+    },
+    "peers/gitnexus-itoa.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/gitnexus-itoa-graph.json",
+      "sha256": "eac59cfbf720bd722b8824fea521a1d916c16fab1d0f02effbe51c459110a1ed",
+      "bytes": 1234,
+      "uncompressed_sha256": "eac59cfbf720bd722b8824fea521a1d916c16fab1d0f02effbe51c459110a1ed"
+    },
+    "peers/ragraf-itoa.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/ragraf-itoa/graph.json",
+      "sha256": "f69e1aade2afbec95bb0f6ca892a6620764c48c633a06a2dccc86410bd234d02",
+      "bytes": 79097,
+      "uncompressed_sha256": "f69e1aade2afbec95bb0f6ca892a6620764c48c633a06a2dccc86410bd234d02"
+    },
+    "peers/ragraf-itoa-report.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/ragraf-itoa/report.json",
+      "sha256": "1e0b35917b4fe8b38e221e17f9645c8359149c6ae30143d8bc1c2b0305d243ff",
+      "bytes": 8075,
+      "uncompressed_sha256": "1e0b35917b4fe8b38e221e17f9645c8359149c6ae30143d8bc1c2b0305d243ff"
+    },
+    "captures/debug-capture-itoa.log": {
+      "source": "/tmp/rag-real-comparison-library-20261129/debug-capture-itoa.log",
+      "sha256": "e85c53180200429c7c15d90c1b0600ec1e571df720f9ea038af0092bb90733f1",
+      "bytes": 320,
+      "uncompressed_sha256": "e85c53180200429c7c15d90c1b0600ec1e571df720f9ea038af0092bb90733f1"
+    },
+    "captures/optimized-capture-itoa.log": {
+      "source": "/tmp/rag-real-comparison-library-20261129/optimized-capture-itoa.log",
+      "sha256": "d68045ef6ac666196f38613f9af89c3313f0f4d03d09a886fed271087edfe7a5",
+      "bytes": 320,
+      "uncompressed_sha256": "d68045ef6ac666196f38613f9af89c3313f0f4d03d09a886fed271087edfe7a5"
+    },
+    "captures/itoa-compiler-capture.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/itoa.rust-semantics.json",
+      "sha256": "2281ccc6d0cb7a73dc6e686bcfc7cace76db365135f538361a47140ab569455d",
+      "bytes": 88184,
+      "uncompressed_sha256": "2281ccc6d0cb7a73dc6e686bcfc7cace76db365135f538361a47140ab569455d"
+    },
+    "quality/itoa/summary.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-itoa/summary.json",
+      "sha256": "db5e35a396c91ea2b8711c614d28412a9c08a04124e259cd5a35cc8713d1f3af",
+      "bytes": 53950,
+      "uncompressed_sha256": "db5e35a396c91ea2b8711c614d28412a9c08a04124e259cd5a35cc8713d1f3af"
+    },
+    "labels/ryu.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/ryu-oracle.json",
+      "sha256": "d8862ad4cb32901001c41ecd8bae29b9ba7fc907fa98542cb8a88b92396b4c30",
+      "bytes": 116204,
+      "uncompressed_sha256": "d8862ad4cb32901001c41ecd8bae29b9ba7fc907fa98542cb8a88b92396b4c30"
+    },
+    "common-cohort/ryu.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/ryu-common-cohort.json",
+      "sha256": "a192b0392452b8ace6e78e378c741e64d58dd4f07aea573aaa5a09dd5dc149c8",
+      "bytes": 37725,
+      "uncompressed_sha256": "a192b0392452b8ace6e78e378c741e64d58dd4f07aea573aaa5a09dd5dc149c8"
+    },
+    "quality/ryu/ast-report.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-ryu/ast-report.json",
+      "sha256": "ff37da04378e76a04667a3fe25bcb29490737b0f32d3c8540147348b92519bfe",
+      "bytes": 26044,
+      "uncompressed_sha256": "ff37da04378e76a04667a3fe25bcb29490737b0f32d3c8540147348b92519bfe"
+    },
+    "quality/ryu/ast-scored.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-ryu/ast-scored.json",
+      "sha256": "6c704361bb31083c05b25b0162d9563eac642d986741813db7a921e3e05e3bf5",
+      "bytes": 234888,
+      "uncompressed_sha256": "6c704361bb31083c05b25b0162d9563eac642d986741813db7a921e3e05e3bf5"
+    },
+    "quality/ryu/ast-native.json.gz": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-ryu/ast-native.json",
+      "sha256": "602eb2973b71e1b9d3a85cb77a414184c2237c23d061b9f79477f2d7d8604399",
+      "bytes": 62176,
+      "uncompressed_sha256": "89114ed3232f38f38b02b0b0c26e9cb2b9f242069509372ecdcf2338bed721a8"
+    },
+    "peers/cbm-ryu.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/cbm-ryu-graph.json",
+      "sha256": "c2b567fb7752b878fc48344816f9edfa3902913269986f45850a999445f4dc3d",
+      "bytes": 18699,
+      "uncompressed_sha256": "c2b567fb7752b878fc48344816f9edfa3902913269986f45850a999445f4dc3d"
+    },
+    "peers/gitnexus-ryu.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/gitnexus-ryu-graph.json",
+      "sha256": "bf20980cd2d95ae0a666076088ccd828c1d099b54568bbe511907d6806b82497",
+      "bytes": 7871,
+      "uncompressed_sha256": "bf20980cd2d95ae0a666076088ccd828c1d099b54568bbe511907d6806b82497"
+    },
+    "peers/ragraf-ryu.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/ragraf-ryu/graph.json",
+      "sha256": "72233df9ff3b2eca7b31e76ba1d44d85a2c93b4f2a1ae035f9a6b8a4e62cbc68",
+      "bytes": 384480,
+      "uncompressed_sha256": "72233df9ff3b2eca7b31e76ba1d44d85a2c93b4f2a1ae035f9a6b8a4e62cbc68"
+    },
+    "peers/ragraf-ryu-report.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/ragraf-ryu/report.json",
+      "sha256": "a9afae2228d8885b5aec493e3feba7e16770edb2db7519f1f8fbcc43d29cf713",
+      "bytes": 8090,
+      "uncompressed_sha256": "a9afae2228d8885b5aec493e3feba7e16770edb2db7519f1f8fbcc43d29cf713"
+    },
+    "captures/debug-capture-ryu.log": {
+      "source": "/tmp/rag-real-comparison-library-20261129/debug-capture-ryu.log",
+      "sha256": "73ef9ca36a3472cd59a2b962b037043cc67cf65a4a6d55fc9cd6a9e18f5c604a",
+      "bytes": 660,
+      "uncompressed_sha256": "73ef9ca36a3472cd59a2b962b037043cc67cf65a4a6d55fc9cd6a9e18f5c604a"
+    },
+    "captures/optimized-capture-ryu.log": {
+      "source": "/tmp/rag-real-comparison-library-20261129/optimized-capture-ryu.log",
+      "sha256": "73ef9ca36a3472cd59a2b962b037043cc67cf65a4a6d55fc9cd6a9e18f5c604a",
+      "bytes": 660,
+      "uncompressed_sha256": "73ef9ca36a3472cd59a2b962b037043cc67cf65a4a6d55fc9cd6a9e18f5c604a"
+    },
+    "quality/ryu/summary.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-ryu/summary.json",
+      "sha256": "ed252a1a51d1021e9af1a356885b87a1001f655e3e62b6cc44815e0e8886e83d",
+      "bytes": 31767,
+      "uncompressed_sha256": "ed252a1a51d1021e9af1a356885b87a1001f655e3e62b6cc44815e0e8886e83d"
+    },
+    "labels/memchr.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/memchr-oracle.json",
+      "sha256": "4b15b56ff5f5c44c1fcce9443428650ecf6b8568acbd1241fa9ce62cd502e2a7",
+      "bytes": 444502,
+      "uncompressed_sha256": "4b15b56ff5f5c44c1fcce9443428650ecf6b8568acbd1241fa9ce62cd502e2a7"
+    },
+    "common-cohort/memchr.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/memchr-common-cohort.json",
+      "sha256": "1e85b7065a94ddecd4efbfe6bd946bb5e5ed2b2d62e19188b0c7cacd2f1ed0c9",
+      "bytes": 331614,
+      "uncompressed_sha256": "1e85b7065a94ddecd4efbfe6bd946bb5e5ed2b2d62e19188b0c7cacd2f1ed0c9"
+    },
+    "quality/memchr/ast-report.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-memchr/ast-report.json",
+      "sha256": "85b3ffc65bf4434f576b91f12ed868635d26587b7f33afeaba38da94df1e4a87",
+      "bytes": 31362,
+      "uncompressed_sha256": "85b3ffc65bf4434f576b91f12ed868635d26587b7f33afeaba38da94df1e4a87"
+    },
+    "quality/memchr/ast-scored.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-memchr/ast-scored.json",
+      "sha256": "26bb4e20461495d185ded1c5fb15ee2328a62e9148f399ed01492edab3248cdd",
+      "bytes": 904890,
+      "uncompressed_sha256": "26bb4e20461495d185ded1c5fb15ee2328a62e9148f399ed01492edab3248cdd"
+    },
+    "quality/memchr/ast-native.json.gz": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-memchr/ast-native.json",
+      "sha256": "a26fb243eccd71336d20d4a62a826fca2a25757d2f9dc8a8e4d1c2f39b251b65",
+      "bytes": 364947,
+      "uncompressed_sha256": "90d84e673f2d01aa764e46f291b485ceb057fec4fe6ccd54df8875e900a17080"
+    },
+    "quality/memchr/compiler-report.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-memchr/compiler-report.json",
+      "sha256": "bd288dc7236fb4f5c9e045558339a90ea4e4a2ca5e22020c9a76de2091f49447",
+      "bytes": 87769,
+      "uncompressed_sha256": "bd288dc7236fb4f5c9e045558339a90ea4e4a2ca5e22020c9a76de2091f49447"
+    },
+    "quality/memchr/compiler-scored.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-memchr/compiler-scored.json",
+      "sha256": "efb00a2bcdefdb9354445a5ea61009d6877c18c9a7b76b6c1cc1e442fd628066",
+      "bytes": 918323,
+      "uncompressed_sha256": "efb00a2bcdefdb9354445a5ea61009d6877c18c9a7b76b6c1cc1e442fd628066"
+    },
+    "quality/memchr/compiler-native.json.gz": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-memchr/compiler-native.json",
+      "sha256": "ee7255d9002950b6d666a1122a222fc766d6bc0bebda5d0ab796474395723f35",
+      "bytes": 367167,
+      "uncompressed_sha256": "538fc9e8f9585eb79032e31e8f6bef9532af38334e815b0a911fd66f87696ebc"
+    },
+    "peers/cbm-memchr.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/cbm-memchr-graph.json",
+      "sha256": "ac1a418f12efd4e21c16a173df6991567d7b24870c6c3c11877bb79490fcef56",
+      "bytes": 346914,
+      "uncompressed_sha256": "ac1a418f12efd4e21c16a173df6991567d7b24870c6c3c11877bb79490fcef56"
+    },
+    "peers/gitnexus-memchr.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/gitnexus-memchr-graph.json",
+      "sha256": "c5eca6427b379f08c5495e2037e0ca36019336b8563ac53bec2eb72a8b98a5b3",
+      "bytes": 100133,
+      "uncompressed_sha256": "c5eca6427b379f08c5495e2037e0ca36019336b8563ac53bec2eb72a8b98a5b3"
+    },
+    "peers/ragraf-memchr.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/ragraf-memchr/graph.json",
+      "sha256": "554743678c0bde433a9fb065bdb95b5d5b852e769e845a0aa0e8832cd1fb77a2",
+      "bytes": 3268352,
+      "uncompressed_sha256": "554743678c0bde433a9fb065bdb95b5d5b852e769e845a0aa0e8832cd1fb77a2"
+    },
+    "peers/ragraf-memchr-report.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/ragraf-memchr/report.json",
+      "sha256": "7bf51e7541d16839aacf71fb02d8178374b0bbdddeadd2037a3678628cfb96a3",
+      "bytes": 8121,
+      "uncompressed_sha256": "7bf51e7541d16839aacf71fb02d8178374b0bbdddeadd2037a3678628cfb96a3"
+    },
+    "captures/debug-capture-memchr.log": {
+      "source": "/tmp/rag-real-comparison-library-20261129/debug-capture-memchr.log",
+      "sha256": "6a3e0995fb6dadeccdc25684f66c5bf274086391068cbb0539038c1b7c55863e",
+      "bytes": 1560,
+      "uncompressed_sha256": "6a3e0995fb6dadeccdc25684f66c5bf274086391068cbb0539038c1b7c55863e"
+    },
+    "captures/optimized-capture-memchr.log": {
+      "source": "/tmp/rag-real-comparison-library-20261129/optimized-capture-memchr.log",
+      "sha256": "6e3e948e412582936d67f491416f39f74facf09dd4ede48b94459c69c5f51d42",
+      "bytes": 1561,
+      "uncompressed_sha256": "6e3e948e412582936d67f491416f39f74facf09dd4ede48b94459c69c5f51d42"
+    },
+    "captures/memchr-compiler-capture.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/memchr-retry.rust-semantics.json",
+      "sha256": "ce103143d8814d98bf6ec256ee5c36a71c29eb1376b4af998490a1235c726df6",
+      "bytes": 1266230,
+      "uncompressed_sha256": "ce103143d8814d98bf6ec256ee5c36a71c29eb1376b4af998490a1235c726df6"
+    },
+    "quality/memchr/summary.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/quality-memchr/summary.json",
+      "sha256": "8e2221f608430680e89ab1bd11315aa853e078d9ff0b2523df22291dd854c00f",
+      "bytes": 136921,
+      "uncompressed_sha256": "8e2221f608430680e89ab1bd11315aa853e078d9ff0b2523df22291dd854c00f"
+    },
+    "timings/timing-runs.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/runs.json",
+      "sha256": "b0d70ce8408d2a52139a8e71f30f66c317ad1c626211540db34620f3076442b1",
+      "bytes": 393417,
+      "uncompressed_sha256": "b0d70ce8408d2a52139a8e71f30f66c317ad1c626211540db34620f3076442b1"
+    },
+    "timings/raw/timing-runs/2-itoa-cbm/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-itoa-cbm/fresh_index.stderr",
+      "sha256": "32b604d90d880dc1f3c289168bea110067be80172e4f9c4a46822d77ba9146c1",
+      "bytes": 777,
+      "uncompressed_sha256": "32b604d90d880dc1f3c289168bea110067be80172e4f9c4a46822d77ba9146c1"
+    },
+    "timings/raw/timing-runs/2-itoa-cbm/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-itoa-cbm/fresh_index.stdout",
+      "sha256": "0c40cbb51470df479705dec1c9d5ebcfd706d47c29304959022dedd46034bd77",
+      "bytes": 549,
+      "uncompressed_sha256": "0c40cbb51470df479705dec1c9d5ebcfd706d47c29304959022dedd46034bd77"
+    },
+    "timings/raw/timing-runs/2-itoa-cbm/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-itoa-cbm/unchanged.stderr",
+      "sha256": "eebf1a6c11a237032680d31dad232db4a20e7ff9137e44ea190899218f1acb15",
+      "bytes": 777,
+      "uncompressed_sha256": "eebf1a6c11a237032680d31dad232db4a20e7ff9137e44ea190899218f1acb15"
+    },
+    "timings/raw/timing-runs/2-itoa-cbm/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-itoa-cbm/unchanged.stdout",
+      "sha256": "f3be66ad832918adf687c67a640748100e8d15edf4cc3bdfcc42ffb57f06d2ae",
+      "bytes": 508,
+      "uncompressed_sha256": "f3be66ad832918adf687c67a640748100e8d15edf4cc3bdfcc42ffb57f06d2ae"
+    },
+    "timings/raw/timing-runs/1-ryu-cbm/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-ryu-cbm/fresh_index.stderr",
+      "sha256": "efc6de6ccf1d29479b76ee891f9f4e3bf9fa5f3eda0a1d16162b2429e117ee6f",
+      "bytes": 777,
+      "uncompressed_sha256": "efc6de6ccf1d29479b76ee891f9f4e3bf9fa5f3eda0a1d16162b2429e117ee6f"
+    },
+    "timings/raw/timing-runs/1-ryu-cbm/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-ryu-cbm/fresh_index.stdout",
+      "sha256": "c1931a3d9e8febd589a9285b85ea5ad35d0fc2a4031cfb6f69e050a7bd5aff49",
+      "bytes": 550,
+      "uncompressed_sha256": "c1931a3d9e8febd589a9285b85ea5ad35d0fc2a4031cfb6f69e050a7bd5aff49"
+    },
+    "timings/raw/timing-runs/1-ryu-cbm/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-ryu-cbm/unchanged.stderr",
+      "sha256": "abec1ec4811ae12758407a3ddddb805ff30f2d8cad1c394a1f0ebe51fce9b069",
+      "bytes": 777,
+      "uncompressed_sha256": "abec1ec4811ae12758407a3ddddb805ff30f2d8cad1c394a1f0ebe51fce9b069"
+    },
+    "timings/raw/timing-runs/1-ryu-cbm/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-ryu-cbm/unchanged.stdout",
+      "sha256": "4b447d8854152cfef75b1063df7c9ad15fcf577bdab3611189a230831282ebd4",
+      "bytes": 508,
+      "uncompressed_sha256": "4b447d8854152cfef75b1063df7c9ad15fcf577bdab3611189a230831282ebd4"
+    },
+    "timings/raw/timing-runs/1-itoa-gitnexus/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-itoa-gitnexus/fresh_index.stderr",
+      "sha256": "e21d7a10d29d35d603fd3f80d17000d761bc81164900c7dc1edbc7b6aea63458",
+      "bytes": 1575,
+      "uncompressed_sha256": "e21d7a10d29d35d603fd3f80d17000d761bc81164900c7dc1edbc7b6aea63458"
+    },
+    "timings/raw/timing-runs/1-itoa-gitnexus/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-itoa-gitnexus/fresh_index.stdout",
+      "sha256": "de366794e220f9007609d3f349a46317e8443ee49f46ec233feab8f6949c9fd3",
+      "bytes": 420,
+      "uncompressed_sha256": "de366794e220f9007609d3f349a46317e8443ee49f46ec233feab8f6949c9fd3"
+    },
+    "timings/raw/timing-runs/1-itoa-gitnexus/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-itoa-gitnexus/unchanged.stderr",
+      "sha256": "d7bf0c555c1a7600b8d9fad2e5cb83fca07452c565e474f2aa9a82cbda3c0d61",
+      "bytes": 837,
+      "uncompressed_sha256": "d7bf0c555c1a7600b8d9fad2e5cb83fca07452c565e474f2aa9a82cbda3c0d61"
+    },
+    "timings/raw/timing-runs/1-itoa-gitnexus/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-itoa-gitnexus/unchanged.stdout",
+      "sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517",
+      "bytes": 154,
+      "uncompressed_sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517"
+    },
+    "timings/raw/timing-runs/2-memchr-gitnexus/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-memchr-gitnexus/fresh_index.stderr",
+      "sha256": "e6edf2a6c12ef461ff51439b2da706bde3226814b09d4a99d0be6ce38db38739",
+      "bytes": 2507,
+      "uncompressed_sha256": "e6edf2a6c12ef461ff51439b2da706bde3226814b09d4a99d0be6ce38db38739"
+    },
+    "timings/raw/timing-runs/2-memchr-gitnexus/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-memchr-gitnexus/fresh_index.stdout",
+      "sha256": "11d20f1007503ea975fb1eda6877b23d9e80ed59d36e70550afae038364be161",
+      "bytes": 433,
+      "uncompressed_sha256": "11d20f1007503ea975fb1eda6877b23d9e80ed59d36e70550afae038364be161"
+    },
+    "timings/raw/timing-runs/2-memchr-gitnexus/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-memchr-gitnexus/unchanged.stderr",
+      "sha256": "a4bdcab7ee0a0cfc8bb969e1de2a3795a182ae0f462b009e6ec968b59ca4c3f1",
+      "bytes": 837,
+      "uncompressed_sha256": "a4bdcab7ee0a0cfc8bb969e1de2a3795a182ae0f462b009e6ec968b59ca4c3f1"
+    },
+    "timings/raw/timing-runs/2-memchr-gitnexus/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-memchr-gitnexus/unchanged.stdout",
+      "sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517",
+      "bytes": 154,
+      "uncompressed_sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517"
+    },
+    "timings/raw/timing-runs/0-ryu-cbm/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-ryu-cbm/fresh_index.stderr",
+      "sha256": "ae071958b61b842e4a3552de77e8a7d2859e79a71283f0a2849a5e3e5e14d34b",
+      "bytes": 777,
+      "uncompressed_sha256": "ae071958b61b842e4a3552de77e8a7d2859e79a71283f0a2849a5e3e5e14d34b"
+    },
+    "timings/raw/timing-runs/0-ryu-cbm/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-ryu-cbm/fresh_index.stdout",
+      "sha256": "c1931a3d9e8febd589a9285b85ea5ad35d0fc2a4031cfb6f69e050a7bd5aff49",
+      "bytes": 550,
+      "uncompressed_sha256": "c1931a3d9e8febd589a9285b85ea5ad35d0fc2a4031cfb6f69e050a7bd5aff49"
+    },
+    "timings/raw/timing-runs/0-ryu-cbm/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-ryu-cbm/unchanged.stderr",
+      "sha256": "26b5596a58d2f6bf484b041268d1de11114f875bf1138d93d474729a6d301e6a",
+      "bytes": 777,
+      "uncompressed_sha256": "26b5596a58d2f6bf484b041268d1de11114f875bf1138d93d474729a6d301e6a"
+    },
+    "timings/raw/timing-runs/0-ryu-cbm/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-ryu-cbm/unchanged.stdout",
+      "sha256": "4b447d8854152cfef75b1063df7c9ad15fcf577bdab3611189a230831282ebd4",
+      "bytes": 508,
+      "uncompressed_sha256": "4b447d8854152cfef75b1063df7c9ad15fcf577bdab3611189a230831282ebd4"
+    },
+    "timings/raw/timing-runs/2-itoa-gitnexus/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-itoa-gitnexus/fresh_index.stderr",
+      "sha256": "f158327970198a4997fbef031a8c45ed50557173c4cbda6be258f57f31e564e8",
+      "bytes": 1575,
+      "uncompressed_sha256": "f158327970198a4997fbef031a8c45ed50557173c4cbda6be258f57f31e564e8"
+    },
+    "timings/raw/timing-runs/2-itoa-gitnexus/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-itoa-gitnexus/fresh_index.stdout",
+      "sha256": "45364c52523c8f28870bc837cb256d462a20b3094633c751cd97a802e9ef4d93",
+      "bytes": 420,
+      "uncompressed_sha256": "45364c52523c8f28870bc837cb256d462a20b3094633c751cd97a802e9ef4d93"
+    },
+    "timings/raw/timing-runs/2-itoa-gitnexus/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-itoa-gitnexus/unchanged.stderr",
+      "sha256": "ef423a0a6d46d1606ffb1211a245cefe4ae616cf30f0d900b4a36a7964fe7c74",
+      "bytes": 837,
+      "uncompressed_sha256": "ef423a0a6d46d1606ffb1211a245cefe4ae616cf30f0d900b4a36a7964fe7c74"
+    },
+    "timings/raw/timing-runs/2-itoa-gitnexus/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-itoa-gitnexus/unchanged.stdout",
+      "sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517",
+      "bytes": 154,
+      "uncompressed_sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517"
+    },
+    "timings/raw/timing-runs/0-memchr-cbm/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-memchr-cbm/fresh_index.stderr",
+      "sha256": "9dd6cfd3ef00267fd7622a8916f8a319f288ce8077a9af041b910c3382a0c65d",
+      "bytes": 777,
+      "uncompressed_sha256": "9dd6cfd3ef00267fd7622a8916f8a319f288ce8077a9af041b910c3382a0c65d"
+    },
+    "timings/raw/timing-runs/0-memchr-cbm/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-memchr-cbm/fresh_index.stdout",
+      "sha256": "4c05ab4675a0655e0e7c9fc2dd712feaf29b965387c69efbe1215731420a7f0f",
+      "bytes": 557,
+      "uncompressed_sha256": "4c05ab4675a0655e0e7c9fc2dd712feaf29b965387c69efbe1215731420a7f0f"
+    },
+    "timings/raw/timing-runs/0-memchr-cbm/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-memchr-cbm/unchanged.stderr",
+      "sha256": "268a6415402f884eb6eaa5d3dcabffb1941271f0f827a1de76ea3925bf22ae5e",
+      "bytes": 777,
+      "uncompressed_sha256": "268a6415402f884eb6eaa5d3dcabffb1941271f0f827a1de76ea3925bf22ae5e"
+    },
+    "timings/raw/timing-runs/0-memchr-cbm/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-memchr-cbm/unchanged.stdout",
+      "sha256": "04a9b194746565ef1dcab82f8c5be33a809187d3b427482a48755016d4073ec1",
+      "bytes": 513,
+      "uncompressed_sha256": "04a9b194746565ef1dcab82f8c5be33a809187d3b427482a48755016d4073ec1"
+    },
+    "timings/raw/timing-runs/2-ryu-cbm/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-ryu-cbm/fresh_index.stderr",
+      "sha256": "c3e7d19296e823a35693f9238c8d6cdb1c208360e7efc1f58f29ad6c1fc11508",
+      "bytes": 777,
+      "uncompressed_sha256": "c3e7d19296e823a35693f9238c8d6cdb1c208360e7efc1f58f29ad6c1fc11508"
+    },
+    "timings/raw/timing-runs/2-ryu-cbm/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-ryu-cbm/fresh_index.stdout",
+      "sha256": "c1931a3d9e8febd589a9285b85ea5ad35d0fc2a4031cfb6f69e050a7bd5aff49",
+      "bytes": 550,
+      "uncompressed_sha256": "c1931a3d9e8febd589a9285b85ea5ad35d0fc2a4031cfb6f69e050a7bd5aff49"
+    },
+    "timings/raw/timing-runs/2-ryu-cbm/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-ryu-cbm/unchanged.stderr",
+      "sha256": "e5a3096c0b2db9787807704559159fd72add6bc6db309e6bc0153b5948da9f20",
+      "bytes": 777,
+      "uncompressed_sha256": "e5a3096c0b2db9787807704559159fd72add6bc6db309e6bc0153b5948da9f20"
+    },
+    "timings/raw/timing-runs/2-ryu-cbm/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-ryu-cbm/unchanged.stdout",
+      "sha256": "4b447d8854152cfef75b1063df7c9ad15fcf577bdab3611189a230831282ebd4",
+      "bytes": 508,
+      "uncompressed_sha256": "4b447d8854152cfef75b1063df7c9ad15fcf577bdab3611189a230831282ebd4"
+    },
+    "timings/raw/timing-runs/0-memchr-ragraf/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-memchr-ragraf/fresh_index.stderr",
+      "sha256": "8807a448373e6be522385e8ccb7d95ece41657c994e5512c46a51c958c9e8b8f",
+      "bytes": 777,
+      "uncompressed_sha256": "8807a448373e6be522385e8ccb7d95ece41657c994e5512c46a51c958c9e8b8f"
+    },
+    "timings/raw/timing-runs/0-memchr-ragraf/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-memchr-ragraf/fresh_index.stdout",
+      "sha256": "ae449570733fc910171b46f551a35aa60b5fa75c4f807d7299740661806882da",
+      "bytes": 17,
+      "uncompressed_sha256": "ae449570733fc910171b46f551a35aa60b5fa75c4f807d7299740661806882da"
+    },
+    "timings/raw/timing-runs/0-memchr-ragraf/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-memchr-ragraf/unchanged.stderr",
+      "sha256": "1519e6c9dfbb1c32e4a0a9c61d52bdb1abd09f946bfdf94be3c218d5ac40cf9e",
+      "bytes": 777,
+      "uncompressed_sha256": "1519e6c9dfbb1c32e4a0a9c61d52bdb1abd09f946bfdf94be3c218d5ac40cf9e"
+    },
+    "timings/raw/timing-runs/0-memchr-ragraf/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-memchr-ragraf/unchanged.stdout",
+      "sha256": "ae449570733fc910171b46f551a35aa60b5fa75c4f807d7299740661806882da",
+      "bytes": 17,
+      "uncompressed_sha256": "ae449570733fc910171b46f551a35aa60b5fa75c4f807d7299740661806882da"
+    },
+    "timings/raw/timing-runs/1-ryu-gitnexus/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-ryu-gitnexus/fresh_index.stderr",
+      "sha256": "01b6becac7e6e2ba037967d809ec738ed54747a7acba267bc6c65b0caf14302a",
+      "bytes": 1576,
+      "uncompressed_sha256": "01b6becac7e6e2ba037967d809ec738ed54747a7acba267bc6c65b0caf14302a"
+    },
+    "timings/raw/timing-runs/1-ryu-gitnexus/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-ryu-gitnexus/fresh_index.stdout",
+      "sha256": "607fdd1b414768dc936fb33722c9e617a843d56c88945c16b642fe0dfbbb8003",
+      "bytes": 422,
+      "uncompressed_sha256": "607fdd1b414768dc936fb33722c9e617a843d56c88945c16b642fe0dfbbb8003"
+    },
+    "timings/raw/timing-runs/1-ryu-gitnexus/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-ryu-gitnexus/unchanged.stderr",
+      "sha256": "27be5255c733cb8d64e9e6bbc8625fb18165d24fa94a9ca5430cc3000aa42ba2",
+      "bytes": 837,
+      "uncompressed_sha256": "27be5255c733cb8d64e9e6bbc8625fb18165d24fa94a9ca5430cc3000aa42ba2"
+    },
+    "timings/raw/timing-runs/1-ryu-gitnexus/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-ryu-gitnexus/unchanged.stdout",
+      "sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517",
+      "bytes": 154,
+      "uncompressed_sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517"
+    },
+    "timings/raw/timing-runs/0-itoa-ragraf/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-itoa-ragraf/fresh_index.stderr",
+      "sha256": "3d68b933ff81c87fc2cb6f6ed256f34d34de65bee6c63959f43abd426d6aaa53",
+      "bytes": 777,
+      "uncompressed_sha256": "3d68b933ff81c87fc2cb6f6ed256f34d34de65bee6c63959f43abd426d6aaa53"
+    },
+    "timings/raw/timing-runs/0-itoa-ragraf/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-itoa-ragraf/fresh_index.stdout",
+      "sha256": "2eddf7b011f9d6af9693b81d991a9017b04809021fd2d02533817d8d2b24f303",
+      "bytes": 16,
+      "uncompressed_sha256": "2eddf7b011f9d6af9693b81d991a9017b04809021fd2d02533817d8d2b24f303"
+    },
+    "timings/raw/timing-runs/0-itoa-ragraf/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-itoa-ragraf/unchanged.stderr",
+      "sha256": "fd7842b3bfaf42287179ad552397887e37ef0210fb9c3c1552c73b4369b38b2a",
+      "bytes": 777,
+      "uncompressed_sha256": "fd7842b3bfaf42287179ad552397887e37ef0210fb9c3c1552c73b4369b38b2a"
+    },
+    "timings/raw/timing-runs/0-itoa-ragraf/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-itoa-ragraf/unchanged.stdout",
+      "sha256": "2eddf7b011f9d6af9693b81d991a9017b04809021fd2d02533817d8d2b24f303",
+      "bytes": 16,
+      "uncompressed_sha256": "2eddf7b011f9d6af9693b81d991a9017b04809021fd2d02533817d8d2b24f303"
+    },
+    "timings/raw/timing-runs/2-memchr-cbm/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-memchr-cbm/fresh_index.stderr",
+      "sha256": "d02cef27cef8b5808f94b882b896aae90072fb72e83624f08313a998b9e867d4",
+      "bytes": 777,
+      "uncompressed_sha256": "d02cef27cef8b5808f94b882b896aae90072fb72e83624f08313a998b9e867d4"
+    },
+    "timings/raw/timing-runs/2-memchr-cbm/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-memchr-cbm/fresh_index.stdout",
+      "sha256": "4c05ab4675a0655e0e7c9fc2dd712feaf29b965387c69efbe1215731420a7f0f",
+      "bytes": 557,
+      "uncompressed_sha256": "4c05ab4675a0655e0e7c9fc2dd712feaf29b965387c69efbe1215731420a7f0f"
+    },
+    "timings/raw/timing-runs/2-memchr-cbm/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-memchr-cbm/unchanged.stderr",
+      "sha256": "b8821443ca404846032c4e3a603529e576a7a1c426a5c857a0fe83fd8718b87c",
+      "bytes": 777,
+      "uncompressed_sha256": "b8821443ca404846032c4e3a603529e576a7a1c426a5c857a0fe83fd8718b87c"
+    },
+    "timings/raw/timing-runs/2-memchr-cbm/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-memchr-cbm/unchanged.stdout",
+      "sha256": "04a9b194746565ef1dcab82f8c5be33a809187d3b427482a48755016d4073ec1",
+      "bytes": 513,
+      "uncompressed_sha256": "04a9b194746565ef1dcab82f8c5be33a809187d3b427482a48755016d4073ec1"
+    },
+    "timings/raw/timing-runs/1-ryu-ragraf/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-ryu-ragraf/fresh_index.stderr",
+      "sha256": "0e50482a64bf14727622d6010dce90044622956e66185a11bd6e48e7cb39f96d",
+      "bytes": 777,
+      "uncompressed_sha256": "0e50482a64bf14727622d6010dce90044622956e66185a11bd6e48e7cb39f96d"
+    },
+    "timings/raw/timing-runs/1-ryu-ragraf/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-ryu-ragraf/fresh_index.stdout",
+      "sha256": "860485cd5a66bc26cd8ff40b3497d9b21b2e392b598e0697b1b4f6801575818b",
+      "bytes": 17,
+      "uncompressed_sha256": "860485cd5a66bc26cd8ff40b3497d9b21b2e392b598e0697b1b4f6801575818b"
+    },
+    "timings/raw/timing-runs/1-ryu-ragraf/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-ryu-ragraf/unchanged.stderr",
+      "sha256": "59cd8112a2c8f8e6c59372dfa7261c68c41d72ce7a68f1f06fe49a31c4408bc5",
+      "bytes": 777,
+      "uncompressed_sha256": "59cd8112a2c8f8e6c59372dfa7261c68c41d72ce7a68f1f06fe49a31c4408bc5"
+    },
+    "timings/raw/timing-runs/1-ryu-ragraf/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-ryu-ragraf/unchanged.stdout",
+      "sha256": "860485cd5a66bc26cd8ff40b3497d9b21b2e392b598e0697b1b4f6801575818b",
+      "bytes": 17,
+      "uncompressed_sha256": "860485cd5a66bc26cd8ff40b3497d9b21b2e392b598e0697b1b4f6801575818b"
+    },
+    "timings/raw/timing-runs/0-ryu-gitnexus/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-ryu-gitnexus/fresh_index.stderr",
+      "sha256": "37f956a7b88b9f98e46c1abc170ac9e14e9490f4b4825d3e2f69022067c1d785",
+      "bytes": 1576,
+      "uncompressed_sha256": "37f956a7b88b9f98e46c1abc170ac9e14e9490f4b4825d3e2f69022067c1d785"
+    },
+    "timings/raw/timing-runs/0-ryu-gitnexus/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-ryu-gitnexus/fresh_index.stdout",
+      "sha256": "2bbba18ae1ee0bfab62d5413b7d2ca2e51830d68e7520898e1a44afbdd04543c",
+      "bytes": 422,
+      "uncompressed_sha256": "2bbba18ae1ee0bfab62d5413b7d2ca2e51830d68e7520898e1a44afbdd04543c"
+    },
+    "timings/raw/timing-runs/0-ryu-gitnexus/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-ryu-gitnexus/unchanged.stderr",
+      "sha256": "c2b8663a962893a7838b483d1d5d9eb791eea7babde0a8cf14db94d9a1fa8c4b",
+      "bytes": 837,
+      "uncompressed_sha256": "c2b8663a962893a7838b483d1d5d9eb791eea7babde0a8cf14db94d9a1fa8c4b"
+    },
+    "timings/raw/timing-runs/0-ryu-gitnexus/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-ryu-gitnexus/unchanged.stdout",
+      "sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517",
+      "bytes": 154,
+      "uncompressed_sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517"
+    },
+    "timings/raw/timing-runs/2-ryu-ragraf/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-ryu-ragraf/fresh_index.stderr",
+      "sha256": "bfd0491d93fb4f4efdc5bd90c7ca75f9de6c3e97f826c01351d6473dae4044fd",
+      "bytes": 777,
+      "uncompressed_sha256": "bfd0491d93fb4f4efdc5bd90c7ca75f9de6c3e97f826c01351d6473dae4044fd"
+    },
+    "timings/raw/timing-runs/2-ryu-ragraf/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-ryu-ragraf/fresh_index.stdout",
+      "sha256": "860485cd5a66bc26cd8ff40b3497d9b21b2e392b598e0697b1b4f6801575818b",
+      "bytes": 17,
+      "uncompressed_sha256": "860485cd5a66bc26cd8ff40b3497d9b21b2e392b598e0697b1b4f6801575818b"
+    },
+    "timings/raw/timing-runs/2-ryu-ragraf/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-ryu-ragraf/unchanged.stderr",
+      "sha256": "2bbbe09cb6cdebfe65095185fd071f31aa5b2dd44b7858361bc234b245ecadec",
+      "bytes": 777,
+      "uncompressed_sha256": "2bbbe09cb6cdebfe65095185fd071f31aa5b2dd44b7858361bc234b245ecadec"
+    },
+    "timings/raw/timing-runs/2-ryu-ragraf/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-ryu-ragraf/unchanged.stdout",
+      "sha256": "860485cd5a66bc26cd8ff40b3497d9b21b2e392b598e0697b1b4f6801575818b",
+      "bytes": 17,
+      "uncompressed_sha256": "860485cd5a66bc26cd8ff40b3497d9b21b2e392b598e0697b1b4f6801575818b"
+    },
+    "timings/raw/timing-runs/1-memchr-cbm/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-memchr-cbm/fresh_index.stderr",
+      "sha256": "e2bc81a9fae4cdae01c7035e3154034074f3d5f9c00afffaf2e7d6d69f51cd4a",
+      "bytes": 777,
+      "uncompressed_sha256": "e2bc81a9fae4cdae01c7035e3154034074f3d5f9c00afffaf2e7d6d69f51cd4a"
+    },
+    "timings/raw/timing-runs/1-memchr-cbm/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-memchr-cbm/fresh_index.stdout",
+      "sha256": "4c05ab4675a0655e0e7c9fc2dd712feaf29b965387c69efbe1215731420a7f0f",
+      "bytes": 557,
+      "uncompressed_sha256": "4c05ab4675a0655e0e7c9fc2dd712feaf29b965387c69efbe1215731420a7f0f"
+    },
+    "timings/raw/timing-runs/1-memchr-cbm/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-memchr-cbm/unchanged.stderr",
+      "sha256": "9c130da6827b6bfcfa7b5ff01da1b577251b25aad2146e63bb6a0c225dfbab7a",
+      "bytes": 777,
+      "uncompressed_sha256": "9c130da6827b6bfcfa7b5ff01da1b577251b25aad2146e63bb6a0c225dfbab7a"
+    },
+    "timings/raw/timing-runs/1-memchr-cbm/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-memchr-cbm/unchanged.stdout",
+      "sha256": "04a9b194746565ef1dcab82f8c5be33a809187d3b427482a48755016d4073ec1",
+      "bytes": 513,
+      "uncompressed_sha256": "04a9b194746565ef1dcab82f8c5be33a809187d3b427482a48755016d4073ec1"
+    },
+    "timings/raw/timing-runs/2-memchr-ragraf/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-memchr-ragraf/fresh_index.stderr",
+      "sha256": "93d406ad75e9a8605a3fed40d7cbc12cb2be10e593eafcabe8dc9aeffad425a3",
+      "bytes": 777,
+      "uncompressed_sha256": "93d406ad75e9a8605a3fed40d7cbc12cb2be10e593eafcabe8dc9aeffad425a3"
+    },
+    "timings/raw/timing-runs/2-memchr-ragraf/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-memchr-ragraf/fresh_index.stdout",
+      "sha256": "ae449570733fc910171b46f551a35aa60b5fa75c4f807d7299740661806882da",
+      "bytes": 17,
+      "uncompressed_sha256": "ae449570733fc910171b46f551a35aa60b5fa75c4f807d7299740661806882da"
+    },
+    "timings/raw/timing-runs/2-memchr-ragraf/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-memchr-ragraf/unchanged.stderr",
+      "sha256": "7248cb11e031e1bff207b7fc581dcae8c1fa835693f72f6e49da24d5d46803f8",
+      "bytes": 777,
+      "uncompressed_sha256": "7248cb11e031e1bff207b7fc581dcae8c1fa835693f72f6e49da24d5d46803f8"
+    },
+    "timings/raw/timing-runs/2-memchr-ragraf/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-memchr-ragraf/unchanged.stdout",
+      "sha256": "ae449570733fc910171b46f551a35aa60b5fa75c4f807d7299740661806882da",
+      "bytes": 17,
+      "uncompressed_sha256": "ae449570733fc910171b46f551a35aa60b5fa75c4f807d7299740661806882da"
+    },
+    "timings/raw/timing-runs/2-itoa-ragraf/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-itoa-ragraf/fresh_index.stderr",
+      "sha256": "0e1018634604a5a63c3d7d1cec1c85b9eca070ae9ee5da0088717e6b4e9f6933",
+      "bytes": 777,
+      "uncompressed_sha256": "0e1018634604a5a63c3d7d1cec1c85b9eca070ae9ee5da0088717e6b4e9f6933"
+    },
+    "timings/raw/timing-runs/2-itoa-ragraf/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-itoa-ragraf/fresh_index.stdout",
+      "sha256": "2eddf7b011f9d6af9693b81d991a9017b04809021fd2d02533817d8d2b24f303",
+      "bytes": 16,
+      "uncompressed_sha256": "2eddf7b011f9d6af9693b81d991a9017b04809021fd2d02533817d8d2b24f303"
+    },
+    "timings/raw/timing-runs/2-itoa-ragraf/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-itoa-ragraf/unchanged.stderr",
+      "sha256": "3e71332af0d648df6baccbdecc51cfcd0da9454396a0af219305872a2b4a3c40",
+      "bytes": 777,
+      "uncompressed_sha256": "3e71332af0d648df6baccbdecc51cfcd0da9454396a0af219305872a2b4a3c40"
+    },
+    "timings/raw/timing-runs/2-itoa-ragraf/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-itoa-ragraf/unchanged.stdout",
+      "sha256": "2eddf7b011f9d6af9693b81d991a9017b04809021fd2d02533817d8d2b24f303",
+      "bytes": 16,
+      "uncompressed_sha256": "2eddf7b011f9d6af9693b81d991a9017b04809021fd2d02533817d8d2b24f303"
+    },
+    "timings/raw/timing-runs/2-ryu-gitnexus/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-ryu-gitnexus/fresh_index.stderr",
+      "sha256": "1f44599645e3f97ff5334eeaac7cfceb231f55c4a9052cb6484f2537840b123c",
+      "bytes": 1576,
+      "uncompressed_sha256": "1f44599645e3f97ff5334eeaac7cfceb231f55c4a9052cb6484f2537840b123c"
+    },
+    "timings/raw/timing-runs/2-ryu-gitnexus/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-ryu-gitnexus/fresh_index.stdout",
+      "sha256": "c0f830276f7ce12cc1953a025becdddfc7a859773d7586e6f9daaeb5db5fe665",
+      "bytes": 422,
+      "uncompressed_sha256": "c0f830276f7ce12cc1953a025becdddfc7a859773d7586e6f9daaeb5db5fe665"
+    },
+    "timings/raw/timing-runs/2-ryu-gitnexus/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-ryu-gitnexus/unchanged.stderr",
+      "sha256": "e7f228d709c76cb8b005309b65ae6666641e5c7953ab5eae8c754b258754058b",
+      "bytes": 837,
+      "uncompressed_sha256": "e7f228d709c76cb8b005309b65ae6666641e5c7953ab5eae8c754b258754058b"
+    },
+    "timings/raw/timing-runs/2-ryu-gitnexus/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/2-ryu-gitnexus/unchanged.stdout",
+      "sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517",
+      "bytes": 154,
+      "uncompressed_sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517"
+    },
+    "timings/raw/timing-runs/1-memchr-ragraf/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-memchr-ragraf/fresh_index.stderr",
+      "sha256": "58f981b8b58c47eecbfaea9bde4f487cc07d13d5da250195c2c13846d3a4e04e",
+      "bytes": 777,
+      "uncompressed_sha256": "58f981b8b58c47eecbfaea9bde4f487cc07d13d5da250195c2c13846d3a4e04e"
+    },
+    "timings/raw/timing-runs/1-memchr-ragraf/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-memchr-ragraf/fresh_index.stdout",
+      "sha256": "ae449570733fc910171b46f551a35aa60b5fa75c4f807d7299740661806882da",
+      "bytes": 17,
+      "uncompressed_sha256": "ae449570733fc910171b46f551a35aa60b5fa75c4f807d7299740661806882da"
+    },
+    "timings/raw/timing-runs/1-memchr-ragraf/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-memchr-ragraf/unchanged.stderr",
+      "sha256": "db8bbe80ed8619ed84f16c00972fdedaf7deb431a0b4cf8a5e49cd2c54beee73",
+      "bytes": 777,
+      "uncompressed_sha256": "db8bbe80ed8619ed84f16c00972fdedaf7deb431a0b4cf8a5e49cd2c54beee73"
+    },
+    "timings/raw/timing-runs/1-memchr-ragraf/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-memchr-ragraf/unchanged.stdout",
+      "sha256": "ae449570733fc910171b46f551a35aa60b5fa75c4f807d7299740661806882da",
+      "bytes": 17,
+      "uncompressed_sha256": "ae449570733fc910171b46f551a35aa60b5fa75c4f807d7299740661806882da"
+    },
+    "timings/raw/timing-runs/1-memchr-gitnexus/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-memchr-gitnexus/fresh_index.stderr",
+      "sha256": "160e3f40f9718abe3a807856fff349e3ecb8e224cdbee7b07b3df1884f153d36",
+      "bytes": 2507,
+      "uncompressed_sha256": "160e3f40f9718abe3a807856fff349e3ecb8e224cdbee7b07b3df1884f153d36"
+    },
+    "timings/raw/timing-runs/1-memchr-gitnexus/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-memchr-gitnexus/fresh_index.stdout",
+      "sha256": "19bd5df5f2bf512904bb4cc7423c776a05e0fee1ba92f720edd3195c2b717738",
+      "bytes": 433,
+      "uncompressed_sha256": "19bd5df5f2bf512904bb4cc7423c776a05e0fee1ba92f720edd3195c2b717738"
+    },
+    "timings/raw/timing-runs/1-memchr-gitnexus/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-memchr-gitnexus/unchanged.stderr",
+      "sha256": "b57971570b0f6b2c804a14a48bc42a860ddb30c8d17b8a62d721448ce16753d9",
+      "bytes": 837,
+      "uncompressed_sha256": "b57971570b0f6b2c804a14a48bc42a860ddb30c8d17b8a62d721448ce16753d9"
+    },
+    "timings/raw/timing-runs/1-memchr-gitnexus/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-memchr-gitnexus/unchanged.stdout",
+      "sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517",
+      "bytes": 154,
+      "uncompressed_sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517"
+    },
+    "timings/raw/timing-runs/0-itoa-cbm/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-itoa-cbm/fresh_index.stderr",
+      "sha256": "17a153fdfb72ad5451fdca2fc61f8c9072bd8bf64399c019db1ec7bab558fada",
+      "bytes": 777,
+      "uncompressed_sha256": "17a153fdfb72ad5451fdca2fc61f8c9072bd8bf64399c019db1ec7bab558fada"
+    },
+    "timings/raw/timing-runs/0-itoa-cbm/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-itoa-cbm/fresh_index.stdout",
+      "sha256": "0c40cbb51470df479705dec1c9d5ebcfd706d47c29304959022dedd46034bd77",
+      "bytes": 549,
+      "uncompressed_sha256": "0c40cbb51470df479705dec1c9d5ebcfd706d47c29304959022dedd46034bd77"
+    },
+    "timings/raw/timing-runs/0-itoa-cbm/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-itoa-cbm/unchanged.stderr",
+      "sha256": "bd13d7a393bc5924def4bbb1bc531a75496f20364d487b866092d81484fede6c",
+      "bytes": 777,
+      "uncompressed_sha256": "bd13d7a393bc5924def4bbb1bc531a75496f20364d487b866092d81484fede6c"
+    },
+    "timings/raw/timing-runs/0-itoa-cbm/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-itoa-cbm/unchanged.stdout",
+      "sha256": "f3be66ad832918adf687c67a640748100e8d15edf4cc3bdfcc42ffb57f06d2ae",
+      "bytes": 508,
+      "uncompressed_sha256": "f3be66ad832918adf687c67a640748100e8d15edf4cc3bdfcc42ffb57f06d2ae"
+    },
+    "timings/raw/timing-runs/1-itoa-cbm/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-itoa-cbm/fresh_index.stderr",
+      "sha256": "6902aaf135c9226058d8894c447c72d4ce51ca0d2791e3cf60c292dbd246df05",
+      "bytes": 777,
+      "uncompressed_sha256": "6902aaf135c9226058d8894c447c72d4ce51ca0d2791e3cf60c292dbd246df05"
+    },
+    "timings/raw/timing-runs/1-itoa-cbm/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-itoa-cbm/fresh_index.stdout",
+      "sha256": "0c40cbb51470df479705dec1c9d5ebcfd706d47c29304959022dedd46034bd77",
+      "bytes": 549,
+      "uncompressed_sha256": "0c40cbb51470df479705dec1c9d5ebcfd706d47c29304959022dedd46034bd77"
+    },
+    "timings/raw/timing-runs/1-itoa-cbm/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-itoa-cbm/unchanged.stderr",
+      "sha256": "f24b13e11cd2e6b5ad95142d8976406e8386011e52cbc4aa28b5ef236bcbe502",
+      "bytes": 777,
+      "uncompressed_sha256": "f24b13e11cd2e6b5ad95142d8976406e8386011e52cbc4aa28b5ef236bcbe502"
+    },
+    "timings/raw/timing-runs/1-itoa-cbm/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-itoa-cbm/unchanged.stdout",
+      "sha256": "f3be66ad832918adf687c67a640748100e8d15edf4cc3bdfcc42ffb57f06d2ae",
+      "bytes": 508,
+      "uncompressed_sha256": "f3be66ad832918adf687c67a640748100e8d15edf4cc3bdfcc42ffb57f06d2ae"
+    },
+    "timings/raw/timing-runs/0-ryu-ragraf/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-ryu-ragraf/fresh_index.stderr",
+      "sha256": "356b023a36ee1e0465054cddb1fc42f8f8708ef5c4e9b4fd285623bd8caee814",
+      "bytes": 777,
+      "uncompressed_sha256": "356b023a36ee1e0465054cddb1fc42f8f8708ef5c4e9b4fd285623bd8caee814"
+    },
+    "timings/raw/timing-runs/0-ryu-ragraf/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-ryu-ragraf/fresh_index.stdout",
+      "sha256": "860485cd5a66bc26cd8ff40b3497d9b21b2e392b598e0697b1b4f6801575818b",
+      "bytes": 17,
+      "uncompressed_sha256": "860485cd5a66bc26cd8ff40b3497d9b21b2e392b598e0697b1b4f6801575818b"
+    },
+    "timings/raw/timing-runs/0-ryu-ragraf/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-ryu-ragraf/unchanged.stderr",
+      "sha256": "d0d715f59c253b7599e77129eecc91300785086f45660c12e53488125eab4c7e",
+      "bytes": 777,
+      "uncompressed_sha256": "d0d715f59c253b7599e77129eecc91300785086f45660c12e53488125eab4c7e"
+    },
+    "timings/raw/timing-runs/0-ryu-ragraf/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-ryu-ragraf/unchanged.stdout",
+      "sha256": "860485cd5a66bc26cd8ff40b3497d9b21b2e392b598e0697b1b4f6801575818b",
+      "bytes": 17,
+      "uncompressed_sha256": "860485cd5a66bc26cd8ff40b3497d9b21b2e392b598e0697b1b4f6801575818b"
+    },
+    "timings/raw/timing-runs/0-memchr-gitnexus/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-memchr-gitnexus/fresh_index.stderr",
+      "sha256": "815a3fa222bb9728d0e4709216304564d5f40e73292459cfd95e689996ee926f",
+      "bytes": 2507,
+      "uncompressed_sha256": "815a3fa222bb9728d0e4709216304564d5f40e73292459cfd95e689996ee926f"
+    },
+    "timings/raw/timing-runs/0-memchr-gitnexus/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-memchr-gitnexus/fresh_index.stdout",
+      "sha256": "91a2d577b4a3c300256eade36f0359f54caefbb43bf52cd5e034898412a45b86",
+      "bytes": 432,
+      "uncompressed_sha256": "91a2d577b4a3c300256eade36f0359f54caefbb43bf52cd5e034898412a45b86"
+    },
+    "timings/raw/timing-runs/0-memchr-gitnexus/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-memchr-gitnexus/unchanged.stderr",
+      "sha256": "3424b0df7638b9797abd02ad0e9a81656c75f9e97724de08e595bdfa402bbbb5",
+      "bytes": 837,
+      "uncompressed_sha256": "3424b0df7638b9797abd02ad0e9a81656c75f9e97724de08e595bdfa402bbbb5"
+    },
+    "timings/raw/timing-runs/0-memchr-gitnexus/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-memchr-gitnexus/unchanged.stdout",
+      "sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517",
+      "bytes": 154,
+      "uncompressed_sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517"
+    },
+    "timings/raw/timing-runs/1-itoa-ragraf/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-itoa-ragraf/fresh_index.stderr",
+      "sha256": "dd7b1acdb82d66be9d3e8cb04d4a48f9abbe93f35cd418bf3bc8c49c646d56e0",
+      "bytes": 777,
+      "uncompressed_sha256": "dd7b1acdb82d66be9d3e8cb04d4a48f9abbe93f35cd418bf3bc8c49c646d56e0"
+    },
+    "timings/raw/timing-runs/1-itoa-ragraf/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-itoa-ragraf/fresh_index.stdout",
+      "sha256": "2eddf7b011f9d6af9693b81d991a9017b04809021fd2d02533817d8d2b24f303",
+      "bytes": 16,
+      "uncompressed_sha256": "2eddf7b011f9d6af9693b81d991a9017b04809021fd2d02533817d8d2b24f303"
+    },
+    "timings/raw/timing-runs/1-itoa-ragraf/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-itoa-ragraf/unchanged.stderr",
+      "sha256": "a78e655c59701f806f7d7556e0e3c382cf244a902e5175789bf979808d81e3a6",
+      "bytes": 777,
+      "uncompressed_sha256": "a78e655c59701f806f7d7556e0e3c382cf244a902e5175789bf979808d81e3a6"
+    },
+    "timings/raw/timing-runs/1-itoa-ragraf/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/1-itoa-ragraf/unchanged.stdout",
+      "sha256": "2eddf7b011f9d6af9693b81d991a9017b04809021fd2d02533817d8d2b24f303",
+      "bytes": 16,
+      "uncompressed_sha256": "2eddf7b011f9d6af9693b81d991a9017b04809021fd2d02533817d8d2b24f303"
+    },
+    "timings/raw/timing-runs/0-itoa-gitnexus/fresh_index.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-itoa-gitnexus/fresh_index.stderr",
+      "sha256": "c18c4dff3c345026a6b3a92a1c233010ea8df404b0ed144bfeb9c03728669c82",
+      "bytes": 1575,
+      "uncompressed_sha256": "c18c4dff3c345026a6b3a92a1c233010ea8df404b0ed144bfeb9c03728669c82"
+    },
+    "timings/raw/timing-runs/0-itoa-gitnexus/fresh_index.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-itoa-gitnexus/fresh_index.stdout",
+      "sha256": "a910b1b2602fdead9e195e4fd2a75efd3570841f405ee92142c441ed08c274c8",
+      "bytes": 420,
+      "uncompressed_sha256": "a910b1b2602fdead9e195e4fd2a75efd3570841f405ee92142c441ed08c274c8"
+    },
+    "timings/raw/timing-runs/0-itoa-gitnexus/unchanged.stderr": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-itoa-gitnexus/unchanged.stderr",
+      "sha256": "69252e49b87525b37e3c899fa30a6d2709a4d1840a0d1fdf3bfd69d2cae9dbe9",
+      "bytes": 837,
+      "uncompressed_sha256": "69252e49b87525b37e3c899fa30a6d2709a4d1840a0d1fdf3bfd69d2cae9dbe9"
+    },
+    "timings/raw/timing-runs/0-itoa-gitnexus/unchanged.stdout": {
+      "source": "/tmp/rag-real-comparison-library-20261129/timing-runs/0-itoa-gitnexus/unchanged.stdout",
+      "sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517",
+      "bytes": 154,
+      "uncompressed_sha256": "dd02b11399b92ab4e8f155018a5f369a57948cd17dffb91d2870d0f94cd0f517"
+    },
+    "timings/rag-timing-runs.json": {
+      "source": "/tmp/rag-real-comparison-library-20261129/rag-timing-runs/runs.json",
+      "sha256": "a8124344e43f720658ba36eafc9998e680f9791f5a990f9a4249b151d20f7433",
+      "bytes": 807023,
+      "uncompressed_sha256": "a8124344e43f720658ba36eafc9998e680f9791f5a990f9a4249b151d20f7433"
+    },
+    "secondary-default-root/audit.json": {
+      "source": "/tmp/rag-real-comparison-20261129/audit.json",
+      "sha256": "333228ad59d053733f372f8bf3493624040130ae70e247fd4480307afc69e7b0",
+      "bytes": 134819,
+      "uncompressed_sha256": "333228ad59d053733f372f8bf3493624040130ae70e247fd4480307afc69e7b0"
+    },
+    "secondary-default-root/peer-times.json": {
+      "source": "/tmp/rag-real-comparison-20261129/timing-runs/runs.json",
+      "sha256": "73b63b42fcdb88494a7557ca6d15ca7c173cb8bec48a547f62290add1ea4d413",
+      "bytes": 334891,
+      "uncompressed_sha256": "73b63b42fcdb88494a7557ca6d15ca7c173cb8bec48a547f62290add1ea4d413"
+    },
+    "secondary-default-root/rag-times.json": {
+      "source": "/tmp/rag-real-comparison-20261129/rag-timing-runs/runs.json",
+      "sha256": "af93a704b8a8889dbdcb83b920c2b4f46b1bd7ba1baed086526afdcf0f5c2150",
+      "bytes": 954411,
+      "uncompressed_sha256": "af93a704b8a8889dbdcb83b920c2b4f46b1bd7ba1baed086526afdcf0f5c2150"
+    },
+    "secondary-default-root/capture-times.json": {
+      "source": "/tmp/rag-real-comparison-20261129/optimized-capture-benchmark.json",
+      "sha256": "d9a47e6d3e5450f2bab57afea951403a4844285df17e25714226d31a1db73a42",
+      "bytes": 3563,
+      "uncompressed_sha256": "d9a47e6d3e5450f2bab57afea951403a4844285df17e25714226d31a1db73a42"
+    },
+    "secondary-default-root/comparison-debug.json": {
+      "source": "/tmp/rag-real-comparison-20261129/exploratory-comparison.json",
+      "sha256": "c4f02d8b5c09cabd132b02d19bd65faa1ee1c865c844b5ecffa7ad3973468e05",
+      "bytes": 873818,
+      "uncompressed_sha256": "c4f02d8b5c09cabd132b02d19bd65faa1ee1c865c844b5ecffa7ad3973468e05"
+    },
+    "rustc/summary.json": {
+      "source": "/tmp/rag-real-comparison-20261129/rustc-checks/summary.json",
+      "sha256": "d570b164c98963f975b84ab0715afee312cd5f9e908aa80a8977b77b8e7b77a3",
+      "bytes": 1745,
+      "uncompressed_sha256": "d570b164c98963f975b84ab0715afee312cd5f9e908aa80a8977b77b8e7b77a3"
+    },
+    "rustc/itoa-thir-audit.json": {
+      "source": "/tmp/rag-real-comparison-20261129/rustc-checks/itoa-thir-audit.json",
+      "sha256": "630e5475ceaf87f7ac49245dd5545801a882220f72d437352c276116cde75f99",
+      "bytes": 1342,
+      "uncompressed_sha256": "630e5475ceaf87f7ac49245dd5545801a882220f72d437352c276116cde75f99"
+    },
+    "rustc/ryu.stderr": {
+      "source": "/tmp/rag-real-comparison-20261129/rustc-checks/ryu.stderr",
+      "sha256": "72b7ac67fec0382a3fbd3d96317a9facf3dcf16bafddf4cffa5df49307b09fbe",
+      "bytes": 214,
+      "uncompressed_sha256": "72b7ac67fec0382a3fbd3d96317a9facf3dcf16bafddf4cffa5df49307b09fbe"
+    },
+    "rustc/itoa.stderr": {
+      "source": "/tmp/rag-real-comparison-20261129/rustc-checks/itoa.stderr",
+      "sha256": "f44af15cbead20057b58abb183a67c868b1a2432ba2a2161b7b1d4d2d808bd9f",
+      "bytes": 216,
+      "uncompressed_sha256": "f44af15cbead20057b58abb183a67c868b1a2432ba2a2161b7b1d4d2d808bd9f"
+    },
+    "rustc/memchr.stderr": {
+      "source": "/tmp/rag-real-comparison-20261129/rustc-checks/memchr.stderr",
+      "sha256": "5cde75f44597179acc659a246c3af204faaabfa09e125ca524732cb3f8fca03c",
+      "bytes": 218,
+      "uncompressed_sha256": "5cde75f44597179acc659a246c3af204faaabfa09e125ca524732cb3f8fca03c"
+    },
+    "rustc/itoa-thir.stderr": {
+      "source": "/tmp/rag-real-comparison-20261129/rustc-checks/itoa-thir.stderr",
+      "sha256": "16bd6ee22fa5067baaba0494bd7b5ddfcb52b86d469d7c52ec4fa5a3263177e4",
+      "bytes": 160,
+      "uncompressed_sha256": "16bd6ee22fa5067baaba0494bd7b5ddfcb52b86d469d7c52ec4fa5a3263177e4"
+    },
+    "rustc/itoa-thir.txt.gz": {
+      "source": "/tmp/rag-real-comparison-20261129/rustc-checks/itoa-thir.txt",
+      "sha256": "f79eaa5992da3c5319b5cc075cb7a318893c532e53fdf8a4170c2afd1b39e264",
+      "bytes": 258964,
+      "uncompressed_sha256": "ee70d053a43e8d98de4938c4d76ce72a1ac333be83bfaa5548646119db4a1aa4"
+    },
+    "rustc/memchr.jsonl": {
+      "source": "/tmp/rag-real-comparison-20261129/rustc-checks/memchr.jsonl",
+      "sha256": "9e8312865e057cf547093ca7c8d9efde69c03241596ae6660575329905dcdd1d",
+      "bytes": 3672,
+      "uncompressed_sha256": "9e8312865e057cf547093ca7c8d9efde69c03241596ae6660575329905dcdd1d"
+    },
+    "rustc/itoa.jsonl": {
+      "source": "/tmp/rag-real-comparison-20261129/rustc-checks/itoa.jsonl",
+      "sha256": "897123eff3a2ec15789946bdb29420f17998552c43ebe477c7d8740a031c7e23",
+      "bytes": 759,
+      "uncompressed_sha256": "897123eff3a2ec15789946bdb29420f17998552c43ebe477c7d8740a031c7e23"
+    },
+    "rustc/ryu.jsonl": {
+      "source": "/tmp/rag-real-comparison-20261129/rustc-checks/ryu.jsonl",
+      "sha256": "2fb29cab257377e75989f68c4c56ca054f5027e755024d20b108949ea85ab148",
+      "bytes": 1765,
+      "uncompressed_sha256": "2fb29cab257377e75989f68c4c56ca054f5027e755024d20b108949ea85ab148"
+    }
+  },
+  "tests": {
+    "capture_protocol_and_configuration": 4,
+    "common_graph_guards": 4,
+    "rustc_library_checks": 3,
+    "rustc_thir_spot_checks": 4,
+    "native_mcp_parity_sites": 1183
+  },
+  "runner_preflight_hashes_unchanged": true,
+  "verified_evidence_hashes": 189,
+  "archive_receipt": "archive-receipt.json"
+}

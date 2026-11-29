@@ -1,0 +1,9 @@
+[2KFTS disabled for this index. To enable keyword search, run gitnexus analyze without --skip-fts and with GITNEXUS_SKIP_FTS unset.
+
+  Repository indexed successfully (4.1s)
+
+  32 nodes | 76 edges | 3 clusters | 1 flows
+  /private/tmp/rag-real-comparison-library-20261129/sources/itoa
+
+  FTS disabled for this index. To enable keyword search, run gitnexus analyze without --skip-fts and with GITNEXUS_SKIP_FTS unset.
+

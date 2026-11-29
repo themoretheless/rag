@@ -1,0 +1,5478 @@
+{
+  "ast": [
+    {
+      "callers": 6,
+      "labelled_calls": 53,
+      "true_positive": 5,
+      "false_positive": 0,
+      "false_negative": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_callers": 6,
+      "cases": [
+        {
+          "caller": [
+            "src/lib.rs",
+            97,
+            11
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/lib.rs",
+            246,
+            10
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/lib.rs",
+            335,
+            7
+          ],
+          "expected": [
+            [
+              "src/lib.rs",
+              230,
+              3
+            ],
+            [
+              "src/lib.rs",
+              407,
+              3
+            ],
+            [
+              "src/lib.rs",
+              449,
+              3
+            ]
+          ],
+          "actual": [
+            [
+              "src/lib.rs",
+              230,
+              3
+            ],
+            [
+              "src/lib.rs",
+              407,
+              3
+            ],
+            [
+              "src/lib.rs",
+              449,
+              3
+            ]
+          ],
+          "true_positive": 3,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 21
+        },
+        {
+          "caller": [
+            "src/lib.rs",
+            407,
+            3
+          ],
+          "expected": [
+            [
+              "src/lib.rs",
+              230,
+              3
+            ]
+          ],
+          "actual": [
+            [
+              "src/lib.rs",
+              230,
+              3
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 19
+        },
+        {
+          "caller": [
+            "src/lib.rs",
+            449,
+            3
+          ],
+          "expected": [
+            [
+              "src/u128_ext.rs",
+              6,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/u128_ext.rs",
+              6,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/u128_ext.rs",
+            6,
+            14
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 9
+        }
+      ],
+      "unmappable_rows_total": 0
+    },
+    {
+      "callers": 14,
+      "labelled_calls": 70,
+      "true_positive": 14,
+      "false_positive": 0,
+      "false_negative": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_callers": 14,
+      "cases": [
+        {
+          "caller": [
+            "src/buffer/mod.rs",
+            28,
+            11
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/buffer/mod.rs",
+            116,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/buffer/mod.rs",
+            124,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/buffer/mod.rs",
+            138,
+            14
+          ],
+          "expected": [
+            [
+              "src/pretty/mod.rs",
+              158,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/pretty/mod.rs",
+              158,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/buffer/mod.rs",
+            145,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/buffer/mod.rs",
+            153,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/buffer/mod.rs",
+            167,
+            14
+          ],
+          "expected": [
+            [
+              "src/pretty/mod.rs",
+              51,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/pretty/mod.rs",
+              51,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/common.rs",
+            74,
+            7
+          ],
+          "expected": [
+            [
+              "src/common.rs",
+              52,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/common.rs",
+              52,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/d2s_intrinsics.rs",
+            55,
+            7
+          ],
+          "expected": [
+            [
+              "src/d2s_intrinsics.rs",
+              38,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/d2s_intrinsics.rs",
+              38,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/d2s_intrinsics.rs",
+            77,
+            14
+          ],
+          "expected": [
+            [
+              "src/d2s_intrinsics.rs",
+              70,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/d2s_intrinsics.rs",
+              70,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 5
+        },
+        {
+          "caller": [
+            "src/f2s.rs",
+            39,
+            7
+          ],
+          "expected": [
+            [
+              "src/common.rs",
+              63,
+              7
+            ],
+            [
+              "src/common.rs",
+              80,
+              7
+            ],
+            [
+              "src/common.rs",
+              89,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              43,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              49,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              74,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              100,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/common.rs",
+              63,
+              7
+            ],
+            [
+              "src/common.rs",
+              80,
+              7
+            ],
+            [
+              "src/common.rs",
+              89,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              100,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              43,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              49,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              74,
+              7
+            ]
+          ],
+          "true_positive": 7,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 18
+        },
+        {
+          "caller": [
+            "src/f2s_intrinsics.rs",
+            43,
+            7
+          ],
+          "expected": [
+            [
+              "src/f2s_intrinsics.rs",
+              26,
+              3
+            ]
+          ],
+          "actual": [
+            [
+              "src/f2s_intrinsics.rs",
+              26,
+              3
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/pretty/mantissa.rs",
+            4,
+            14
+          ],
+          "expected": [
+            [
+              "src/pretty/mantissa.rs",
+              27,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/pretty/mantissa.rs",
+              27,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 18
+        },
+        {
+          "caller": [
+            "src/pretty/mantissa.rs",
+            27,
+            14
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 19
+        }
+      ],
+      "unmappable_rows_total": 0
+    },
+    {
+      "callers": 90,
+      "labelled_calls": 191,
+      "true_positive": 80,
+      "false_positive": 0,
+      "false_negative": 1,
+      "precision": 1.0,
+      "recall": 0.9876543209876543,
+      "exact_callers": 89,
+      "cases": [
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            121,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/aarch64/neon/memchr.rs",
+              240,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/aarch64/neon/memchr.rs",
+              240,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 4
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            268,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              142,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              142,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            288,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              253,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              253,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            308,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              348,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              348,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            365,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            579,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              492,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              492,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            599,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              591,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              591,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            647,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            869,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              764,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              764,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            889,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              873,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              873,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            937,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/packedpair.rs",
+            106,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              135,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              135,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/packedpair.rs",
+            117,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              156,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              156,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/packedpair.rs",
+            135,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/packedpair.rs",
+              79,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/packedpair.rs",
+              79,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/packedpair.rs",
+            156,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/packedpair.rs",
+              169,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/packedpair.rs",
+              169,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/packedpair.rs",
+            164,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/generic/packedpair.rs",
+              287,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/packedpair.rs",
+              287,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/packedpair.rs",
+            176,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/generic/packedpair.rs",
+              296,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/packedpair.rs",
+              296,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            45,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            92,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              255,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              255,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 4
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            255,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            280,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              876,
+              3
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              876,
+              3
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            330,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            362,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            545,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              876,
+              3
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              876,
+              3
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            586,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            620,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            809,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              876,
+              3
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              876,
+              3
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            854,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            876,
+            3
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/arch/all/mod.rs",
+            25,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/mod.rs",
+              64,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/mod.rs",
+              64,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 4
+        },
+        {
+          "caller": [
+            "src/arch/all/mod.rs",
+            41,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/mod.rs",
+              64,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/mod.rs",
+              64,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 5
+        },
+        {
+          "caller": [
+            "src/arch/all/mod.rs",
+            64,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/mod.rs",
+              107,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/mod.rs",
+              107,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 6
+        },
+        {
+          "caller": [
+            "src/arch/all/mod.rs",
+            107,
+            14
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 14
+        },
+        {
+          "caller": [
+            "src/arch/all/packedpair/mod.rs",
+            323,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/rabinkarp.rs",
+            277,
+            14
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/rabinkarp.rs",
+            329,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/rabinkarp.rs",
+              336,
+              7
+            ],
+            [
+              "src/arch/all/rabinkarp.rs",
+              343,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/rabinkarp.rs",
+              336,
+              7
+            ],
+            [
+              "src/arch/all/rabinkarp.rs",
+              343,
+              7
+            ]
+          ],
+          "true_positive": 2,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/arch/all/rabinkarp.rs",
+            336,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/arch/all/rabinkarp.rs",
+            343,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/arch/all/rabinkarp.rs",
+            361,
+            10
+          ],
+          "expected": [
+            [
+              "src/arch/all/mod.rs",
+              107,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/mod.rs",
+              107,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/twoway.rs",
+            136,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/all/twoway.rs",
+              150,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/twoway.rs",
+              150,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/twoway.rs",
+            150,
+            18
+          ],
+          "expected": [
+            [
+              "src/arch/all/twoway.rs",
+              173,
+              7
+            ],
+            [
+              "src/arch/all/twoway.rs",
+              225,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/twoway.rs",
+              173,
+              7
+            ],
+            [
+              "src/arch/all/twoway.rs",
+              225,
+              7
+            ]
+          ],
+          "true_positive": 2,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/arch/all/twoway.rs",
+            300,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/all/twoway.rs",
+              316,
+              7
+            ],
+            [
+              "src/arch/all/twoway.rs",
+              358,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/twoway.rs",
+              316,
+              7
+            ],
+            [
+              "src/arch/all/twoway.rs",
+              358,
+              7
+            ]
+          ],
+          "true_positive": 2,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/arch/all/twoway.rs",
+            439,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/mod.rs",
+              41,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/mod.rs",
+              41,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 5
+        },
+        {
+          "caller": [
+            "src/arch/all/twoway.rs",
+            462,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/mod.rs",
+              25,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/mod.rs",
+              25,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 7
+        },
+        {
+          "caller": [
+            "src/arch/all/twoway.rs",
+            499,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/twoway.rs",
+              629,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/twoway.rs",
+              629,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/arch/all/twoway.rs",
+            547,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/twoway.rs",
+              629,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/twoway.rs",
+              629,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 5
+        },
+        {
+          "caller": [
+            "src/arch/generic/memchr.rs",
+            1026,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 5
+        },
+        {
+          "caller": [
+            "src/arch/generic/packedpair.rs",
+            311,
+            10
+          ],
+          "expected": [
+            [
+              "src/ext.rs",
+              20,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/ext.rs",
+              20,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/cow.rs",
+            30,
+            7
+          ],
+          "expected": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/cow.rs",
+            54,
+            18
+          ],
+          "expected": [
+            [
+              "src/cow.rs",
+              89,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/cow.rs",
+              89,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/ext.rs",
+            20,
+            14
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/ext.rs",
+            31,
+            14
+          ],
+          "expected": [
+            [
+              "src/ext.rs",
+              20,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/ext.rs",
+              20,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/ext.rs",
+            35,
+            7
+          ],
+          "expected": [
+            [
+              "src/ext.rs",
+              25,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/ext.rs",
+              25,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memchr.rs",
+            335,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memchr.rs",
+            399,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memchr.rs",
+            476,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            262,
+            11
+          ],
+          "expected": [
+            [
+              "src/memmem/mod.rs",
+              469,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/memmem/mod.rs",
+              469,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            340,
+            11
+          ],
+          "expected": [
+            [
+              "src/memmem/mod.rs",
+              604,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/memmem/mod.rs",
+              604,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            469,
+            11
+          ],
+          "expected": [
+            [
+              "src/cow.rs",
+              64,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/cow.rs",
+              64,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            498,
+            11
+          ],
+          "expected": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            556,
+            11
+          ],
+          "expected": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ],
+            [
+              "src/memmem/searcher.rs",
+              492,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ],
+            [
+              "src/memmem/searcher.rs",
+              492,
+              18
+            ]
+          ],
+          "true_positive": 2,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            604,
+            11
+          ],
+          "expected": [
+            [
+              "src/cow.rs",
+              64,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/cow.rs",
+              64,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            633,
+            11
+          ],
+          "expected": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            656,
+            11
+          ],
+          "expected": [
+            [
+              "src/memmem/mod.rs",
+              676,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/memmem/mod.rs",
+              676,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            666,
+            11
+          ],
+          "expected": [
+            [
+              "src/memmem/mod.rs",
+              696,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/memmem/mod.rs",
+              696,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            227,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 5
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            300,
+            10
+          ],
+          "expected": [
+            [
+              "src/memchr.rs",
+              26,
+              7
+            ]
+          ],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 1,
+          "exact": false,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            317,
+            10
+          ],
+          "expected": [
+            [
+              "src/arch/all/rabinkarp.rs",
+              110,
+              11
+            ],
+            [
+              "src/arch/all/rabinkarp.rs",
+              277,
+              14
+            ],
+            [
+              "src/arch/all/twoway.rs",
+              136,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/rabinkarp.rs",
+              110,
+              11
+            ],
+            [
+              "src/arch/all/rabinkarp.rs",
+              277,
+              14
+            ],
+            [
+              "src/arch/all/twoway.rs",
+              136,
+              11
+            ]
+          ],
+          "true_positive": 3,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            424,
+            10
+          ],
+          "expected": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              106,
+              11
+            ],
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              176,
+              11
+            ],
+            [
+              "src/arch/all/rabinkarp.rs",
+              110,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              106,
+              11
+            ],
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              176,
+              11
+            ],
+            [
+              "src/arch/all/rabinkarp.rs",
+              110,
+              11
+            ]
+          ],
+          "true_positive": 3,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 4
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            737,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 6
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            782,
+            10
+          ],
+          "expected": [
+            [
+              "src/arch/all/packedpair/mod.rs",
+              68,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/packedpair/mod.rs",
+              68,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            853,
+            10
+          ],
+          "expected": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              117,
+              11
+            ],
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              176,
+              11
+            ],
+            [
+              "src/memmem/searcher.rs",
+              724,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              117,
+              11
+            ],
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              176,
+              11
+            ],
+            [
+              "src/memmem/searcher.rs",
+              724,
+              7
+            ]
+          ],
+          "true_positive": 3,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 4
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            909,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            923,
+            7
+          ],
+          "expected": [
+            [
+              "src/memmem/searcher.rs",
+              942,
+              7
+            ],
+            [
+              "src/memmem/searcher.rs",
+              948,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/memmem/searcher.rs",
+              942,
+              7
+            ],
+            [
+              "src/memmem/searcher.rs",
+              948,
+              7
+            ]
+          ],
+          "true_positive": 2,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            948,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            967,
+            18
+          ],
+          "expected": [
+            [
+              "src/memmem/searcher.rs",
+              714,
+              7
+            ],
+            [
+              "src/memmem/searcher.rs",
+              909,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/memmem/searcher.rs",
+              714,
+              7
+            ],
+            [
+              "src/memmem/searcher.rs",
+              909,
+              7
+            ]
+          ],
+          "true_positive": 2,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 4
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            975,
+            18
+          ],
+          "expected": [
+            [
+              "src/memmem/searcher.rs",
+              923,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/memmem/searcher.rs",
+              923,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            993,
+            3
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            164,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            184,
+            7
+          ],
+          "expected": [
+            [
+              "src/vector.rs",
+              139,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/vector.rs",
+              139,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            195,
+            7
+          ],
+          "expected": [
+            [
+              "src/vector.rs",
+              139,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/vector.rs",
+              139,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            326,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            338,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            343,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            374,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            379,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            390,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            437,
+            11
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            457,
+            11
+          ],
+          "expected": [
+            [
+              "src/vector.rs",
+              419,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/vector.rs",
+              419,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            484,
+            11
+          ],
+          "expected": [
+            [
+              "src/vector.rs",
+              419,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/vector.rs",
+              419,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        }
+      ],
+      "unmappable_rows_total": 21
+    }
+  ],
+  "compiler": [
+    {
+      "callers": 6,
+      "labelled_calls": 53,
+      "true_positive": 5,
+      "false_positive": 0,
+      "false_negative": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_callers": 6,
+      "cases": [
+        {
+          "caller": [
+            "src/lib.rs",
+            97,
+            11
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/lib.rs",
+            246,
+            10
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/lib.rs",
+            335,
+            7
+          ],
+          "expected": [
+            [
+              "src/lib.rs",
+              230,
+              3
+            ],
+            [
+              "src/lib.rs",
+              407,
+              3
+            ],
+            [
+              "src/lib.rs",
+              449,
+              3
+            ]
+          ],
+          "actual": [
+            [
+              "src/lib.rs",
+              230,
+              3
+            ],
+            [
+              "src/lib.rs",
+              407,
+              3
+            ],
+            [
+              "src/lib.rs",
+              449,
+              3
+            ]
+          ],
+          "true_positive": 3,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 21
+        },
+        {
+          "caller": [
+            "src/lib.rs",
+            407,
+            3
+          ],
+          "expected": [
+            [
+              "src/lib.rs",
+              230,
+              3
+            ]
+          ],
+          "actual": [
+            [
+              "src/lib.rs",
+              230,
+              3
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 19
+        },
+        {
+          "caller": [
+            "src/lib.rs",
+            449,
+            3
+          ],
+          "expected": [
+            [
+              "src/u128_ext.rs",
+              6,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/u128_ext.rs",
+              6,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/u128_ext.rs",
+            6,
+            14
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 9
+        }
+      ],
+      "unmappable_rows_total": 0
+    },
+    {
+      "callers": 14,
+      "labelled_calls": 70,
+      "true_positive": 14,
+      "false_positive": 0,
+      "false_negative": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_callers": 14,
+      "cases": [
+        {
+          "caller": [
+            "src/buffer/mod.rs",
+            28,
+            11
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/buffer/mod.rs",
+            116,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/buffer/mod.rs",
+            124,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/buffer/mod.rs",
+            138,
+            14
+          ],
+          "expected": [
+            [
+              "src/pretty/mod.rs",
+              158,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/pretty/mod.rs",
+              158,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/buffer/mod.rs",
+            145,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/buffer/mod.rs",
+            153,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/buffer/mod.rs",
+            167,
+            14
+          ],
+          "expected": [
+            [
+              "src/pretty/mod.rs",
+              51,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/pretty/mod.rs",
+              51,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/common.rs",
+            74,
+            7
+          ],
+          "expected": [
+            [
+              "src/common.rs",
+              52,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/common.rs",
+              52,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/d2s_intrinsics.rs",
+            55,
+            7
+          ],
+          "expected": [
+            [
+              "src/d2s_intrinsics.rs",
+              38,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/d2s_intrinsics.rs",
+              38,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/d2s_intrinsics.rs",
+            77,
+            14
+          ],
+          "expected": [
+            [
+              "src/d2s_intrinsics.rs",
+              70,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/d2s_intrinsics.rs",
+              70,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 5
+        },
+        {
+          "caller": [
+            "src/f2s.rs",
+            39,
+            7
+          ],
+          "expected": [
+            [
+              "src/common.rs",
+              63,
+              7
+            ],
+            [
+              "src/common.rs",
+              80,
+              7
+            ],
+            [
+              "src/common.rs",
+              89,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              43,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              49,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              74,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              100,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/common.rs",
+              63,
+              7
+            ],
+            [
+              "src/common.rs",
+              80,
+              7
+            ],
+            [
+              "src/common.rs",
+              89,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              100,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              43,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              49,
+              7
+            ],
+            [
+              "src/f2s_intrinsics.rs",
+              74,
+              7
+            ]
+          ],
+          "true_positive": 7,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 18
+        },
+        {
+          "caller": [
+            "src/f2s_intrinsics.rs",
+            43,
+            7
+          ],
+          "expected": [
+            [
+              "src/f2s_intrinsics.rs",
+              26,
+              3
+            ]
+          ],
+          "actual": [
+            [
+              "src/f2s_intrinsics.rs",
+              26,
+              3
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/pretty/mantissa.rs",
+            4,
+            14
+          ],
+          "expected": [
+            [
+              "src/pretty/mantissa.rs",
+              27,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/pretty/mantissa.rs",
+              27,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 18
+        },
+        {
+          "caller": [
+            "src/pretty/mantissa.rs",
+            27,
+            14
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 19
+        }
+      ],
+      "unmappable_rows_total": 0
+    },
+    {
+      "callers": 90,
+      "labelled_calls": 191,
+      "true_positive": 81,
+      "false_positive": 0,
+      "false_negative": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_callers": 90,
+      "cases": [
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            121,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/aarch64/neon/memchr.rs",
+              240,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/aarch64/neon/memchr.rs",
+              240,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 4
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            268,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              142,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              142,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            288,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              253,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              253,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            308,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              348,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              348,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            365,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            579,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              492,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              492,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            599,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              591,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              591,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            647,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            869,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              764,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              764,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            889,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              873,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              873,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/memchr.rs",
+            937,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/packedpair.rs",
+            106,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              135,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              135,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/packedpair.rs",
+            117,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              156,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              156,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/packedpair.rs",
+            135,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/packedpair.rs",
+              79,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/packedpair.rs",
+              79,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/packedpair.rs",
+            156,
+            14
+          ],
+          "expected": [
+            [
+              "src/arch/generic/packedpair.rs",
+              169,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/packedpair.rs",
+              169,
+              25
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/packedpair.rs",
+            164,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/generic/packedpair.rs",
+              287,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/packedpair.rs",
+              287,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/aarch64/neon/packedpair.rs",
+            176,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/generic/packedpair.rs",
+              296,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/packedpair.rs",
+              296,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            45,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            92,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              255,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              255,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 4
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            255,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            280,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              876,
+              3
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              876,
+              3
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            330,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            362,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            545,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              876,
+              3
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              876,
+              3
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            586,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            620,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            809,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              876,
+              3
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              876,
+              3
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            854,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/memchr.rs",
+            876,
+            3
+          ],
+          "expected": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/memchr.rs",
+              891,
+              9
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/arch/all/mod.rs",
+            25,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/mod.rs",
+              64,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/mod.rs",
+              64,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 4
+        },
+        {
+          "caller": [
+            "src/arch/all/mod.rs",
+            41,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/mod.rs",
+              64,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/mod.rs",
+              64,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 5
+        },
+        {
+          "caller": [
+            "src/arch/all/mod.rs",
+            64,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/mod.rs",
+              107,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/mod.rs",
+              107,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 6
+        },
+        {
+          "caller": [
+            "src/arch/all/mod.rs",
+            107,
+            14
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 14
+        },
+        {
+          "caller": [
+            "src/arch/all/packedpair/mod.rs",
+            323,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/rabinkarp.rs",
+            277,
+            14
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/rabinkarp.rs",
+            329,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/rabinkarp.rs",
+              336,
+              7
+            ],
+            [
+              "src/arch/all/rabinkarp.rs",
+              343,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/rabinkarp.rs",
+              336,
+              7
+            ],
+            [
+              "src/arch/all/rabinkarp.rs",
+              343,
+              7
+            ]
+          ],
+          "true_positive": 2,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/arch/all/rabinkarp.rs",
+            336,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/arch/all/rabinkarp.rs",
+            343,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/arch/all/rabinkarp.rs",
+            361,
+            10
+          ],
+          "expected": [
+            [
+              "src/arch/all/mod.rs",
+              107,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/mod.rs",
+              107,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/twoway.rs",
+            136,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/all/twoway.rs",
+              150,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/twoway.rs",
+              150,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/arch/all/twoway.rs",
+            150,
+            18
+          ],
+          "expected": [
+            [
+              "src/arch/all/twoway.rs",
+              173,
+              7
+            ],
+            [
+              "src/arch/all/twoway.rs",
+              225,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/twoway.rs",
+              173,
+              7
+            ],
+            [
+              "src/arch/all/twoway.rs",
+              225,
+              7
+            ]
+          ],
+          "true_positive": 2,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/arch/all/twoway.rs",
+            300,
+            11
+          ],
+          "expected": [
+            [
+              "src/arch/all/twoway.rs",
+              316,
+              7
+            ],
+            [
+              "src/arch/all/twoway.rs",
+              358,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/twoway.rs",
+              316,
+              7
+            ],
+            [
+              "src/arch/all/twoway.rs",
+              358,
+              7
+            ]
+          ],
+          "true_positive": 2,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/arch/all/twoway.rs",
+            439,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/mod.rs",
+              41,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/mod.rs",
+              41,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 5
+        },
+        {
+          "caller": [
+            "src/arch/all/twoway.rs",
+            462,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/mod.rs",
+              25,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/mod.rs",
+              25,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 7
+        },
+        {
+          "caller": [
+            "src/arch/all/twoway.rs",
+            499,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/twoway.rs",
+              629,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/twoway.rs",
+              629,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/arch/all/twoway.rs",
+            547,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/all/twoway.rs",
+              629,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/twoway.rs",
+              629,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 5
+        },
+        {
+          "caller": [
+            "src/arch/generic/memchr.rs",
+            1026,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 5
+        },
+        {
+          "caller": [
+            "src/arch/generic/packedpair.rs",
+            311,
+            10
+          ],
+          "expected": [
+            [
+              "src/ext.rs",
+              20,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/ext.rs",
+              20,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/cow.rs",
+            30,
+            7
+          ],
+          "expected": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/cow.rs",
+            54,
+            18
+          ],
+          "expected": [
+            [
+              "src/cow.rs",
+              89,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/cow.rs",
+              89,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/ext.rs",
+            20,
+            14
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/ext.rs",
+            31,
+            14
+          ],
+          "expected": [
+            [
+              "src/ext.rs",
+              20,
+              14
+            ]
+          ],
+          "actual": [
+            [
+              "src/ext.rs",
+              20,
+              14
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/ext.rs",
+            35,
+            7
+          ],
+          "expected": [
+            [
+              "src/ext.rs",
+              25,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/ext.rs",
+              25,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memchr.rs",
+            335,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memchr.rs",
+            399,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memchr.rs",
+            476,
+            7
+          ],
+          "expected": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/generic/memchr.rs",
+              1102,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            262,
+            11
+          ],
+          "expected": [
+            [
+              "src/memmem/mod.rs",
+              469,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/memmem/mod.rs",
+              469,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            340,
+            11
+          ],
+          "expected": [
+            [
+              "src/memmem/mod.rs",
+              604,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/memmem/mod.rs",
+              604,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            469,
+            11
+          ],
+          "expected": [
+            [
+              "src/cow.rs",
+              64,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/cow.rs",
+              64,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            498,
+            11
+          ],
+          "expected": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            556,
+            11
+          ],
+          "expected": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ],
+            [
+              "src/memmem/searcher.rs",
+              492,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ],
+            [
+              "src/memmem/searcher.rs",
+              492,
+              18
+            ]
+          ],
+          "true_positive": 2,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            604,
+            11
+          ],
+          "expected": [
+            [
+              "src/cow.rs",
+              64,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/cow.rs",
+              64,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            633,
+            11
+          ],
+          "expected": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ]
+          ],
+          "actual": [
+            [
+              "src/cow.rs",
+              54,
+              18
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            656,
+            11
+          ],
+          "expected": [
+            [
+              "src/memmem/mod.rs",
+              676,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/memmem/mod.rs",
+              676,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/mod.rs",
+            666,
+            11
+          ],
+          "expected": [
+            [
+              "src/memmem/mod.rs",
+              696,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/memmem/mod.rs",
+              696,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            227,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 5
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            300,
+            10
+          ],
+          "expected": [
+            [
+              "src/memchr.rs",
+              26,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/memchr.rs",
+              26,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            317,
+            10
+          ],
+          "expected": [
+            [
+              "src/arch/all/rabinkarp.rs",
+              110,
+              11
+            ],
+            [
+              "src/arch/all/rabinkarp.rs",
+              277,
+              14
+            ],
+            [
+              "src/arch/all/twoway.rs",
+              136,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/rabinkarp.rs",
+              110,
+              11
+            ],
+            [
+              "src/arch/all/rabinkarp.rs",
+              277,
+              14
+            ],
+            [
+              "src/arch/all/twoway.rs",
+              136,
+              11
+            ]
+          ],
+          "true_positive": 3,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            424,
+            10
+          ],
+          "expected": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              106,
+              11
+            ],
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              176,
+              11
+            ],
+            [
+              "src/arch/all/rabinkarp.rs",
+              110,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              106,
+              11
+            ],
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              176,
+              11
+            ],
+            [
+              "src/arch/all/rabinkarp.rs",
+              110,
+              11
+            ]
+          ],
+          "true_positive": 3,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 4
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            737,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 6
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            782,
+            10
+          ],
+          "expected": [
+            [
+              "src/arch/all/packedpair/mod.rs",
+              68,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/all/packedpair/mod.rs",
+              68,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            853,
+            10
+          ],
+          "expected": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              117,
+              11
+            ],
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              176,
+              11
+            ],
+            [
+              "src/memmem/searcher.rs",
+              724,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              117,
+              11
+            ],
+            [
+              "src/arch/aarch64/neon/packedpair.rs",
+              176,
+              11
+            ],
+            [
+              "src/memmem/searcher.rs",
+              724,
+              7
+            ]
+          ],
+          "true_positive": 3,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 4
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            909,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            923,
+            7
+          ],
+          "expected": [
+            [
+              "src/memmem/searcher.rs",
+              942,
+              7
+            ],
+            [
+              "src/memmem/searcher.rs",
+              948,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/memmem/searcher.rs",
+              942,
+              7
+            ],
+            [
+              "src/memmem/searcher.rs",
+              948,
+              7
+            ]
+          ],
+          "true_positive": 2,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            948,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            967,
+            18
+          ],
+          "expected": [
+            [
+              "src/memmem/searcher.rs",
+              714,
+              7
+            ],
+            [
+              "src/memmem/searcher.rs",
+              909,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/memmem/searcher.rs",
+              714,
+              7
+            ],
+            [
+              "src/memmem/searcher.rs",
+              909,
+              7
+            ]
+          ],
+          "true_positive": 2,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 4
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            975,
+            18
+          ],
+          "expected": [
+            [
+              "src/memmem/searcher.rs",
+              923,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/memmem/searcher.rs",
+              923,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/memmem/searcher.rs",
+            993,
+            3
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            164,
+            7
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            184,
+            7
+          ],
+          "expected": [
+            [
+              "src/vector.rs",
+              139,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/vector.rs",
+              139,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            195,
+            7
+          ],
+          "expected": [
+            [
+              "src/vector.rs",
+              139,
+              7
+            ]
+          ],
+          "actual": [
+            [
+              "src/vector.rs",
+              139,
+              7
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            326,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            338,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            343,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            374,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            379,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            390,
+            18
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 3
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            437,
+            11
+          ],
+          "expected": [],
+          "actual": [],
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 1
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            457,
+            11
+          ],
+          "expected": [
+            [
+              "src/vector.rs",
+              419,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/vector.rs",
+              419,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        },
+        {
+          "caller": [
+            "src/vector.rs",
+            484,
+            11
+          ],
+          "expected": [
+            [
+              "src/vector.rs",
+              419,
+              11
+            ]
+          ],
+          "actual": [
+            [
+              "src/vector.rs",
+              419,
+              11
+            ]
+          ],
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 0,
+          "exact": true,
+          "labelled_calls": 2
+        }
+      ],
+      "unmappable_rows_total": 20
+    }
+  ]
+}

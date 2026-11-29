@@ -1,0 +1,112 @@
+{
+  "cbm": {
+    "cases": [
+      {
+        "label": {
+          "caller": "destructured",
+          "expression": "inner.save",
+          "target": "User::save",
+          "definition_line_one_based": 3
+        },
+        "actual_definition_lines": [
+          20
+        ],
+        "exact": false,
+        "wrong_targets": 1
+      },
+      {
+        "label": {
+          "caller": "typed",
+          "expression": "value.save",
+          "target": "Other::save",
+          "definition_line_one_based": 7
+        },
+        "actual_definition_lines": [
+          7
+        ],
+        "exact": true,
+        "wrong_targets": 0
+      },
+      {
+        "label": {
+          "caller": "tuple",
+          "expression": "user.save",
+          "target": "User::save",
+          "definition_line_one_based": 3
+        },
+        "actual_definition_lines": [
+          20
+        ],
+        "exact": false,
+        "wrong_targets": 1
+      },
+      {
+        "label": {
+          "caller": "tuple",
+          "expression": "other.save",
+          "target": "Other::save",
+          "definition_line_one_based": 7
+        },
+        "actual_definition_lines": [
+          7
+        ],
+        "exact": true,
+        "wrong_targets": 0
+      },
+      {
+        "label": {
+          "caller": "generic",
+          "expression": "value.save",
+          "target": "Save::save",
+          "definition_line_one_based": 19
+        },
+        "actual_definition_lines": [
+          7
+        ],
+        "exact": false,
+        "wrong_targets": 1
+      },
+      {
+        "label": {
+          "caller": "explicit",
+          "expression": "<User as Save>::save",
+          "target": "<User as Save>::save",
+          "definition_line_one_based": 20
+        },
+        "actual_definition_lines": [
+          7
+        ],
+        "exact": false,
+        "wrong_targets": 1
+      }
+    ],
+    "exact": 2,
+    "wrong_targets": 4
+  },
+  "gitnexus": {
+    "exact": 1,
+    "wrong_targets": 1,
+    "missing": 4,
+    "note": "Manual normalized from retained Cypher output: GitNexus startLine is zero based. typed->line7 correct; explicit->line19 declaration wrong; others absent."
+  },
+  "ragraf_extractor": {
+    "exact": 0,
+    "local_wrong_targets": 0,
+    "external_heuristic_calls": 6,
+    "full_pipeline_measured": false
+  },
+  "rag": [
+    {
+      "phase": "ast",
+      "exact": 3,
+      "wrong_targets": 0
+    },
+    {
+      "phase": "compiler",
+      "exact": 6,
+      "wrong_targets": 0
+    }
+  ],
+  "representative": false,
+  "labels": 6
+}

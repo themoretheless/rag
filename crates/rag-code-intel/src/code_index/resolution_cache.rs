@@ -191,7 +191,11 @@ pub(super) fn resolve(
     let mut dependency_inputs = 0;
     for (id, doc) in docs {
         let mixed = docs.values().any(|d| {
-            d.project == doc.project && !d.path.ends_with(".rs") && !rust_cargo::manifest(&d.path)
+            d.project == doc.project
+                && !d.path.ends_with(".rs")
+                && !rust_cargo::manifest(&d.path)
+                && d.rust_compiler.is_none()
+                && !rust_compiler::config_input(&d.path)
         });
         let scoped_ids = if doc.path.ends_with(".rs") && !mixed {
             rust_cargo::resolution_documents(docs, doc)

@@ -1,0 +1,3 @@
+     Locking 62 packages to highest compatible versions
+   Compiling ryu v1.0.23 (/tmp/rag-real-comparison-20261129/rustc-checks/ryu)
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.63s

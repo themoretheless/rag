@@ -1,0 +1,125 @@
+{
+  "runs": [
+    {
+      "tool": "cbm-fast",
+      "phase": "reindex_unchanged_existing_cache",
+      "run": 0,
+      "wall_seconds": 1.7132793329947162,
+      "command": [
+        "/tmp/rag-rust-peers-20261129/codebase-memory-mcp",
+        "cli",
+        "index_repository",
+        "--repo-path",
+        "/tmp/rag-rust-compiler-proof-20261129/fixture",
+        "--name",
+        "compiler-proof",
+        "--mode",
+        "fast"
+      ],
+      "exit": 0,
+      "stdout": "{\"project\":\"compiler-proof\",\"excluded\":{\"dirs\":[\".gitnexus/parse-cache\",\".gitnexus/parsedfile-cache\"],\"count\":2,\"truncated\":false},\"not_indexed_files_count\":5,\"not_indexed_files\":{\"files\":[{\"path\":\".gitnexus/run.cjs\",\"reason\":\"gitignore\"},{\"path\":\".gitnexus/.gitignore\",\"reason\":\"gitignore\"},{\"path\":\".gitnexus/lbug\",\"reason\":\"gitignore\"},{\"path\":\".gitnexus/gitnexus.json\",\"reason\":\"gitignore\"},{\"path\":\".gitnexus/meta.json\",\"reason\":\"gitignore\"}],\"count\":5,\"truncated\":false,\"note\":\"Excluded by design (gitignore/.cbmignore/skip-lists); examples only \u2014 full list in 'logfile'.\"},\"skipped_count\":0,\"parse_partial_count\":0,\"parse_unusable_count\":0,\"nodes\":18,\"edges\":28,\"expected_nodes\":18,\"expected_edges\":28,\"adr_present\":false,\"adr_hint\":\"Project indexed. Consider creating an Architecture Decision Record: explore the codebase with get_architecture(aspects=['all']), then use manage_adr(mode='update') to persist architectural insights across sessions.\",\"artifact_present\":false,\"status\":\"indexed\"}\n",
+      "stderr": ""
+    },
+    {
+      "tool": "cbm-fast",
+      "phase": "reindex_unchanged_existing_cache",
+      "run": 1,
+      "wall_seconds": 2.899514208002074,
+      "command": [
+        "/tmp/rag-rust-peers-20261129/codebase-memory-mcp",
+        "cli",
+        "index_repository",
+        "--repo-path",
+        "/tmp/rag-rust-compiler-proof-20261129/fixture",
+        "--name",
+        "compiler-proof",
+        "--mode",
+        "fast"
+      ],
+      "exit": 0,
+      "stdout": "{\"project\":\"compiler-proof\",\"excluded\":{\"dirs\":[\".gitnexus/parse-cache\",\".gitnexus/parsedfile-cache\"],\"count\":2,\"truncated\":false},\"not_indexed_files_count\":5,\"not_indexed_files\":{\"files\":[{\"path\":\".gitnexus/run.cjs\",\"reason\":\"gitignore\"},{\"path\":\".gitnexus/.gitignore\",\"reason\":\"gitignore\"},{\"path\":\".gitnexus/lbug\",\"reason\":\"gitignore\"},{\"path\":\".gitnexus/gitnexus.json\",\"reason\":\"gitignore\"},{\"path\":\".gitnexus/meta.json\",\"reason\":\"gitignore\"}],\"count\":5,\"truncated\":false,\"note\":\"Excluded by design (gitignore/.cbmignore/skip-lists); examples only \u2014 full list in 'logfile'.\"},\"skipped_count\":0,\"parse_partial_count\":0,\"parse_unusable_count\":0,\"nodes\":18,\"edges\":28,\"adr_present\":false,\"adr_hint\":\"Project indexed. Consider creating an Architecture Decision Record: explore the codebase with get_architecture(aspects=['all']), then use manage_adr(mode='update') to persist architectural insights across sessions.\",\"artifact_present\":false,\"status\":\"indexed\"}\n",
+      "stderr": ""
+    },
+    {
+      "tool": "cbm-fast",
+      "phase": "reindex_unchanged_existing_cache",
+      "run": 2,
+      "wall_seconds": 1.660233957998571,
+      "command": [
+        "/tmp/rag-rust-peers-20261129/codebase-memory-mcp",
+        "cli",
+        "index_repository",
+        "--repo-path",
+        "/tmp/rag-rust-compiler-proof-20261129/fixture",
+        "--name",
+        "compiler-proof",
+        "--mode",
+        "fast"
+      ],
+      "exit": 0,
+      "stdout": "{\"project\":\"compiler-proof\",\"excluded\":{\"dirs\":[\".gitnexus/parse-cache\",\".gitnexus/parsedfile-cache\"],\"count\":2,\"truncated\":false},\"not_indexed_files_count\":5,\"not_indexed_files\":{\"files\":[{\"path\":\".gitnexus/run.cjs\",\"reason\":\"gitignore\"},{\"path\":\".gitnexus/.gitignore\",\"reason\":\"gitignore\"},{\"path\":\".gitnexus/lbug\",\"reason\":\"gitignore\"},{\"path\":\".gitnexus/gitnexus.json\",\"reason\":\"gitignore\"},{\"path\":\".gitnexus/meta.json\",\"reason\":\"gitignore\"}],\"count\":5,\"truncated\":false,\"note\":\"Excluded by design (gitignore/.cbmignore/skip-lists); examples only \u2014 full list in 'logfile'.\"},\"skipped_count\":0,\"parse_partial_count\":0,\"parse_unusable_count\":0,\"nodes\":18,\"edges\":28,\"adr_present\":false,\"adr_hint\":\"Project indexed. Consider creating an Architecture Decision Record: explore the codebase with get_architecture(aspects=['all']), then use manage_adr(mode='update') to persist architectural insights across sessions.\",\"artifact_present\":false,\"status\":\"indexed\"}\n",
+      "stderr": ""
+    },
+    {
+      "tool": "gitnexus-graph",
+      "phase": "reindex_unchanged_existing_cache",
+      "run": 0,
+      "wall_seconds": 5.58088087500073,
+      "command": [
+        "node",
+        "/tmp/rag-rust-peers-20261129/gitnexus/gitnexus/dist/cli/index.js",
+        "analyze",
+        "/tmp/rag-rust-compiler-proof-20261129/fixture",
+        "--skip-git",
+        "--index-only",
+        "--skip-fts",
+        "--workers",
+        "1"
+      ],
+      "exit": 0,
+      "stdout": "  Warning: no .git directory found \u2014 commit-tracking and incremental updates disabled.\n\n  Warning: no .git directory found \u2014 commit-tracking and incremental updates disabled.\n\n\u001b[2K\nFull rebuild required: index schema changed (built by an unidentified GitNexus build, this build is 9818b5307e98) \u2014 the database will be recreated from the current schema. Non-git repositories never record a schema fingerprint, so this run rebuilds regardless.\n\u001b[2K\nRebuilt the graph and FTS while reusing cached parser output for 1 file(s) (parser sha256:45e5553e74bd). Parser compatibility is derived automatically from the installed artifacts.\n\u001b[2K\nFTS disabled for this index. To enable keyword search, run gitnexus analyze without --skip-fts and with GITNEXUS_SKIP_FTS unset.\n\n  Repository indexed successfully (3.6s)\n\n  11 nodes | 12 edges | 1 clusters | 0 flows\n  /tmp/rag-rust-compiler-proof-20261129/fixture\n\n  FTS disabled for this index. To enable keyword search, run gitnexus analyze without --skip-fts and with GITNEXUS_SKIP_FTS unset.\n\n",
+      "stderr": "\n  GitNexus Analyzer (1.6.12)\n\n  GitNexus Analyzer (1.6.12)\n{\"level\":30,\"time\":1795952382770,\"name\":\"gitnexus\",\"event\":\"graph_reference_integrity\",\"repoPath\":\"/tmp/rag-rust-compiler-proof-20261129/fixture\",\"version\":1,\"checkedSites\":2,\"unverifiedEdges\":0,\"duplicatesSuppressed\":0,\"status\":\"verified\",\"unverifiedByReason\":{\"opaqueIdentity\":0,\"collapsedIdentity\":0,\"pointOnly\":0,\"extractedCoordinates\":0,\"partialMapping\":0,\"sourceChanged\":0,\"sourceUnavailable\":0,\"missingSourceSnapshot\":0},\"msg\":\"Source-reference ingestion checks completed (not a database publication receipt)\"}\n"
+    },
+    {
+      "tool": "gitnexus-graph",
+      "phase": "reindex_unchanged_existing_cache",
+      "run": 1,
+      "wall_seconds": 6.003331708998303,
+      "command": [
+        "node",
+        "/tmp/rag-rust-peers-20261129/gitnexus/gitnexus/dist/cli/index.js",
+        "analyze",
+        "/tmp/rag-rust-compiler-proof-20261129/fixture",
+        "--skip-git",
+        "--index-only",
+        "--skip-fts",
+        "--workers",
+        "1"
+      ],
+      "exit": 0,
+      "stdout": "  Warning: no .git directory found \u2014 commit-tracking and incremental updates disabled.\n\n  Warning: no .git directory found \u2014 commit-tracking and incremental updates disabled.\n\n\u001b[2K\nFull rebuild required: index schema changed (built by an unidentified GitNexus build, this build is 9818b5307e98) \u2014 the database will be recreated from the current schema. Non-git repositories never record a schema fingerprint, so this run rebuilds regardless.\n\u001b[2K\nRebuilt the graph and FTS while reusing cached parser output for 1 file(s) (parser sha256:45e5553e74bd). Parser compatibility is derived automatically from the installed artifacts.\n\u001b[2K\nFTS disabled for this index. To enable keyword search, run gitnexus analyze without --skip-fts and with GITNEXUS_SKIP_FTS unset.\n\n  Repository indexed successfully (3.8s)\n\n  11 nodes | 12 edges | 1 clusters | 0 flows\n  /tmp/rag-rust-compiler-proof-20261129/fixture\n\n  FTS disabled for this index. To enable keyword search, run gitnexus analyze without --skip-fts and with GITNEXUS_SKIP_FTS unset.\n\n",
+      "stderr": "\n  GitNexus Analyzer (1.6.12)\n\n  GitNexus Analyzer (1.6.12)\n{\"level\":30,\"time\":1795952388632,\"name\":\"gitnexus\",\"event\":\"graph_reference_integrity\",\"repoPath\":\"/tmp/rag-rust-compiler-proof-20261129/fixture\",\"version\":1,\"checkedSites\":2,\"unverifiedEdges\":0,\"duplicatesSuppressed\":0,\"status\":\"verified\",\"unverifiedByReason\":{\"opaqueIdentity\":0,\"collapsedIdentity\":0,\"pointOnly\":0,\"extractedCoordinates\":0,\"partialMapping\":0,\"sourceChanged\":0,\"sourceUnavailable\":0,\"missingSourceSnapshot\":0},\"msg\":\"Source-reference ingestion checks completed (not a database publication receipt)\"}\n"
+    },
+    {
+      "tool": "gitnexus-graph",
+      "phase": "reindex_unchanged_existing_cache",
+      "run": 2,
+      "wall_seconds": 6.097934917001112,
+      "command": [
+        "node",
+        "/tmp/rag-rust-peers-20261129/gitnexus/gitnexus/dist/cli/index.js",
+        "analyze",
+        "/tmp/rag-rust-compiler-proof-20261129/fixture",
+        "--skip-git",
+        "--index-only",
+        "--skip-fts",
+        "--workers",
+        "1"
+      ],
+      "exit": 0,
+      "stdout": "  Warning: no .git directory found \u2014 commit-tracking and incremental updates disabled.\n\n  Warning: no .git directory found \u2014 commit-tracking and incremental updates disabled.\n\n\u001b[2K\nFull rebuild required: index schema changed (built by an unidentified GitNexus build, this build is 9818b5307e98) \u2014 the database will be recreated from the current schema. Non-git repositories never record a schema fingerprint, so this run rebuilds regardless.\n\u001b[2K\nRebuilt the graph and FTS while reusing cached parser output for 1 file(s) (parser sha256:45e5553e74bd). Parser compatibility is derived automatically from the installed artifacts.\n\u001b[2K\nFTS disabled for this index. To enable keyword search, run gitnexus analyze without --skip-fts and with GITNEXUS_SKIP_FTS unset.\n\n  Repository indexed successfully (3.8s)\n\n  11 nodes | 12 edges | 1 clusters | 0 flows\n  /tmp/rag-rust-compiler-proof-20261129/fixture\n\n  FTS disabled for this index. To enable keyword search, run gitnexus analyze without --skip-fts and with GITNEXUS_SKIP_FTS unset.\n\n",
+      "stderr": "\n  GitNexus Analyzer (1.6.12)\n\n  GitNexus Analyzer (1.6.12)\n{\"level\":30,\"time\":1795952394685,\"name\":\"gitnexus\",\"event\":\"graph_reference_integrity\",\"repoPath\":\"/tmp/rag-rust-compiler-proof-20261129/fixture\",\"version\":1,\"checkedSites\":2,\"unverifiedEdges\":0,\"duplicatesSuppressed\":0,\"status\":\"verified\",\"unverifiedByReason\":{\"opaqueIdentity\":0,\"collapsedIdentity\":0,\"pointOnly\":0,\"extractedCoordinates\":0,\"partialMapping\":0,\"sourceChanged\":0,\"sourceUnavailable\":0,\"missingSourceSnapshot\":0},\"msg\":\"Source-reference ingestion checks completed (not a database publication receipt)\"}\n"
+    }
+  ],
+  "scope": "diagnostic only; non-git GitNexus incremental disabled; CLI startup/daemon included; concurrent builds"
+}

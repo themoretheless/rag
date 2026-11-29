@@ -1,0 +1,92 @@
+{
+  "runs": [
+    {
+      "repo": "itoa",
+      "wall_seconds": 62.86562454200612,
+      "exit_code": 0,
+      "command": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "scripts/capture_rust_compiler.py",
+        "/tmp/rag-real-comparison-library-20261129/sources/itoa",
+        "/tmp/rag-real-comparison-library-20261129/itoa.rust-semantics.json",
+        "--prepare-binary",
+        "/private/tmp/rag-real-release-20261129/target/release/rag-rust-compiler",
+        "--rust-analyzer",
+        "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rust-analyzer",
+        "--toolchain",
+        "nightly",
+        "--timeout",
+        "600",
+        "--prepare-timeout",
+        "240",
+        "--progress"
+      ],
+      "repeats": 1,
+      "same_inputs_and_answers_as_debug_capture": true,
+      "stages": {
+        "sites": 485,
+        "resolved": 169,
+        "wall_seconds": 62.70935754200036,
+        "input_prepare_seconds": 0.12719887500134064,
+        "lsp_ready_seconds": 4.096080167000764,
+        "definition_query_seconds": 58.16041912500077
+      }
+    },
+    {
+      "repo": "ryu",
+      "wall_seconds": 0.4050719160004519,
+      "exit_code": 1,
+      "command": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "scripts/capture_rust_compiler.py",
+        "/tmp/rag-real-comparison-library-20261129/sources/ryu",
+        "/tmp/rag-real-comparison-library-20261129/ryu.rust-semantics.json",
+        "--prepare-binary",
+        "/private/tmp/rag-real-release-20261129/target/release/rag-rust-compiler",
+        "--rust-analyzer",
+        "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rust-analyzer",
+        "--toolchain",
+        "nightly",
+        "--timeout",
+        "600",
+        "--prepare-timeout",
+        "240",
+        "--progress"
+      ],
+      "repeats": 1
+    },
+    {
+      "repo": "memchr",
+      "wall_seconds": 52.836338124994654,
+      "exit_code": 0,
+      "command": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "scripts/capture_rust_compiler.py",
+        "/tmp/rag-real-comparison-library-20261129/sources/memchr",
+        "/tmp/rag-real-comparison-library-20261129/memchr-retry.rust-semantics.json",
+        "--prepare-binary",
+        "/private/tmp/rag-real-release-20261129/target/release/rag-rust-compiler",
+        "--rust-analyzer",
+        "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rust-analyzer",
+        "--toolchain",
+        "nightly",
+        "--timeout",
+        "600",
+        "--prepare-timeout",
+        "240",
+        "--progress"
+      ],
+      "repeats": 1,
+      "same_inputs_and_answers_as_debug_capture": true,
+      "stages": {
+        "sites": 5577,
+        "resolved": 3837,
+        "wall_seconds": 52.761835292003525,
+        "input_prepare_seconds": 0.8537885410041781,
+        "lsp_ready_seconds": 2.415655124998011,
+        "definition_query_seconds": 48.61071825000545
+      }
+    }
+  ],
+  "performance_qualified": false
+}

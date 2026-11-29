@@ -1,0 +1,26 @@
+warning: skipping duplicate package `lin v0.4.0 (https://github.com/themoretheless/lin?branch=release#58444cf6)`:
+  /Users/themoretheless/.cargo/git/checkouts/lin-77ebfebc56e94194/58444cf/benches/results/2026-10-01-inline-index-ab/variants/Cargo.toml
+in favor of /Users/themoretheless/.cargo/git/checkouts/lin-77ebfebc56e94194/58444cf/benches/results/2026-10-01-embed-pool-ab/variants/Cargo.toml
+
+    Blocking waiting for file lock on build directory
+   Compiling tokio v1.54.1
+   Compiling tokio-util v0.7.20
+   Compiling hyper v1.13.0
+   Compiling tower v0.5.3
+   Compiling tokio-rustls v0.26.6
+   Compiling tower-http v0.6.11
+   Compiling tokio-stream v0.1.19
+   Compiling hyper-util v0.1.21
+   Compiling sqlx-core v0.9.1
+   Compiling lin v0.7.1 (https://github.com/themoretheless/lin?branch=release#58444cf6)
+   Compiling rmcp v1.4.0
+   Compiling hyper-rustls v0.27.10
+   Compiling axum v0.8.9
+   Compiling reqwest v0.12.28
+   Compiling sqlx-mysql v0.9.1
+   Compiling sqlx-postgres v0.9.1
+   Compiling sqlx v0.9.1
+   Compiling rag-store-duckdb v0.1.0 (/Users/themoretheless/Documents/Sources/rag/crates/rag-store-duckdb)
+   Compiling rag-code-intel v0.1.0 (/Users/themoretheless/Documents/Sources/rag/crates/rag-code-intel)
+   Compiling rag-mcp v0.1.0 (/Users/themoretheless/Documents/Sources/rag)
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 1m 27s

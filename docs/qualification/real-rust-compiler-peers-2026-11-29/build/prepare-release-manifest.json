@@ -1,0 +1,71 @@
+{
+  "command": [
+    "/Users/themoretheless/.rustup/toolchains/nightly-aarch64-apple-darwin/bin/cargo",
+    "--config",
+    "build.rustflags=[]",
+    "--config",
+    "build.rustc-wrapper=\"\"",
+    "--config",
+    "build.rustc-workspace-wrapper=\"\"",
+    "--config",
+    "profile.release.opt-level=3",
+    "--config",
+    "profile.release.debug-assertions=false",
+    "--config",
+    "profile.release.lto=\"thin\"",
+    "--config",
+    "profile.release.codegen-units=1",
+    "--config",
+    "profile.release.strip=\"debuginfo\"",
+    "build",
+    "--release",
+    "--locked",
+    "--offline",
+    "--bin",
+    "rag-rust-compiler",
+    "--message-format=json-render-diagnostics",
+    "--jobs",
+    "2",
+    "--target-dir",
+    "/private/tmp/rag-real-release-20261129/target"
+  ],
+  "compiler_artifact": {
+    "reason": "compiler-artifact",
+    "package_id": "path+file:///private/tmp/rag-real-release-20261129/source-0#rag-mcp@0.1.0",
+    "manifest_path": "/private/tmp/rag-real-release-20261129/source-0/Cargo.toml",
+    "target": {
+      "kind": [
+        "bin"
+      ],
+      "crate_types": [
+        "bin"
+      ],
+      "name": "rag-rust-compiler",
+      "src_path": "/private/tmp/rag-real-release-20261129/source-0/src/bin/rag_rust_compiler.rs",
+      "edition": "2024",
+      "doc": true,
+      "doctest": false,
+      "test": true
+    },
+    "profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "features": [
+      "default",
+      "tokenizers"
+    ],
+    "filenames": [
+      "/private/tmp/rag-real-release-20261129/target/release/rag-rust-compiler"
+    ],
+    "executable": "/private/tmp/rag-real-release-20261129/target/release/rag-rust-compiler",
+    "fresh": false
+  },
+  "binary_path": "/private/tmp/rag-real-release-20261129/target/release/rag-rust-compiler",
+  "binary_sha256": "6d8a2ba98851e694b9388f27976fc10d8dee54c191c06e184c177e92fddf9fd9",
+  "source_tree_sha256": "bca016084bb5af2c402071d894b536bd8a4ee5aa9e52581027e53f43398e80bb",
+  "wall_build_seconds": 3567.2720357920043
+}

@@ -1,0 +1,3 @@
+     Locking 9 packages to highest compatible versions
+    Checking memchr v2.8.3 (/tmp/rag-real-comparison-20261129/rustc-checks/memchr)
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.56s

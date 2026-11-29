@@ -1,0 +1,25 @@
+
+  GitNexus Analyzer (1.6.12)
+
+  GitNexus Analyzer (1.6.12)
+{"level":40,"time":1795961270770,"name":"gitnexus","truncation":{"truncated":true,"entryPointCandidatesDropped":122,"entryPointsUnexplored":102,"walksCutByBudget":0,"tracesDepthCapped":0,"calleesDropped":34,"processesDropped":64},"effectiveLimits":{"maxProcesses":119,"maxProcessBranching":4,"maxProcessTraceDepth":10,"maxEntryPointCandidates":200,"maxProcessTraces":238},"msg":"[processes] 119 flows reported, but whole flows are MISSING: 122 of 322 candidate entry point(s) never ranked in, 102 ranked entry point(s) never traced, 64 deduplicated flow(s) dropped at maxProcesses, 0 trace(s) cut at maxTraceDepth, 34 callee(s) skipped at maxBranching, 0 walk(s) cut by the per-entry trace budget. Raise --max-entry-point-candidates (this run ranked 322 candidate(s)); --max-processes (this run used 119; next entry is skipped once collected traces reach 238). An absent flow does NOT mean the code path does not exist."}
+{"level":30,"time":1795961270771,"name":"gitnexus","event":"graph_reference_integrity","repoPath":"/private/tmp/rag-real-comparison-library-20261129/sources/memchr","version":1,"checkedSites":1270,"unverifiedEdges":360,"duplicatesSuppressed":0,"status":"unverified","unverifiedByReason":{"opaqueIdentity":2,"collapsedIdentity":358,"pointOnly":0,"extractedCoordinates":0,"partialMapping":0,"sourceChanged":0,"sourceUnavailable":0,"missingSourceSnapshot":0},"msg":"Source-reference ingestion checks completed (not a database publication receipt)"}
+{"level":30,"time":1795961274107,"name":"gitnexus","msg":"name-fallback resolution: 18 call sites (9 distinct caller-file/name pairs), 0 refused as impossible (guessed/refused by language: rust 18/0)"}
+       10.49 real         4.87 user         1.07 sys
+           679280640  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               91792  page reclaims
+                 323  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                 240  messages sent
+                 234  messages received
+                   0  signals received
+                 832  voluntary context switches
+               28825  involuntary context switches
+          1887507639  instructions retired
+           813241276  cycles elapsed
+            47519960  peak memory footprint

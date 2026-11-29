@@ -1,0 +1,246 @@
+{
+  "kind": "rag.rust.compiler.v1",
+  "root": "/private/tmp/rag-rust-compiler-proof-20261129/fixture",
+  "provider": "rust-analyzer",
+  "provider_version": "rust-analyzer 1.98.1 (48a229ce 2026-09-01)",
+  "provider_sha256": "78082ea1a96a008751767bd35f43738b5d4565cbef06ee5b31ad742a316133b5",
+  "files": {
+    "Cargo.toml": "ada87a24a8c98f0de647111cf0cd3616f20985873d5374fe2a1572f85ad2f598",
+    "src/lib.rs": "c5ae45e8d88c71d9f4c1dc536285933ac7aad27595b07047168bd0d9b1676e52"
+  },
+  "cargo_options": [],
+  "configuration": null,
+  "sites": [
+    {
+      "path": "src/lib.rs",
+      "line": 1,
+      "column": 5,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 0,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 2,
+      "column": 30,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 0,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 3,
+      "column": 18,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 2,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 3,
+      "column": 36,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 2,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 3,
+      "column": 53,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 3,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 3,
+      "column": 67,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 1,
+          "column": 19
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 4,
+      "column": 2,
+      "definitions": [],
+      "state": "external"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 4,
+      "column": 19,
+      "definitions": [],
+      "state": "external"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 4,
+      "column": 30,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 3,
+          "column": 7
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 4,
+      "column": 34,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 2,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 4,
+      "column": 41,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 2,
+          "column": 24
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 4,
+      "column": 47,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 0,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    }
+  ],
+  "capture": {
+    "position_encoding": "utf-8",
+    "workspace_health": {
+      "health": "ok",
+      "quiescent": true,
+      "message": null
+    },
+    "settings": {
+      "cargo": {
+        "allTargets": false,
+        "buildScripts": {
+          "enable": false
+        },
+        "features": [],
+        "noDefaultFeatures": false,
+        "extraArgs": [
+          "--offline"
+        ]
+      },
+      "procMacro": {
+        "enable": false
+      },
+      "checkOnSave": false,
+      "diagnostics": {
+        "enable": false
+      },
+      "cachePriming": {
+        "enable": false
+      }
+    },
+    "toolchain": "stable",
+    "compiler_cfg": [
+      "debug_assertions",
+      "panic=\"unwind\"",
+      "target_abi=\"\"",
+      "target_arch=\"aarch64\"",
+      "target_endian=\"little\"",
+      "target_env=\"\"",
+      "target_family=\"unix\"",
+      "target_feature=\"aes\"",
+      "target_feature=\"crc\"",
+      "target_feature=\"dit\"",
+      "target_feature=\"dotprod\"",
+      "target_feature=\"dpb\"",
+      "target_feature=\"dpb2\"",
+      "target_feature=\"fcma\"",
+      "target_feature=\"fhm\"",
+      "target_feature=\"flagm\"",
+      "target_feature=\"fp16\"",
+      "target_feature=\"frintts\"",
+      "target_feature=\"jsconv\"",
+      "target_feature=\"lor\"",
+      "target_feature=\"lse\"",
+      "target_feature=\"neon\"",
+      "target_feature=\"paca\"",
+      "target_feature=\"pacg\"",
+      "target_feature=\"pan\"",
+      "target_feature=\"pmuv3\"",
+      "target_feature=\"ras\"",
+      "target_feature=\"rcpc\"",
+      "target_feature=\"rcpc2\"",
+      "target_feature=\"rdm\"",
+      "target_feature=\"sb\"",
+      "target_feature=\"sha2\"",
+      "target_feature=\"sha3\"",
+      "target_feature=\"ssbs\"",
+      "target_feature=\"vh\"",
+      "target_has_atomic=\"128\"",
+      "target_has_atomic=\"16\"",
+      "target_has_atomic=\"32\"",
+      "target_has_atomic=\"64\"",
+      "target_has_atomic=\"8\"",
+      "target_has_atomic=\"ptr\"",
+      "target_has_atomic_primitive_alignment=\"128\"",
+      "target_has_atomic_primitive_alignment=\"16\"",
+      "target_has_atomic_primitive_alignment=\"32\"",
+      "target_has_atomic_primitive_alignment=\"64\"",
+      "target_has_atomic_primitive_alignment=\"8\"",
+      "target_has_atomic_primitive_alignment=\"ptr\"",
+      "target_os=\"macos\"",
+      "target_pointer_width=\"64\"",
+      "target_vendor=\"apple\"",
+      "unix"
+    ],
+    "source_mirror": true,
+    "external_dependencies_complete": false
+  }
+}

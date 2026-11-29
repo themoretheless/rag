@@ -1,0 +1,4786 @@
+{
+  "status": "passed",
+  "repositories": {
+    "itoa": {
+      "before": {
+        "labelled_sites": 57,
+        "local_positive_sites": 9,
+        "external_negative_sites": 48,
+        "true_positive": 9,
+        "false_positive": 0,
+        "false_negative": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact_sites": 57,
+        "exact_site_rate": 1.0
+      },
+      "after": {
+        "labelled_sites": 57,
+        "local_positive_sites": 9,
+        "external_negative_sites": 48,
+        "true_positive": 9,
+        "false_positive": 0,
+        "false_negative": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "exact_sites": 57,
+        "exact_site_rate": 1.0
+      },
+      "changes": [],
+      "compiler": "applied",
+      "oracle_sha256": "6b11bb10011692e7616d5700bca2e68acf45f195a07b69e7187f139def297642"
+    },
+    "ryu": {
+      "before": {
+        "labelled_sites": 237,
+        "local_positive_sites": 95,
+        "external_negative_sites": 142,
+        "true_positive": 93,
+        "false_positive": 0,
+        "false_negative": 2,
+        "precision": 1.0,
+        "recall": 0.9789473684210527,
+        "exact_sites": 235,
+        "exact_site_rate": 0.9915611814345991
+      },
+      "after": {
+        "labelled_sites": 237,
+        "local_positive_sites": 95,
+        "external_negative_sites": 142,
+        "true_positive": 93,
+        "false_positive": 0,
+        "false_negative": 2,
+        "precision": 1.0,
+        "recall": 0.9789473684210527,
+        "exact_sites": 235,
+        "exact_site_rate": 0.9915611814345991
+      },
+      "changes": [],
+      "compiler": "AST_fallback_check_cfg",
+      "oracle_sha256": "d8862ad4cb32901001c41ecd8bae29b9ba7fc907fa98542cb8a88b92396b4c30"
+    },
+    "memchr": {
+      "before": {
+        "labelled_sites": 889,
+        "local_positive_sites": 466,
+        "external_negative_sites": 423,
+        "true_positive": 400,
+        "false_positive": 0,
+        "false_negative": 66,
+        "precision": 1.0,
+        "recall": 0.8583690987124464,
+        "exact_sites": 823,
+        "exact_site_rate": 0.9257592800899888
+      },
+      "after": {
+        "labelled_sites": 889,
+        "local_positive_sites": 466,
+        "external_negative_sites": 423,
+        "true_positive": 450,
+        "false_positive": 0,
+        "false_negative": 16,
+        "precision": 1.0,
+        "recall": 0.9656652360515021,
+        "exact_sites": 873,
+        "exact_site_rate": 0.9820022497187851
+      },
+      "changes": [
+        {
+          "before": {
+            "path": "src/memmem/searcher.rs",
+            "range": [
+              72,
+              17,
+              72,
+              23
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/all/packedpair/impl#[Pair]index1().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/all/packedpair/mod.rs",
+                "range": [
+                  237,
+                  11,
+                  237,
+                  17
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "index1",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/memmem/searcher.rs",
+            "range": [
+              72,
+              17,
+              72,
+              23
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/all/packedpair/impl#[Pair]index1().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/all/packedpair/mod.rs",
+                "range": [
+                  237,
+                  11,
+                  237,
+                  17
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "284c08fc-fb76-4607-9000-44c0691da48c:9585:index1@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/arch/all/packedpair/mod.rs",
+                237,
+                11
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "index1",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/memmem/searcher.rs",
+            "range": [
+              73,
+              17,
+              73,
+              23
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/all/packedpair/impl#[Pair]index2().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/all/packedpair/mod.rs",
+                "range": [
+                  243,
+                  11,
+                  243,
+                  17
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "index2",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/memmem/searcher.rs",
+            "range": [
+              73,
+              17,
+              73,
+              23
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/all/packedpair/impl#[Pair]index2().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/all/packedpair/mod.rs",
+                "range": [
+                  243,
+                  11,
+                  243,
+                  17
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "284c08fc-fb76-4607-9000-44c0691da48c:9706:index2@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/arch/all/packedpair/mod.rs",
+                243,
+                11
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "index2",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/memmem/searcher.rs",
+            "range": [
+              307,
+              11,
+              307,
+              17
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/memchr/memchr().",
+            "kinds": [
+              17
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/memchr.rs",
+                "range": [
+                  26,
+                  7,
+                  26,
+                  13
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "crate::memchr",
+                "is_call": true,
+                "basis": "module_path",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/memmem/searcher.rs",
+            "range": [
+              307,
+              11,
+              307,
+              17
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/memchr/memchr().",
+            "kinds": [
+              17
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/memchr.rs",
+                "range": [
+                  26,
+                  7,
+                  26,
+                  13
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "e93f2a42-ee36-4df3-859c-beacd25ae0ac:823:memchr@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/memchr.rs",
+                26,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "crate::memchr",
+                "is_call": true,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/memmem/searcher.rs",
+            "range": [
+              350,
+              15,
+              350,
+              34
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/all/twoway/impl#[Finder]find_with_prefilter().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/arch/all/twoway.rs",
+                "range": [
+                  150,
+                  18,
+                  150,
+                  37
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "finder.find_with_prefilter",
+                "is_call": true,
+                "basis": "rust_ast_receiver_type",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/memmem/searcher.rs",
+            "range": [
+              350,
+              15,
+              350,
+              34
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/all/twoway/impl#[Finder]find_with_prefilter().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/arch/all/twoway.rs",
+                "range": [
+                  150,
+                  18,
+                  150,
+                  37
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "7bad18d7-6575-456b-bab8-23700aa2ca8d:6788:find_with_prefilter@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/arch/all/twoway.rs",
+                150,
+                18
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "finder.find_with_prefilter",
+                "is_call": true,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/memmem/searcher.rs",
+            "range": [
+              509,
+              27,
+              509,
+              32
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/all/twoway/impl#[FinderRev]rfind().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/arch/all/twoway.rs",
+                "range": [
+                  300,
+                  11,
+                  300,
+                  16
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "finder.rfind",
+                "is_call": true,
+                "basis": "rust_ast_receiver_type",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/memmem/searcher.rs",
+            "range": [
+              509,
+              27,
+              509,
+              32
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/all/twoway/impl#[FinderRev]rfind().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/arch/all/twoway.rs",
+                "range": [
+                  300,
+                  11,
+                  300,
+                  16
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "7bad18d7-6575-456b-bab8-23700aa2ca8d:11978:rfind@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/arch/all/twoway.rs",
+                300,
+                11
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "finder.rfind",
+                "is_call": true,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/aarch64/memchr.rs",
+            "range": [
+              45,
+              17,
+              45,
+              25
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/aarch64/neon/memchr/impl#[One]find_raw().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/aarch64/neon/memchr.rs",
+                "range": [
+                  155,
+                  18,
+                  155,
+                  26
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "find_raw",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/aarch64/memchr.rs",
+            "range": [
+              45,
+              17,
+              45,
+              25
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/aarch64/neon/memchr/impl#[One]find_raw().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/aarch64/neon/memchr.rs",
+                "range": [
+                  155,
+                  18,
+                  155,
+                  26
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "3c208e1e-1ca2-45be-b938-a432d5d791cb:6087:find_raw@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/arch/aarch64/neon/memchr.rs",
+                155,
+                18
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "find_raw",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/aarch64/memchr.rs",
+            "range": [
+              59,
+              17,
+              59,
+              26
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/aarch64/neon/memchr/impl#[One]rfind_raw().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/aarch64/neon/memchr.rs",
+                "range": [
+                  199,
+                  18,
+                  199,
+                  27
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "rfind_raw",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/aarch64/memchr.rs",
+            "range": [
+              59,
+              17,
+              59,
+              26
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/aarch64/neon/memchr/impl#[One]rfind_raw().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/aarch64/neon/memchr.rs",
+                "range": [
+                  199,
+                  18,
+                  199,
+                  27
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "3c208e1e-1ca2-45be-b938-a432d5d791cb:7898:rfind_raw@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/arch/aarch64/neon/memchr.rs",
+                199,
+                18
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "rfind_raw",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/aarch64/memchr.rs",
+            "range": [
+              74,
+              17,
+              74,
+              25
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/aarch64/neon/memchr/impl#[Two]find_raw().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/aarch64/neon/memchr.rs",
+                "range": [
+                  503,
+                  18,
+                  503,
+                  26
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "find_raw",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/aarch64/memchr.rs",
+            "range": [
+              74,
+              17,
+              74,
+              25
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/aarch64/neon/memchr/impl#[Two]find_raw().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/aarch64/neon/memchr.rs",
+                "range": [
+                  503,
+                  18,
+                  503,
+                  26
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "3c208e1e-1ca2-45be-b938-a432d5d791cb:19113:find_raw@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/arch/aarch64/neon/memchr.rs",
+                503,
+                18
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "find_raw",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/aarch64/memchr.rs",
+            "range": [
+              89,
+              17,
+              89,
+              26
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/aarch64/neon/memchr/impl#[Two]rfind_raw().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/aarch64/neon/memchr.rs",
+                "range": [
+                  547,
+                  18,
+                  547,
+                  27
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "rfind_raw",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/aarch64/memchr.rs",
+            "range": [
+              89,
+              17,
+              89,
+              26
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/aarch64/neon/memchr/impl#[Two]rfind_raw().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/aarch64/neon/memchr.rs",
+                "range": [
+                  547,
+                  18,
+                  547,
+                  27
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "3c208e1e-1ca2-45be-b938-a432d5d791cb:20949:rfind_raw@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/arch/aarch64/neon/memchr.rs",
+                547,
+                18
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "rfind_raw",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/aarch64/memchr.rs",
+            "range": [
+              105,
+              19,
+              105,
+              27
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/aarch64/neon/memchr/impl#[Three]find_raw().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/aarch64/neon/memchr.rs",
+                "range": [
+                  789,
+                  18,
+                  789,
+                  26
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "find_raw",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/aarch64/memchr.rs",
+            "range": [
+              105,
+              19,
+              105,
+              27
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/aarch64/neon/memchr/impl#[Three]find_raw().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/aarch64/neon/memchr.rs",
+                "range": [
+                  789,
+                  18,
+                  789,
+                  26
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "3c208e1e-1ca2-45be-b938-a432d5d791cb:29747:find_raw@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/arch/aarch64/neon/memchr.rs",
+                789,
+                18
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "find_raw",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/aarch64/memchr.rs",
+            "range": [
+              121,
+              19,
+              121,
+              28
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/aarch64/neon/memchr/impl#[Three]rfind_raw().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/aarch64/neon/memchr.rs",
+                "range": [
+                  835,
+                  18,
+                  835,
+                  27
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "rfind_raw",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/aarch64/memchr.rs",
+            "range": [
+              121,
+              19,
+              121,
+              28
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/aarch64/neon/memchr/impl#[Three]rfind_raw().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/aarch64/neon/memchr.rs",
+                "range": [
+                  835,
+                  18,
+                  835,
+                  27
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "3c208e1e-1ca2-45be-b938-a432d5d791cb:31650:rfind_raw@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/arch/aarch64/neon/memchr.rs",
+                835,
+                18
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "rfind_raw",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/aarch64/memchr.rs",
+            "range": [
+              135,
+              17,
+              135,
+              26
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/aarch64/neon/memchr/impl#[One]count_raw().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/aarch64/neon/memchr.rs",
+                "range": [
+                  240,
+                  18,
+                  240,
+                  27
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "count_raw",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/aarch64/memchr.rs",
+            "range": [
+              135,
+              17,
+              135,
+              26
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/aarch64/neon/memchr/impl#[One]count_raw().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/arch/aarch64/neon/memchr.rs",
+                "range": [
+                  240,
+                  18,
+                  240,
+                  27
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "3c208e1e-1ca2-45be-b938-a432d5d791cb:9599:count_raw@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/arch/aarch64/neon/memchr.rs",
+                240,
+                18
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "count_raw",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/packedpair.rs",
+            "range": [
+              110,
+              32,
+              110,
+              40
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "end.distance",
+                "is_call": true,
+                "basis": "rust_ast_receiver_type",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/packedpair.rs",
+            "range": [
+              110,
+              32,
+              110,
+              40
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "end.distance",
+                "is_call": true,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/packedpair.rs",
+            "range": [
+              125,
+              30,
+              125,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "cur.distance",
+                "is_call": true,
+                "basis": "rust_ast_receiver_type",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/packedpair.rs",
+            "range": [
+              125,
+              30,
+              125,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "cur.distance",
+                "is_call": true,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              172,
+              40,
+              172,
+              48
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              172,
+              40,
+              172,
+              48
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:980:as_usize@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                25,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              212,
+              30,
+              212,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              212,
+              30,
+              212,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              223,
+              30,
+              223,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              223,
+              30,
+              223,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              225,
+              33,
+              225,
+              41
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              225,
+              33,
+              225,
+              41
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              280,
+              40,
+              280,
+              48
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              280,
+              40,
+              280,
+              48
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:980:as_usize@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                25,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              317,
+              30,
+              317,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              317,
+              30,
+              317,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              324,
+              30,
+              324,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              324,
+              30,
+              324,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              371,
+              40,
+              371,
+              48
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              371,
+              40,
+              371,
+              48
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:980:as_usize@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                25,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              392,
+              30,
+              392,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              392,
+              30,
+              392,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              522,
+              40,
+              522,
+              48
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              522,
+              40,
+              522,
+              48
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:980:as_usize@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                25,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              550,
+              30,
+              550,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              550,
+              30,
+              550,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              561,
+              30,
+              561,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              561,
+              30,
+              561,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              563,
+              33,
+              563,
+              41
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              563,
+              33,
+              563,
+              41
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              618,
+              40,
+              618,
+              48
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              618,
+              40,
+              618,
+              48
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:980:as_usize@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                25,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              643,
+              30,
+              643,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              643,
+              30,
+              643,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              650,
+              30,
+              650,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              650,
+              30,
+              650,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              794,
+              40,
+              794,
+              48
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              794,
+              40,
+              794,
+              48
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:980:as_usize@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                25,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              832,
+              30,
+              832,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              832,
+              30,
+              832,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              843,
+              30,
+              843,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              843,
+              30,
+              843,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              845,
+              33,
+              845,
+              41
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              845,
+              33,
+              845,
+              41
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              900,
+              40,
+              900,
+              48
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              900,
+              40,
+              900,
+              48
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:980:as_usize@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                25,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              935,
+              30,
+              935,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              935,
+              30,
+              935,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              942,
+              30,
+              942,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/generic/memchr.rs",
+            "range": [
+              942,
+              30,
+              942,
+              38
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]distance().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  20,
+                  14,
+                  20,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:784:distance@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                20,
+                14
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "distance",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/all/twoway.rs",
+            "range": [
+              189,
+              23,
+              189,
+              35
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/memmem/searcher/impl#[`Pre<'a>`]is_effective().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/memmem/searcher.rs",
+                "range": [
+                  975,
+                  18,
+                  975,
+                  30
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "pre.is_effective",
+                "is_call": true,
+                "basis": "rust_ast_receiver_type",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/all/twoway.rs",
+            "range": [
+              189,
+              23,
+              189,
+              35
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/memmem/searcher/impl#[`Pre<'a>`]is_effective().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/memmem/searcher.rs",
+                "range": [
+                  975,
+                  18,
+                  975,
+                  30
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f1058646-31fd-434b-961d-909de710d1a3:36390:is_effective@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/memmem/searcher.rs",
+                975,
+                18
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "pre.is_effective",
+                "is_call": true,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/all/twoway.rs",
+            "range": [
+              190,
+              31,
+              190,
+              35
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/memmem/searcher/impl#[`Pre<'a>`]find().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/memmem/searcher.rs",
+                "range": [
+                  967,
+                  18,
+                  967,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "pre.find",
+                "is_call": true,
+                "basis": "rust_ast_receiver_type",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/all/twoway.rs",
+            "range": [
+              190,
+              31,
+              190,
+              35
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/memmem/searcher/impl#[`Pre<'a>`]find().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/memmem/searcher.rs",
+                "range": [
+                  967,
+                  18,
+                  967,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f1058646-31fd-434b-961d-909de710d1a3:36103:find@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/memmem/searcher.rs",
+                967,
+                18
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "pre.find",
+                "is_call": true,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/all/twoway.rs",
+            "range": [
+              239,
+              23,
+              239,
+              35
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/memmem/searcher/impl#[`Pre<'a>`]is_effective().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/memmem/searcher.rs",
+                "range": [
+                  975,
+                  18,
+                  975,
+                  30
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "pre.is_effective",
+                "is_call": true,
+                "basis": "rust_ast_receiver_type",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/all/twoway.rs",
+            "range": [
+              239,
+              23,
+              239,
+              35
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/memmem/searcher/impl#[`Pre<'a>`]is_effective().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/memmem/searcher.rs",
+                "range": [
+                  975,
+                  18,
+                  975,
+                  30
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f1058646-31fd-434b-961d-909de710d1a3:36390:is_effective@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/memmem/searcher.rs",
+                975,
+                18
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "pre.is_effective",
+                "is_call": true,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/all/twoway.rs",
+            "range": [
+              240,
+              31,
+              240,
+              35
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/memmem/searcher/impl#[`Pre<'a>`]find().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/memmem/searcher.rs",
+                "range": [
+                  967,
+                  18,
+                  967,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "pre.find",
+                "is_call": true,
+                "basis": "rust_ast_receiver_type",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/all/twoway.rs",
+            "range": [
+              240,
+              31,
+              240,
+              35
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/memmem/searcher/impl#[`Pre<'a>`]find().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/memmem/searcher.rs",
+                "range": [
+                  967,
+                  18,
+                  967,
+                  22
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f1058646-31fd-434b-961d-909de710d1a3:36103:find@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/memmem/searcher.rs",
+                967,
+                18
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "pre.find",
+                "is_call": true,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/all/rabinkarp.rs",
+            "range": [
+              190,
+              17,
+              190,
+              20
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/all/rabinkarp/impl#[Hash]add().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/arch/all/rabinkarp.rs",
+                "range": [
+                  336,
+                  7,
+                  336,
+                  10
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "s.0.hash.add",
+                "is_call": true,
+                "basis": "rust_ast_receiver_type",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/all/rabinkarp.rs",
+            "range": [
+              190,
+              17,
+              190,
+              20
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/all/rabinkarp/impl#[Hash]add().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/arch/all/rabinkarp.rs",
+                "range": [
+                  336,
+                  7,
+                  336,
+                  10
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "02094f89-3961-4c9a-92f2-93bc1262c5ff:13238:add@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/arch/all/rabinkarp.rs",
+                336,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "s.0.hash.add",
+                "is_call": true,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/all/rabinkarp.rs",
+            "range": [
+              192,
+              21,
+              192,
+              24
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/all/rabinkarp/impl#[Hash]add().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/arch/all/rabinkarp.rs",
+                "range": [
+                  336,
+                  7,
+                  336,
+                  10
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "s.0.hash.add",
+                "is_call": true,
+                "basis": "rust_ast_receiver_type",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/all/rabinkarp.rs",
+            "range": [
+              192,
+              21,
+              192,
+              24
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/arch/all/rabinkarp/impl#[Hash]add().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/arch/all/rabinkarp.rs",
+                "range": [
+                  336,
+                  7,
+                  336,
+                  10
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "02094f89-3961-4c9a-92f2-93bc1262c5ff:13238:add@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/arch/all/rabinkarp.rs",
+                336,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "s.0.hash.add",
+                "is_call": true,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/all/packedpair/mod.rs",
+            "range": [
+              76,
+              17,
+              76,
+              23
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/memchr/memchr().",
+            "kinds": [
+              17
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/memchr.rs",
+                "range": [
+                  26,
+                  7,
+                  26,
+                  13
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "memchr",
+                "is_call": true,
+                "basis": "shadowed_or_external",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/all/packedpair/mod.rs",
+            "range": [
+              76,
+              17,
+              76,
+              23
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/memchr/memchr().",
+            "kinds": [
+              17
+            ],
+            "syntax_class": "direct_call",
+            "expected": [
+              {
+                "path": "src/memchr.rs",
+                "range": [
+                  26,
+                  7,
+                  26,
+                  13
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "e93f2a42-ee36-4df3-859c-beacd25ae0ac:823:memchr@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/memchr.rs",
+                26,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "memchr",
+                "is_call": true,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/all/memchr.rs",
+            "range": [
+              160,
+              36,
+              160,
+              44
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/all/memchr.rs",
+            "range": [
+              160,
+              36,
+              160,
+              44
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:980:as_usize@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                25,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/all/memchr.rs",
+            "range": [
+              221,
+              36,
+              221,
+              44
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/all/memchr.rs",
+            "range": [
+              221,
+              36,
+              221,
+              44
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:980:as_usize@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                25,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/all/memchr.rs",
+            "range": [
+              467,
+              36,
+              467,
+              44
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/all/memchr.rs",
+            "range": [
+              467,
+              36,
+              467,
+              44
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:980:as_usize@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                25,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/all/memchr.rs",
+            "range": [
+              524,
+              36,
+              524,
+              44
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/all/memchr.rs",
+            "range": [
+              524,
+              36,
+              524,
+              44
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:980:as_usize@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                25,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/all/memchr.rs",
+            "range": [
+              731,
+              36,
+              731,
+              44
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/all/memchr.rs",
+            "range": [
+              731,
+              36,
+              731,
+              44
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:980:as_usize@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                25,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        },
+        {
+          "before": {
+            "path": "src/arch/all/memchr.rs",
+            "range": [
+              788,
+              36,
+              788,
+              44
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [],
+            "observed_definitions": [],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_macro_expansion_unverified",
+                "resolution": "unresolved"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 1,
+            "exact": false
+          },
+          "after": {
+            "path": "src/arch/all/memchr.rs",
+            "range": [
+              788,
+              36,
+              788,
+              44
+            ],
+            "symbol": "rust-analyzer cargo memchr 2.8.3 lib/ext/impl#[`*const T`][Pointer]as_usize().",
+            "kinds": [
+              26
+            ],
+            "syntax_class": "macro_token",
+            "expected": [
+              {
+                "path": "src/ext.rs",
+                "range": [
+                  25,
+                  7,
+                  25,
+                  15
+                ]
+              }
+            ],
+            "observed_candidates": [
+              "f47db67a-2a76-458e-bdcb-809a5390642a:980:as_usize@a230e73eeac88c9b443b88f840e9cac5f8ce5da9b01ddb401fe0b5b472d03e4f"
+            ],
+            "observed_definitions": [
+              [
+                "src/ext.rs",
+                25,
+                7
+              ]
+            ],
+            "observations": [
+              {
+                "expression": "as_usize",
+                "is_call": false,
+                "basis": "rust_analyzer_definition",
+                "resolution": "resolved_static"
+              }
+            ],
+            "expected_definition_extracted": true,
+            "true_positive": 1,
+            "false_positive": 0,
+            "false_negative": 0,
+            "exact": true
+          }
+        }
+      ],
+      "compiler": "applied",
+      "oracle_sha256": "4b15b56ff5f5c44c1fcce9443428650ecf6b8568acbd1241fa9ce62cd502e2a7"
+    }
+  },
+  "baseline_positive": 502,
+  "compiler_with_fallback_positive": 552,
+  "false_local_targets": 0,
+  "negative_sites": 613,
+  "negative_with_observation": 608,
+  "negative_without_observation": 5,
+  "recovered": 50,
+  "lost": 0,
+  "native_mcp_parity_sites": 1183,
+  "index_format": 92,
+  "remaining_exactly_original_no_observation_sites": true,
+  "remaining": [
+    [
+      "ryu",
+      "src/f2s_intrinsics.rs",
+      [
+        83,
+        8,
+        83,
+        20
+      ]
+    ],
+    [
+      "ryu",
+      "src/f2s_intrinsics.rs",
+      [
+        104,
+        8,
+        104,
+        20
+      ]
+    ],
+    [
+      "memchr",
+      "src/memmem/searcher.rs",
+      [
+        79,
+        19,
+        79,
+        35
+      ]
+    ],
+    [
+      "memchr",
+      "src/memmem/searcher.rs",
+      [
+        90,
+        19,
+        90,
+        35
+      ]
+    ],
+    [
+      "memchr",
+      "src/memmem/searcher.rs",
+      [
+        114,
+        19,
+        114,
+        35
+      ]
+    ],
+    [
+      "memchr",
+      "src/memchr.rs",
+      [
+        760,
+        21,
+        760,
+        32
+      ]
+    ],
+    [
+      "memchr",
+      "src/memchr.rs",
+      [
+        768,
+        37,
+        768,
+        43
+      ]
+    ],
+    [
+      "memchr",
+      "src/memchr.rs",
+      [
+        776,
+        21,
+        776,
+        33
+      ]
+    ],
+    [
+      "memchr",
+      "src/memchr.rs",
+      [
+        784,
+        37,
+        784,
+        44
+      ]
+    ],
+    [
+      "memchr",
+      "src/memchr.rs",
+      [
+        791,
+        17,
+        791,
+        28
+      ]
+    ],
+    [
+      "memchr",
+      "src/memchr.rs",
+      [
+        801,
+        21,
+        801,
+        33
+      ]
+    ],
+    [
+      "memchr",
+      "src/memchr.rs",
+      [
+        812,
+        21,
+        812,
+        28
+      ]
+    ],
+    [
+      "memchr",
+      "src/memchr.rs",
+      [
+        823,
+        21,
+        823,
+        34
+      ]
+    ],
+    [
+      "memchr",
+      "src/memchr.rs",
+      [
+        834,
+        21,
+        834,
+        29
+      ]
+    ],
+    [
+      "memchr",
+      "src/memchr.rs",
+      [
+        846,
+        21,
+        846,
+        33
+      ]
+    ],
+    [
+      "memchr",
+      "src/memchr.rs",
+      [
+        858,
+        21,
+        858,
+        28
+      ]
+    ],
+    [
+      "memchr",
+      "src/memchr.rs",
+      [
+        870,
+        21,
+        870,
+        34
+      ]
+    ],
+    [
+      "memchr",
+      "src/memchr.rs",
+      [
+        882,
+        21,
+        882,
+        29
+      ]
+    ]
+  ]
+}

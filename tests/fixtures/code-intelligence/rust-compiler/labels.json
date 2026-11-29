@@ -1,0 +1,42 @@
+{
+  "kind": "hand_labelled_static_definition_targets",
+  "cases": [
+    {
+      "caller": "destructured",
+      "expression": "inner.save",
+      "target": "User::save",
+      "definition_line_one_based": 3
+    },
+    {
+      "caller": "typed",
+      "expression": "value.save",
+      "target": "Other::save",
+      "definition_line_one_based": 7
+    },
+    {
+      "caller": "tuple",
+      "expression": "user.save",
+      "target": "User::save",
+      "definition_line_one_based": 3
+    },
+    {
+      "caller": "tuple",
+      "expression": "other.save",
+      "target": "Other::save",
+      "definition_line_one_based": 7
+    },
+    {
+      "caller": "generic",
+      "expression": "value.save",
+      "target": "Save::save",
+      "definition_line_one_based": 19
+    },
+    {
+      "caller": "explicit",
+      "expression": "<User as Save>::save",
+      "target": "<User as Save>::save",
+      "definition_line_one_based": 20
+    }
+  ],
+  "notes": "Hand labelled definition anchors distinguish inherent User::save, Other::save, trait declaration and trait impl. Generic expects declaration; UFCS expects impl. Runtime values independently tested; six cases are not representative."
+}

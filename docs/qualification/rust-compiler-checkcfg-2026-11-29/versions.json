@@ -1,0 +1,57 @@
+{
+  "pinned_rust_dependencies": [
+    {
+      "name": "duckdb",
+      "version": "1.20001.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index"
+    },
+    {
+      "name": "libduckdb-sys",
+      "version": "1.20001.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index"
+    },
+    {
+      "name": "lin",
+      "version": "0.7.1",
+      "source": "git+https://github.com/themoretheless/lin?branch=release#58444cf6e3db1824e5d2b7c9a59944e09552846e"
+    },
+    {
+      "name": "tree-sitter",
+      "version": "0.27.2",
+      "source": "registry+https://github.com/rust-lang/crates.io-index"
+    },
+    {
+      "name": "tree-sitter-rust",
+      "version": "0.24.2",
+      "source": "registry+https://github.com/rust-lang/crates.io-index"
+    }
+  ],
+  "gitnexus": {
+    "version": "1.6.12",
+    "source_pin": "2c6f1622fa5553410973a1274e478be4bcc4bcc2"
+  },
+  "cbm": {
+    "version": "v0.12.1",
+    "source_pin": "a7158ac2f48ca646b4527341b76f930f2aeff87e"
+  },
+  "ragraf": {
+    "source_pin": "f6c3de8964531ec9d4820384b796c3494cdedba3"
+  },
+  "ambient_thir_flags_present": {
+    "RUSTFLAGS": false,
+    "CARGO_ENCODED_RUSTFLAGS": false,
+    "RUSTC_WRAPPER": false,
+    "RUSTC_WORKSPACE_WRAPPER": false
+  },
+  "ragraf_runtime": {
+    "packages": {
+      "tree-sitter": "0.26.1",
+      "tree-sitter-language-pack": "1.28.0",
+      "PyYAML": "6.0.4",
+      "sqlite-vec": "0.1.9",
+      "ijson": "3.6.0",
+      "tiktoken": "0.14.0"
+    },
+    "sqlite": "3.54.1"
+  }
+}

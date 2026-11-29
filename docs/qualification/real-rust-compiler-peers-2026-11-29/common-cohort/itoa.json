@@ -1,0 +1,750 @@
+{
+  "functions": [
+    {
+      "path": "src/lib.rs",
+      "name": "default",
+      "anchor": [
+        77,
+        7
+      ],
+      "start": 76,
+      "end": 79,
+      "calls": [
+        [
+          78,
+          16
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/lib.rs",
+      "name": "clone",
+      "anchor": [
+        87,
+        7
+      ],
+      "start": 86,
+      "end": 89,
+      "calls": [
+        [
+          88,
+          16
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/lib.rs",
+      "name": "new",
+      "anchor": [
+        97,
+        11
+      ],
+      "start": 93,
+      "end": 100,
+      "calls": [
+        [
+          98,
+          40
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/lib.rs",
+      "name": "format",
+      "anchor": [
+        105,
+        11
+      ],
+      "start": 102,
+      "end": 112,
+      "calls": [
+        [
+          106,
+          46
+        ],
+        [
+          106,
+          33
+        ],
+        [
+          107,
+          23
+        ],
+        [
+          108,
+          18
+        ],
+        [
+          109,
+          27
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/lib.rs",
+      "name": "write",
+      "anchor": [
+        130,
+        11
+      ],
+      "start": 130,
+      "end": 130,
+      "calls": [],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/lib.rs",
+      "name": "divmod100",
+      "anchor": [
+        230,
+        3
+      ],
+      "start": 230,
+      "end": 236,
+      "calls": [],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/lib.rs",
+      "name": "slice_buffer_to_str",
+      "anchor": [
+        246,
+        10
+      ],
+      "start": 238,
+      "end": 252,
+      "calls": [
+        [
+          248,
+          31
+        ],
+        [
+          251,
+          18
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/lib.rs",
+      "name": "fmt",
+      "anchor": [
+        255,
+        7
+      ],
+      "start": 255,
+      "end": 255,
+      "calls": [],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/lib.rs",
+      "name": "fmt",
+      "anchor": [
+        335,
+        7
+      ],
+      "start": 334,
+      "end": 402,
+      "calls": [
+        [
+          339,
+          29
+        ],
+        [
+          340,
+          24
+        ],
+        [
+          344,
+          36
+        ],
+        [
+          349,
+          12
+        ],
+        [
+          352,
+          32
+        ],
+        [
+          357,
+          16
+        ],
+        [
+          370,
+          33
+        ],
+        [
+          372,
+          32
+        ],
+        [
+          372,
+          55
+        ],
+        [
+          373,
+          32
+        ],
+        [
+          373,
+          55
+        ],
+        [
+          374,
+          32
+        ],
+        [
+          374,
+          55
+        ],
+        [
+          375,
+          32
+        ],
+        [
+          375,
+          55
+        ],
+        [
+          383,
+          31
+        ],
+        [
+          386,
+          32
+        ],
+        [
+          386,
+          55
+        ],
+        [
+          387,
+          32
+        ],
+        [
+          387,
+          55
+        ],
+        [
+          398,
+          24
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/lib.rs",
+      "name": "enc_16lsd",
+      "anchor": [
+        407,
+        3
+      ],
+      "start": 406,
+      "end": 437,
+      "calls": [
+        [
+          412,
+          29
+        ],
+        [
+          416,
+          29
+        ],
+        [
+          419,
+          17
+        ],
+        [
+          419,
+          40
+        ],
+        [
+          421,
+          17
+        ],
+        [
+          421,
+          40
+        ],
+        [
+          423,
+          17
+        ],
+        [
+          423,
+          40
+        ],
+        [
+          425,
+          17
+        ],
+        [
+          425,
+          40
+        ],
+        [
+          430,
+          25
+        ],
+        [
+          432,
+          24
+        ],
+        [
+          432,
+          47
+        ],
+        [
+          433,
+          24
+        ],
+        [
+          433,
+          47
+        ],
+        [
+          434,
+          24
+        ],
+        [
+          434,
+          47
+        ],
+        [
+          435,
+          24
+        ],
+        [
+          435,
+          47
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/lib.rs",
+      "name": "div_rem_1e16",
+      "anchor": [
+        449,
+        3
+      ],
+      "start": 448,
+      "end": 465,
+      "calls": [
+        [
+          462,
+          25
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/u128_ext.rs",
+      "name": "mulhi",
+      "anchor": [
+        6,
+        14
+      ],
+      "start": 3,
+      "end": 21,
+      "calls": [
+        [
+          13,
+          23
+        ],
+        [
+          13,
+          42
+        ],
+        [
+          14,
+          18
+        ],
+        [
+          14,
+          37
+        ],
+        [
+          18,
+          23
+        ],
+        [
+          18,
+          42
+        ],
+        [
+          18,
+          61
+        ],
+        [
+          20,
+          10
+        ],
+        [
+          20,
+          29
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    }
+  ],
+  "admitted": [
+    {
+      "path": "src/lib.rs",
+      "name": "new",
+      "anchor": [
+        97,
+        11
+      ],
+      "start": 93,
+      "end": 100,
+      "calls": [
+        [
+          98,
+          40
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [],
+      "labelled_calls": 1
+    },
+    {
+      "path": "src/lib.rs",
+      "name": "slice_buffer_to_str",
+      "anchor": [
+        246,
+        10
+      ],
+      "start": 238,
+      "end": 252,
+      "calls": [
+        [
+          248,
+          31
+        ],
+        [
+          251,
+          18
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [],
+      "labelled_calls": 2
+    },
+    {
+      "path": "src/lib.rs",
+      "name": "fmt",
+      "anchor": [
+        335,
+        7
+      ],
+      "start": 334,
+      "end": 402,
+      "calls": [
+        [
+          339,
+          29
+        ],
+        [
+          340,
+          24
+        ],
+        [
+          344,
+          36
+        ],
+        [
+          349,
+          12
+        ],
+        [
+          352,
+          32
+        ],
+        [
+          357,
+          16
+        ],
+        [
+          370,
+          33
+        ],
+        [
+          372,
+          32
+        ],
+        [
+          372,
+          55
+        ],
+        [
+          373,
+          32
+        ],
+        [
+          373,
+          55
+        ],
+        [
+          374,
+          32
+        ],
+        [
+          374,
+          55
+        ],
+        [
+          375,
+          32
+        ],
+        [
+          375,
+          55
+        ],
+        [
+          383,
+          31
+        ],
+        [
+          386,
+          32
+        ],
+        [
+          386,
+          55
+        ],
+        [
+          387,
+          32
+        ],
+        [
+          387,
+          55
+        ],
+        [
+          398,
+          24
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [
+        [
+          "src/lib.rs",
+          230,
+          3
+        ],
+        [
+          "src/lib.rs",
+          407,
+          3
+        ],
+        [
+          "src/lib.rs",
+          449,
+          3
+        ]
+      ],
+      "labelled_calls": 21
+    },
+    {
+      "path": "src/lib.rs",
+      "name": "enc_16lsd",
+      "anchor": [
+        407,
+        3
+      ],
+      "start": 406,
+      "end": 437,
+      "calls": [
+        [
+          412,
+          29
+        ],
+        [
+          416,
+          29
+        ],
+        [
+          419,
+          17
+        ],
+        [
+          419,
+          40
+        ],
+        [
+          421,
+          17
+        ],
+        [
+          421,
+          40
+        ],
+        [
+          423,
+          17
+        ],
+        [
+          423,
+          40
+        ],
+        [
+          425,
+          17
+        ],
+        [
+          425,
+          40
+        ],
+        [
+          430,
+          25
+        ],
+        [
+          432,
+          24
+        ],
+        [
+          432,
+          47
+        ],
+        [
+          433,
+          24
+        ],
+        [
+          433,
+          47
+        ],
+        [
+          434,
+          24
+        ],
+        [
+          434,
+          47
+        ],
+        [
+          435,
+          24
+        ],
+        [
+          435,
+          47
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [
+        [
+          "src/lib.rs",
+          230,
+          3
+        ]
+      ],
+      "labelled_calls": 19
+    },
+    {
+      "path": "src/lib.rs",
+      "name": "div_rem_1e16",
+      "anchor": [
+        449,
+        3
+      ],
+      "start": 448,
+      "end": 465,
+      "calls": [
+        [
+          462,
+          25
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [
+        [
+          "src/u128_ext.rs",
+          6,
+          14
+        ]
+      ],
+      "labelled_calls": 1
+    },
+    {
+      "path": "src/u128_ext.rs",
+      "name": "mulhi",
+      "anchor": [
+        6,
+        14
+      ],
+      "start": 3,
+      "end": 21,
+      "calls": [
+        [
+          13,
+          23
+        ],
+        [
+          13,
+          42
+        ],
+        [
+          14,
+          18
+        ],
+        [
+          14,
+          37
+        ],
+        [
+          18,
+          23
+        ],
+        [
+          18,
+          42
+        ],
+        [
+          18,
+          61
+        ],
+        [
+          20,
+          10
+        ],
+        [
+          20,
+          29
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [],
+      "labelled_calls": 9
+    }
+  ],
+  "excluded": {
+    "unlabelled_call": 3
+  }
+}

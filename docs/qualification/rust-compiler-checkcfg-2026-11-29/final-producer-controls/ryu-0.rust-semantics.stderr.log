@@ -1,0 +1,5 @@
+2026-11-29T18:08:05.962308+04:00  WARN notify error: No path was found. about ["/Users/themoretheless/Library/Application Support/rust-analyzer/rust-analyzer.toml"]
+2026-11-29T18:08:20.939358+04:00  WARN overly long loop turn took 114.785333ms:
+(event handling took 53.166µs): Request(Request { id: RequestId(I32(77)), method: "textDocument/definition", params: Object {"textDocument": Object {"uri": String("file:///private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-rust-compiler-7d6ghvw8/src/buffer/mod.rs")}, "position": Object {"line": Number(119), "character": Number(8)}} })
+(cancellation took None)
+                (garbage collection took None)

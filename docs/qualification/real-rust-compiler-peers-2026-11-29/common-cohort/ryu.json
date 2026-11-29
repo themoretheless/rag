@@ -1,0 +1,2684 @@
+{
+  "functions": [
+    {
+      "path": "build.rs",
+      "name": "main",
+      "anchor": [
+        0,
+        3
+      ],
+      "start": 0,
+      "end": 7,
+      "calls": [],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "new",
+      "anchor": [
+        28,
+        11
+      ],
+      "start": 24,
+      "end": 31,
+      "calls": [
+        [
+          29,
+          40
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "format",
+      "anchor": [
+        46,
+        11
+      ],
+      "start": 33,
+      "end": 52,
+      "calls": [
+        [
+          47,
+          13
+        ],
+        [
+          48,
+          14
+        ],
+        [
+          50,
+          17
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "format_finite",
+      "anchor": [
+        71,
+        11
+      ],
+      "start": 54,
+      "end": 78,
+      "calls": [
+        [
+          73,
+          22
+        ],
+        [
+          73,
+          66
+        ],
+        [
+          73,
+          53
+        ],
+        [
+          75,
+          31
+        ],
+        [
+          75,
+          66
+        ],
+        [
+          75,
+          57
+        ],
+        [
+          76,
+          17
+        ]
+      ],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "clone",
+      "anchor": [
+        86,
+        7
+      ],
+      "start": 85,
+      "end": 88,
+      "calls": [
+        [
+          87,
+          16
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "default",
+      "anchor": [
+        94,
+        7
+      ],
+      "start": 92,
+      "end": 96,
+      "calls": [
+        [
+          95,
+          16
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "is_nonfinite",
+      "anchor": [
+        109,
+        7
+      ],
+      "start": 109,
+      "end": 109,
+      "calls": [],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "format_nonfinite",
+      "anchor": [
+        110,
+        7
+      ],
+      "start": 110,
+      "end": 110,
+      "calls": [],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "write_to_ryu_buffer",
+      "anchor": [
+        111,
+        14
+      ],
+      "start": 111,
+      "end": 111,
+      "calls": [],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "is_nonfinite",
+      "anchor": [
+        116,
+        7
+      ],
+      "start": 115,
+      "end": 120,
+      "calls": [
+        [
+          118,
+          24
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "format_nonfinite",
+      "anchor": [
+        124,
+        7
+      ],
+      "start": 122,
+      "end": 135,
+      "calls": [
+        [
+          127,
+          24
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "write_to_ryu_buffer",
+      "anchor": [
+        138,
+        14
+      ],
+      "start": 137,
+      "end": 140,
+      "calls": [
+        [
+          139,
+          13
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "is_nonfinite",
+      "anchor": [
+        145,
+        7
+      ],
+      "start": 144,
+      "end": 149,
+      "calls": [
+        [
+          147,
+          24
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "format_nonfinite",
+      "anchor": [
+        153,
+        7
+      ],
+      "start": 151,
+      "end": 164,
+      "calls": [
+        [
+          156,
+          24
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "write_to_ryu_buffer",
+      "anchor": [
+        167,
+        14
+      ],
+      "start": 166,
+      "end": 169,
+      "calls": [
+        [
+          168,
+          13
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/common.rs",
+      "name": "decimal_length9",
+      "anchor": [
+        23,
+        7
+      ],
+      "start": 22,
+      "end": 47,
+      "calls": [],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/common.rs",
+      "name": "log2_pow5",
+      "anchor": [
+        52,
+        7
+      ],
+      "start": 50,
+      "end": 59,
+      "calls": [],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/common.rs",
+      "name": "pow5bits",
+      "anchor": [
+        63,
+        7
+      ],
+      "start": 62,
+      "end": 70,
+      "calls": [],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/common.rs",
+      "name": "ceil_log2_pow5",
+      "anchor": [
+        74,
+        7
+      ],
+      "start": 72,
+      "end": 76,
+      "calls": [
+        [
+          75,
+          4
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/common.rs",
+      "name": "log10_pow2",
+      "anchor": [
+        80,
+        7
+      ],
+      "start": 79,
+      "end": 85,
+      "calls": [],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/common.rs",
+      "name": "log10_pow5",
+      "anchor": [
+        89,
+        7
+      ],
+      "start": 88,
+      "end": 94,
+      "calls": [],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/d2s.rs",
+      "name": "decimal_length17",
+      "anchor": [
+        37,
+        7
+      ],
+      "start": 36,
+      "end": 79,
+      "calls": [],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/d2s.rs",
+      "name": "d2d",
+      "anchor": [
+        90,
+        7
+      ],
+      "start": 89,
+      "end": 301,
+      "calls": [
+        [
+          118,
+          55
+        ],
+        [
+          119,
+          55
+        ],
+        [
+          126,
+          16
+        ],
+        [
+          128,
+          43
+        ],
+        [
+          131,
+          12
+        ],
+        [
+          134,
+          17
+        ],
+        [
+          138,
+          42
+        ],
+        [
+          141,
+          26
+        ],
+        [
+          142,
+          26
+        ],
+        [
+          146,
+          32
+        ],
+        [
+          147,
+          32
+        ],
+        [
+          152,
+          38
+        ],
+        [
+          152,
+          56
+        ],
+        [
+          152,
+          69
+        ],
+        [
+          154,
+          39
+        ],
+        [
+          159,
+          39
+        ],
+        [
+          162,
+          22
+        ],
+        [
+          167,
+          16
+        ],
+        [
+          170,
+          16
+        ],
+        [
+          173,
+          12
+        ],
+        [
+          176,
+          17
+        ],
+        [
+          180,
+          38
+        ],
+        [
+          183,
+          26
+        ],
+        [
+          184,
+          26
+        ],
+        [
+          188,
+          32
+        ],
+        [
+          189,
+          32
+        ],
+        [
+          207,
+          35
+        ],
+        [
+          218,
+          27
+        ],
+        [
+          219,
+          27
+        ],
+        [
+          223,
+          39
+        ],
+        [
+          223,
+          58
+        ],
+        [
+          224,
+          27
+        ],
+        [
+          225,
+          39
+        ],
+        [
+          225,
+          58
+        ],
+        [
+          236,
+          31
+        ],
+        [
+          237,
+          43
+        ],
+        [
+          237,
+          62
+        ],
+        [
+          241,
+          31
+        ],
+        [
+          242,
+          31
+        ],
+        [
+          243,
+          43
+        ],
+        [
+          243,
+          62
+        ],
+        [
+          262,
+          24
+        ],
+        [
+          263,
+          24
+        ],
+        [
+          266,
+          28
+        ],
+        [
+          267,
+          40
+        ],
+        [
+          267,
+          60
+        ],
+        [
+          279,
+          27
+        ],
+        [
+          280,
+          27
+        ],
+        [
+          284,
+          27
+        ],
+        [
+          285,
+          39
+        ],
+        [
+          285,
+          58
+        ]
+      ],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/d2s_intrinsics.rs",
+      "name": "div5",
+      "anchor": [
+        23,
+        7
+      ],
+      "start": 22,
+      "end": 25,
+      "calls": [],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/d2s_intrinsics.rs",
+      "name": "div10",
+      "anchor": [
+        28,
+        7
+      ],
+      "start": 27,
+      "end": 30,
+      "calls": [],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/d2s_intrinsics.rs",
+      "name": "div100",
+      "anchor": [
+        33,
+        7
+      ],
+      "start": 32,
+      "end": 35,
+      "calls": [],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/d2s_intrinsics.rs",
+      "name": "pow5_factor",
+      "anchor": [
+        38,
+        14
+      ],
+      "start": 37,
+      "end": 51,
+      "calls": [
+        [
+          44,
+          22
+        ]
+      ],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/d2s_intrinsics.rs",
+      "name": "multiple_of_power_of_5",
+      "anchor": [
+        55,
+        7
+      ],
+      "start": 54,
+      "end": 58,
+      "calls": [
+        [
+          57,
+          4
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/d2s_intrinsics.rs",
+      "name": "multiple_of_power_of_2",
+      "anchor": [
+        62,
+        7
+      ],
+      "start": 61,
+      "end": 67,
+      "calls": [],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/d2s_intrinsics.rs",
+      "name": "mul_shift_64",
+      "anchor": [
+        70,
+        7
+      ],
+      "start": 69,
+      "end": 74,
+      "calls": [],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/d2s_intrinsics.rs",
+      "name": "mul_shift_all_64",
+      "anchor": [
+        77,
+        14
+      ],
+      "start": 76,
+      "end": 88,
+      "calls": [
+        [
+          85,
+          9
+        ],
+        [
+          85,
+          19
+        ],
+        [
+          86,
+          9
+        ],
+        [
+          86,
+          19
+        ],
+        [
+          87,
+          4
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/d2s_small_table.rs",
+      "name": "compute_pow5",
+      "anchor": [
+        99,
+        14
+      ],
+      "start": 98,
+      "end": 118,
+      "calls": [
+        [
+          100,
+          37
+        ],
+        [
+          101,
+          41
+        ],
+        [
+          104,
+          34
+        ],
+        [
+          109,
+          31
+        ],
+        [
+          112,
+          16
+        ],
+        [
+          112,
+          37
+        ],
+        [
+          116,
+          26
+        ]
+      ],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/d2s_small_table.rs",
+      "name": "compute_inv_pow5",
+      "anchor": [
+        122,
+        14
+      ],
+      "start": 121,
+      "end": 141,
+      "calls": [
+        [
+          123,
+          38
+        ],
+        [
+          123,
+          76
+        ],
+        [
+          124,
+          41
+        ],
+        [
+          127,
+          38
+        ],
+        [
+          132,
+          31
+        ],
+        [
+          135,
+          16
+        ],
+        [
+          135,
+          41
+        ],
+        [
+          139,
+          30
+        ]
+      ],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/f2s.rs",
+      "name": "f2d",
+      "anchor": [
+        39,
+        7
+      ],
+      "start": 38,
+      "end": 176,
+      "calls": [
+        [
+          71,
+          16
+        ],
+        [
+          73,
+          42
+        ],
+        [
+          75,
+          13
+        ],
+        [
+          76,
+          13
+        ],
+        [
+          77,
+          13
+        ],
+        [
+          82,
+          46
+        ],
+        [
+          84,
+          17
+        ],
+        [
+          90,
+          39
+        ],
+        [
+          92,
+          39
+        ],
+        [
+          94,
+          22
+        ],
+        [
+          98,
+          16
+        ],
+        [
+          101,
+          16
+        ],
+        [
+          103,
+          13
+        ],
+        [
+          104,
+          13
+        ],
+        [
+          105,
+          13
+        ],
+        [
+          107,
+          32
+        ],
+        [
+          108,
+          34
+        ],
+        [
+          123,
+          35
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/f2s_intrinsics.rs",
+      "name": "pow5factor_32",
+      "anchor": [
+        26,
+        3
+      ],
+      "start": 25,
+      "end": 39,
+      "calls": [],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/f2s_intrinsics.rs",
+      "name": "multiple_of_power_of_5_32",
+      "anchor": [
+        43,
+        7
+      ],
+      "start": 42,
+      "end": 45,
+      "calls": [
+        [
+          44,
+          4
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/f2s_intrinsics.rs",
+      "name": "multiple_of_power_of_2_32",
+      "anchor": [
+        49,
+        7
+      ],
+      "start": 48,
+      "end": 52,
+      "calls": [],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/f2s_intrinsics.rs",
+      "name": "mul_shift_32",
+      "anchor": [
+        57,
+        3
+      ],
+      "start": 56,
+      "end": 71,
+      "calls": [],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/f2s_intrinsics.rs",
+      "name": "mul_pow5_inv_div_pow2",
+      "anchor": [
+        74,
+        7
+      ],
+      "start": 73,
+      "end": 97,
+      "calls": [
+        [
+          82,
+          33
+        ],
+        [
+          83,
+          8
+        ],
+        [
+          90,
+          12
+        ],
+        [
+          92,
+          43
+        ]
+      ],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/f2s_intrinsics.rs",
+      "name": "mul_pow5_div_pow2",
+      "anchor": [
+        100,
+        7
+      ],
+      "start": 99,
+      "end": 112,
+      "calls": [
+        [
+          103,
+          33
+        ],
+        [
+          104,
+          8
+        ],
+        [
+          110,
+          17
+        ],
+        [
+          110,
+          56
+        ]
+      ],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/parse.rs",
+      "name": "fmt",
+      "anchor": [
+        10,
+        7
+      ],
+      "start": 10,
+      "end": 17,
+      "calls": [
+        [
+          16,
+          18
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/pretty/exponent.rs",
+      "name": "write_exponent3",
+      "anchor": [
+        4,
+        14
+      ],
+      "start": 3,
+      "end": 27,
+      "calls": [
+        [
+          8,
+          24
+        ],
+        [
+          16,
+          37
+        ],
+        [
+          16,
+          28
+        ],
+        [
+          17,
+          13
+        ],
+        [
+          17,
+          43
+        ],
+        [
+          20,
+          37
+        ],
+        [
+          20,
+          28
+        ],
+        [
+          21,
+          13
+        ]
+      ],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/pretty/exponent.rs",
+      "name": "write_exponent2",
+      "anchor": [
+        30,
+        14
+      ],
+      "start": 29,
+      "end": 47,
+      "calls": [
+        [
+          34,
+          24
+        ],
+        [
+          40,
+          37
+        ],
+        [
+          40,
+          28
+        ],
+        [
+          41,
+          13
+        ]
+      ],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/pretty/mantissa.rs",
+      "name": "write_mantissa_long",
+      "anchor": [
+        4,
+        14
+      ],
+      "start": 3,
+      "end": 24,
+      "calls": [
+        [
+          17,
+          13
+        ],
+        [
+          17,
+          54
+        ],
+        [
+          17,
+          45
+        ],
+        [
+          17,
+          82
+        ],
+        [
+          18,
+          13
+        ],
+        [
+          18,
+          54
+        ],
+        [
+          18,
+          45
+        ],
+        [
+          18,
+          82
+        ],
+        [
+          19,
+          13
+        ],
+        [
+          19,
+          54
+        ],
+        [
+          19,
+          45
+        ],
+        [
+          19,
+          82
+        ],
+        [
+          20,
+          13
+        ],
+        [
+          20,
+          54
+        ],
+        [
+          20,
+          45
+        ],
+        [
+          20,
+          82
+        ],
+        [
+          21,
+          24
+        ],
+        [
+          23,
+          4
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/pretty/mantissa.rs",
+      "name": "write_mantissa",
+      "anchor": [
+        27,
+        14
+      ],
+      "start": 26,
+      "end": 49,
+      "calls": [
+        [
+          33,
+          13
+        ],
+        [
+          33,
+          54
+        ],
+        [
+          33,
+          45
+        ],
+        [
+          33,
+          82
+        ],
+        [
+          34,
+          13
+        ],
+        [
+          34,
+          54
+        ],
+        [
+          34,
+          45
+        ],
+        [
+          34,
+          82
+        ],
+        [
+          35,
+          24
+        ],
+        [
+          40,
+          13
+        ],
+        [
+          40,
+          54
+        ],
+        [
+          40,
+          45
+        ],
+        [
+          40,
+          81
+        ],
+        [
+          41,
+          24
+        ],
+        [
+          45,
+          13
+        ],
+        [
+          45,
+          54
+        ],
+        [
+          45,
+          45
+        ],
+        [
+          45,
+          81
+        ],
+        [
+          47,
+          16
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/pretty/mod.rs",
+      "name": "format64",
+      "anchor": [
+        51,
+        14
+      ],
+      "start": 12,
+      "end": 117,
+      "calls": [
+        [
+          52,
+          17
+        ],
+        [
+          65,
+          13
+        ],
+        [
+          65,
+          40
+        ],
+        [
+          65,
+          57
+        ],
+        [
+          69,
+          12
+        ],
+        [
+          71,
+          22
+        ],
+        [
+          78,
+          8
+        ],
+        [
+          78,
+          47
+        ],
+        [
+          80,
+          20
+        ],
+        [
+          82,
+          16
+        ],
+        [
+          83,
+          16
+        ],
+        [
+          87,
+          8
+        ],
+        [
+          87,
+          47
+        ],
+        [
+          88,
+          13
+        ],
+        [
+          88,
+          25
+        ],
+        [
+          88,
+          51
+        ],
+        [
+          89,
+          16
+        ],
+        [
+          93,
+          16
+        ],
+        [
+          94,
+          16
+        ],
+        [
+          97,
+          20
+        ],
+        [
+          99,
+          8
+        ],
+        [
+          99,
+          47
+        ],
+        [
+          103,
+          16
+        ],
+        [
+          104,
+          16
+        ],
+        [
+          105,
+          29
+        ],
+        [
+          105,
+          60
+        ],
+        [
+          108,
+          8
+        ],
+        [
+          108,
+          47
+        ],
+        [
+          109,
+          16
+        ],
+        [
+          109,
+          40
+        ],
+        [
+          110,
+          16
+        ],
+        [
+          111,
+          16
+        ],
+        [
+          115,
+          14
+        ],
+        [
+          115,
+          45
+        ]
+      ],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/pretty/mod.rs",
+      "name": "format32",
+      "anchor": [
+        158,
+        14
+      ],
+      "start": 119,
+      "end": 223,
+      "calls": [
+        [
+          159,
+          17
+        ],
+        [
+          171,
+          13
+        ],
+        [
+          171,
+          40
+        ],
+        [
+          171,
+          57
+        ],
+        [
+          175,
+          12
+        ],
+        [
+          177,
+          25
+        ],
+        [
+          184,
+          8
+        ],
+        [
+          184,
+          42
+        ],
+        [
+          186,
+          20
+        ],
+        [
+          188,
+          16
+        ],
+        [
+          189,
+          16
+        ],
+        [
+          193,
+          8
+        ],
+        [
+          193,
+          42
+        ],
+        [
+          194,
+          13
+        ],
+        [
+          194,
+          25
+        ],
+        [
+          194,
+          51
+        ],
+        [
+          195,
+          16
+        ],
+        [
+          199,
+          16
+        ],
+        [
+          200,
+          16
+        ],
+        [
+          203,
+          20
+        ],
+        [
+          205,
+          8
+        ],
+        [
+          205,
+          42
+        ],
+        [
+          209,
+          16
+        ],
+        [
+          210,
+          16
+        ],
+        [
+          211,
+          29
+        ],
+        [
+          211,
+          60
+        ],
+        [
+          214,
+          8
+        ],
+        [
+          214,
+          42
+        ],
+        [
+          215,
+          16
+        ],
+        [
+          215,
+          40
+        ],
+        [
+          216,
+          16
+        ],
+        [
+          217,
+          16
+        ],
+        [
+          221,
+          14
+        ],
+        [
+          221,
+          45
+        ]
+      ],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/s2d.rs",
+      "name": "floor_log2",
+      "anchor": [
+        9,
+        3
+      ],
+      "start": 9,
+      "end": 11,
+      "calls": [
+        [
+          10,
+          11
+        ],
+        [
+          10,
+          30
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/s2d.rs",
+      "name": "s2d",
+      "anchor": [
+        14,
+        7
+      ],
+      "start": 13,
+      "end": 216,
+      "calls": [
+        [
+          15,
+          21
+        ],
+        [
+          17,
+          15
+        ],
+        [
+          30,
+          24
+        ],
+        [
+          35,
+          38
+        ],
+        [
+          35,
+          31
+        ],
+        [
+          38,
+          23
+        ],
+        [
+          48,
+          19
+        ],
+        [
+          57,
+          38
+        ],
+        [
+          60,
+          21
+        ],
+        [
+          68,
+          42
+        ],
+        [
+          68,
+          35
+        ],
+        [
+          70,
+          23
+        ],
+        [
+          74,
+          23
+        ],
+        [
+          85,
+          15
+        ],
+        [
+          96,
+          15
+        ],
+        [
+          103,
+          15
+        ],
+        [
+          103,
+          23
+        ],
+        [
+          109,
+          15
+        ],
+        [
+          109,
+          23
+        ],
+        [
+          131,
+          13
+        ],
+        [
+          130,
+          13
+        ],
+        [
+          129,
+          13
+        ],
+        [
+          128,
+          13
+        ],
+        [
+          130,
+          26
+        ],
+        [
+          138,
+          13
+        ],
+        [
+          137,
+          13
+        ],
+        [
+          136,
+          13
+        ],
+        [
+          137,
+          26
+        ],
+        [
+          141,
+          13
+        ],
+        [
+          143,
+          44
+        ],
+        [
+          154,
+          41
+        ],
+        [
+          159,
+          13
+        ],
+        [
+          158,
+          13
+        ],
+        [
+          157,
+          13
+        ],
+        [
+          156,
+          13
+        ],
+        [
+          158,
+          26
+        ],
+        [
+          164,
+          13
+        ],
+        [
+          163,
+          13
+        ],
+        [
+          162,
+          13
+        ],
+        [
+          161,
+          13
+        ],
+        [
+          162,
+          26
+        ],
+        [
+          166,
+          13
+        ],
+        [
+          168,
+          48
+        ],
+        [
+          171,
+          25
+        ],
+        [
+          175,
+          27
+        ],
+        [
+          175,
+          69
+        ],
+        [
+          181,
+          15
+        ],
+        [
+          181,
+          23
+        ],
+        [
+          190,
+          9
+        ],
+        [
+          189,
+          9
+        ],
+        [
+          188,
+          9
+        ],
+        [
+          204,
+          36
+        ],
+        [
+          215,
+          4
+        ],
+        [
+          215,
+          12
+        ]
+      ],
+      "macros": true,
+      "unsupported": false
+    },
+    {
+      "path": "src/s2f.rs",
+      "name": "floor_log2",
+      "anchor": [
+        11,
+        3
+      ],
+      "start": 11,
+      "end": 13,
+      "calls": [
+        [
+          12,
+          11
+        ],
+        [
+          12,
+          30
+        ]
+      ],
+      "macros": false,
+      "unsupported": false
+    },
+    {
+      "path": "src/s2f.rs",
+      "name": "s2f",
+      "anchor": [
+        16,
+        7
+      ],
+      "start": 15,
+      "end": 228,
+      "calls": [
+        [
+          17,
+          21
+        ],
+        [
+          19,
+          15
+        ],
+        [
+          32,
+          24
+        ],
+        [
+          37,
+          38
+        ],
+        [
+          37,
+          31
+        ],
+        [
+          40,
+          23
+        ],
+        [
+          50,
+          19
+        ],
+        [
+          59,
+          38
+        ],
+        [
+          62,
+          21
+        ],
+        [
+          70,
+          42
+        ],
+        [
+          70,
+          35
+        ],
+        [
+          72,
+          23
+        ],
+        [
+          76,
+          23
+        ],
+        [
+          87,
+          15
+        ],
+        [
+          98,
+          15
+        ],
+        [
+          105,
+          15
+        ],
+        [
+          105,
+          23
+        ],
+        [
+          111,
+          15
+        ],
+        [
+          111,
+          23
+        ],
+        [
+          133,
+          13
+        ],
+        [
+          132,
+          13
+        ],
+        [
+          131,
+          13
+        ],
+        [
+          130,
+          13
+        ],
+        [
+          132,
+          26
+        ],
+        [
+          140,
+          13
+        ],
+        [
+          139,
+          13
+        ],
+        [
+          138,
+          13
+        ],
+        [
+          139,
+          26
+        ],
+        [
+          142,
+          13
+        ],
+        [
+          151,
+          41
+        ],
+        [
+          156,
+          13
+        ],
+        [
+          155,
+          13
+        ],
+        [
+          154,
+          13
+        ],
+        [
+          153,
+          13
+        ],
+        [
+          155,
+          26
+        ],
+        [
+          163,
+          13
+        ],
+        [
+          162,
+          13
+        ],
+        [
+          161,
+          13
+        ],
+        [
+          160,
+          13
+        ],
+        [
+          161,
+          26
+        ],
+        [
+          164,
+          13
+        ],
+        [
+          178,
+          33
+        ],
+        [
+          179,
+          15
+        ],
+        [
+          183,
+          27
+        ],
+        [
+          183,
+          68
+        ],
+        [
+          190,
+          15
+        ],
+        [
+          190,
+          23
+        ],
+        [
+          199,
+          9
+        ],
+        [
+          198,
+          9
+        ],
+        [
+          197,
+          9
+        ],
+        [
+          213,
+          36
+        ],
+        [
+          227,
+          4
+        ],
+        [
+          227,
+          12
+        ]
+      ],
+      "macros": true,
+      "unsupported": false
+    }
+  ],
+  "admitted": [
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "new",
+      "anchor": [
+        28,
+        11
+      ],
+      "start": 24,
+      "end": 31,
+      "calls": [
+        [
+          29,
+          40
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [],
+      "labelled_calls": 1
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "is_nonfinite",
+      "anchor": [
+        116,
+        7
+      ],
+      "start": 115,
+      "end": 120,
+      "calls": [
+        [
+          118,
+          24
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [],
+      "labelled_calls": 1
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "format_nonfinite",
+      "anchor": [
+        124,
+        7
+      ],
+      "start": 122,
+      "end": 135,
+      "calls": [
+        [
+          127,
+          24
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [],
+      "labelled_calls": 1
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "write_to_ryu_buffer",
+      "anchor": [
+        138,
+        14
+      ],
+      "start": 137,
+      "end": 140,
+      "calls": [
+        [
+          139,
+          13
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [
+        [
+          "src/pretty/mod.rs",
+          158,
+          14
+        ]
+      ],
+      "labelled_calls": 1
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "is_nonfinite",
+      "anchor": [
+        145,
+        7
+      ],
+      "start": 144,
+      "end": 149,
+      "calls": [
+        [
+          147,
+          24
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [],
+      "labelled_calls": 1
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "format_nonfinite",
+      "anchor": [
+        153,
+        7
+      ],
+      "start": 151,
+      "end": 164,
+      "calls": [
+        [
+          156,
+          24
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [],
+      "labelled_calls": 1
+    },
+    {
+      "path": "src/buffer/mod.rs",
+      "name": "write_to_ryu_buffer",
+      "anchor": [
+        167,
+        14
+      ],
+      "start": 166,
+      "end": 169,
+      "calls": [
+        [
+          168,
+          13
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [
+        [
+          "src/pretty/mod.rs",
+          51,
+          14
+        ]
+      ],
+      "labelled_calls": 1
+    },
+    {
+      "path": "src/common.rs",
+      "name": "ceil_log2_pow5",
+      "anchor": [
+        74,
+        7
+      ],
+      "start": 72,
+      "end": 76,
+      "calls": [
+        [
+          75,
+          4
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [
+        [
+          "src/common.rs",
+          52,
+          7
+        ]
+      ],
+      "labelled_calls": 1
+    },
+    {
+      "path": "src/d2s_intrinsics.rs",
+      "name": "multiple_of_power_of_5",
+      "anchor": [
+        55,
+        7
+      ],
+      "start": 54,
+      "end": 58,
+      "calls": [
+        [
+          57,
+          4
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [
+        [
+          "src/d2s_intrinsics.rs",
+          38,
+          14
+        ]
+      ],
+      "labelled_calls": 1
+    },
+    {
+      "path": "src/d2s_intrinsics.rs",
+      "name": "mul_shift_all_64",
+      "anchor": [
+        77,
+        14
+      ],
+      "start": 76,
+      "end": 88,
+      "calls": [
+        [
+          85,
+          9
+        ],
+        [
+          85,
+          19
+        ],
+        [
+          86,
+          9
+        ],
+        [
+          86,
+          19
+        ],
+        [
+          87,
+          4
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [
+        [
+          "src/d2s_intrinsics.rs",
+          70,
+          7
+        ]
+      ],
+      "labelled_calls": 5
+    },
+    {
+      "path": "src/f2s.rs",
+      "name": "f2d",
+      "anchor": [
+        39,
+        7
+      ],
+      "start": 38,
+      "end": 176,
+      "calls": [
+        [
+          71,
+          16
+        ],
+        [
+          73,
+          42
+        ],
+        [
+          75,
+          13
+        ],
+        [
+          76,
+          13
+        ],
+        [
+          77,
+          13
+        ],
+        [
+          82,
+          46
+        ],
+        [
+          84,
+          17
+        ],
+        [
+          90,
+          39
+        ],
+        [
+          92,
+          39
+        ],
+        [
+          94,
+          22
+        ],
+        [
+          98,
+          16
+        ],
+        [
+          101,
+          16
+        ],
+        [
+          103,
+          13
+        ],
+        [
+          104,
+          13
+        ],
+        [
+          105,
+          13
+        ],
+        [
+          107,
+          32
+        ],
+        [
+          108,
+          34
+        ],
+        [
+          123,
+          35
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [
+        [
+          "src/common.rs",
+          63,
+          7
+        ],
+        [
+          "src/common.rs",
+          80,
+          7
+        ],
+        [
+          "src/common.rs",
+          89,
+          7
+        ],
+        [
+          "src/f2s_intrinsics.rs",
+          43,
+          7
+        ],
+        [
+          "src/f2s_intrinsics.rs",
+          49,
+          7
+        ],
+        [
+          "src/f2s_intrinsics.rs",
+          74,
+          7
+        ],
+        [
+          "src/f2s_intrinsics.rs",
+          100,
+          7
+        ]
+      ],
+      "labelled_calls": 18
+    },
+    {
+      "path": "src/f2s_intrinsics.rs",
+      "name": "multiple_of_power_of_5_32",
+      "anchor": [
+        43,
+        7
+      ],
+      "start": 42,
+      "end": 45,
+      "calls": [
+        [
+          44,
+          4
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [
+        [
+          "src/f2s_intrinsics.rs",
+          26,
+          3
+        ]
+      ],
+      "labelled_calls": 1
+    },
+    {
+      "path": "src/pretty/mantissa.rs",
+      "name": "write_mantissa_long",
+      "anchor": [
+        4,
+        14
+      ],
+      "start": 3,
+      "end": 24,
+      "calls": [
+        [
+          17,
+          13
+        ],
+        [
+          17,
+          54
+        ],
+        [
+          17,
+          45
+        ],
+        [
+          17,
+          82
+        ],
+        [
+          18,
+          13
+        ],
+        [
+          18,
+          54
+        ],
+        [
+          18,
+          45
+        ],
+        [
+          18,
+          82
+        ],
+        [
+          19,
+          13
+        ],
+        [
+          19,
+          54
+        ],
+        [
+          19,
+          45
+        ],
+        [
+          19,
+          82
+        ],
+        [
+          20,
+          13
+        ],
+        [
+          20,
+          54
+        ],
+        [
+          20,
+          45
+        ],
+        [
+          20,
+          82
+        ],
+        [
+          21,
+          24
+        ],
+        [
+          23,
+          4
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [
+        [
+          "src/pretty/mantissa.rs",
+          27,
+          14
+        ]
+      ],
+      "labelled_calls": 18
+    },
+    {
+      "path": "src/pretty/mantissa.rs",
+      "name": "write_mantissa",
+      "anchor": [
+        27,
+        14
+      ],
+      "start": 26,
+      "end": 49,
+      "calls": [
+        [
+          33,
+          13
+        ],
+        [
+          33,
+          54
+        ],
+        [
+          33,
+          45
+        ],
+        [
+          33,
+          82
+        ],
+        [
+          34,
+          13
+        ],
+        [
+          34,
+          54
+        ],
+        [
+          34,
+          45
+        ],
+        [
+          34,
+          82
+        ],
+        [
+          35,
+          24
+        ],
+        [
+          40,
+          13
+        ],
+        [
+          40,
+          54
+        ],
+        [
+          40,
+          45
+        ],
+        [
+          40,
+          81
+        ],
+        [
+          41,
+          24
+        ],
+        [
+          45,
+          13
+        ],
+        [
+          45,
+          54
+        ],
+        [
+          45,
+          45
+        ],
+        [
+          45,
+          81
+        ],
+        [
+          47,
+          16
+        ]
+      ],
+      "macros": false,
+      "unsupported": false,
+      "expected": [],
+      "labelled_calls": 19
+    }
+  ],
+  "excluded": {
+    "unlabelled_call": 6,
+    "macro_body": 13
+  }
+}

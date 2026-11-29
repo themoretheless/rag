@@ -110,6 +110,7 @@ pub(super) fn publish(
         previous.as_ref().and_then(|v| v.get("resolution_cache")),
         force_full,
     )?;
+    let compiler = rust_compiler::apply(&symbols, &indexed, &mut resolved.edges, false);
     if unchanged {
         let mut old = previous.as_ref().unwrap()["references"]
             .as_array()
@@ -145,7 +146,8 @@ pub(super) fn publish(
         .collect();
     let graph = serde_json::json!({"python_names_format":5,"php_names_format":1,"php_inheritance_format":1,"php_traits_format":1,"client_endpoints_format":1,"translation_keys_format":1,"translation_keys":translation_keys::snapshot(&indexed),"powershell_syntax_format":1,"perl_syntax_format":1,"csharp_syntax_format":1,"ruby_syntax_format":1,"inline_style_resources_format":1,"responsive_resources_format":1,"file_resource_targets":targets,"file_resources":file_resources::edges_with_targets(&indexed,&targets),"file_imports":file_imports::edges(&indexed),"references":references,"calls":calls,"inheritance":inheritance::edges(&symbols,&indexed),"overrides":inheritance::overrides(&symbols,&indexed),"entrypoints":analysis::entrypoints(&symbols,&indexed),"sql":sql::snapshot(&indexed),"rust_build_contexts":configured.contexts,"format_version":INDEX_FORMAT_VERSION});
     let mut graph = graph;
-    graph["data_flow_format"] = serde_json::json!(7);
+    graph["rust_compiler"] = compiler;
+    graph["data_flow_format"] = serde_json::json!(10);
     graph["data_flow"] = serde_json::to_value(super::data_flow::snapshot(&indexed))?;
     graph["phpunit_tests_format"] = serde_json::json!(2);
     graph["resolution_cache"] = resolved.cache;
@@ -362,7 +364,7 @@ fn edges(r: &impl LinReader, rev: i64, files: &[File]) -> Result<BTreeSet<String
     }
     Ok(out)
 }
-fn frozen_graph(r: &impl LinReader, rev: i64) -> Result<serde_json::Value> {
+pub(super) fn frozen_graph(r: &impl LinReader, rev: i64) -> Result<serde_json::Value> {
     let row = r
         .get_by_id("code_index_revisions", &rev.to_string())?
         .ok_or_else(|| AppError::not_found(format!("unknown index revision {rev}")))?;

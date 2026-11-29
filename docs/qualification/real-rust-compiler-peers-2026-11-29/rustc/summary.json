@@ -1,0 +1,69 @@
+{
+  "runs": [
+    {
+      "repo": "itoa",
+      "command": [
+        "cargo",
+        "+nightly",
+        "check",
+        "--offline",
+        "--lib",
+        "--manifest-path",
+        "/tmp/rag-real-comparison-20261129/rustc-checks/itoa/Cargo.toml",
+        "--target",
+        "aarch64-apple-darwin",
+        "--target-dir",
+        "/tmp/rag-real-comparison-20261129/rustc-checks/target",
+        "--message-format=json"
+      ],
+      "exit_code": 0,
+      "seconds": 1.017825625000114,
+      "build_script_cfgs": []
+    },
+    {
+      "repo": "ryu",
+      "command": [
+        "cargo",
+        "+nightly",
+        "check",
+        "--offline",
+        "--lib",
+        "--manifest-path",
+        "/tmp/rag-real-comparison-20261129/rustc-checks/ryu/Cargo.toml",
+        "--target",
+        "aarch64-apple-darwin",
+        "--target-dir",
+        "/tmp/rag-real-comparison-20261129/rustc-checks/target",
+        "--message-format=json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.713976332997845,
+      "build_script_cfgs": [
+        [
+          "check_cfg"
+        ]
+      ]
+    },
+    {
+      "repo": "memchr",
+      "command": [
+        "cargo",
+        "+nightly",
+        "check",
+        "--offline",
+        "--lib",
+        "--manifest-path",
+        "/tmp/rag-real-comparison-20261129/rustc-checks/memchr/Cargo.toml",
+        "--target",
+        "aarch64-apple-darwin",
+        "--target-dir",
+        "/tmp/rag-real-comparison-20261129/rustc-checks/target",
+        "--message-format=json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6621315829979721,
+      "build_script_cfgs": []
+    }
+  ],
+  "scope": "Actual offline rustc library type checks on isolated source copies; not runtime tests or a call-target oracle"
+}

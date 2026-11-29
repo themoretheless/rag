@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "path": "src/lib.rs",
+      "line_one_based": 108,
+      "local": true,
+      "rustc_def_id": "0:28",
+      "target": "itoa[d6c8]::private::Sealed::write",
+      "source_line": "let string = i.write(unsafe { &mut *buf_ptr });"
+    },
+    {
+      "path": "src/lib.rs",
+      "line_one_based": 399,
+      "local": false,
+      "rustc_def_id": "1:2718",
+      "target": "core[ea2c]::mem::maybe_uninit::{impl#3}::write",
+      "source_line": "buf[offset].write(b'0' + last);"
+    },
+    {
+      "path": "src/lib.rs",
+      "line_one_based": 426,
+      "local": false,
+      "rustc_def_id": "1:2718",
+      "target": "core[ea2c]::mem::maybe_uninit::{impl#3}::write",
+      "source_line": ".write(*DECIMAL_PAIRS.0.get_unchecked(pair2 as usize * 2 + 1));"
+    },
+    {
+      "path": "src/lib.rs",
+      "line_one_based": 463,
+      "local": true,
+      "rustc_def_id": "0:4",
+      "target": "itoa[d6c8]::u128_ext::mulhi",
+      "source_line": "let quot = u128_ext::mulhi(n, M_HIGH) >> SH_POST;"
+    }
+  ],
+  "thir_sha256": "ee70d053a43e8d98de4938c4d76ce72a1ac333be83bfaa5548646119db4a1aa4",
+  "source_sha256": "e962338e1886873aa7c3399ec89aa5378ccbfed712b9690f043628079390a34f",
+  "scope": "Four independent rustc source-level static dispatch spot checks; not all SCIP labels or runtime dispatch."
+}

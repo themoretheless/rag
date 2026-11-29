@@ -1,0 +1,9 @@
+[2KFTS disabled for this index. To enable keyword search, run gitnexus analyze without --skip-fts and with GITNEXUS_SKIP_FTS unset.
+
+  Repository indexed successfully (7.7s)
+
+  137 nodes | 305 edges | 7 clusters | 12 flows
+  /private/tmp/rag-real-comparison-library-20261129/sources/ryu
+
+  FTS disabled for this index. To enable keyword search, run gitnexus analyze without --skip-fts and with GITNEXUS_SKIP_FTS unset.
+

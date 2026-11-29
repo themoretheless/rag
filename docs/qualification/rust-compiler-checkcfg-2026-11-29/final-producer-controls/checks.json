@@ -1,0 +1,75 @@
+{
+  "identical_artifact_bytes": true,
+  "definition_parity_with_timed_cohort": true,
+  "runs": [
+    {
+      "command": [
+        "python3",
+        "/Users/themoretheless/Documents/Sources/rag/scripts/capture_rust_compiler.py",
+        "/tmp/rag-real-comparison-library-20261129/sources/ryu",
+        "/tmp/rag-compiler-checkcfg-final-20261129/determinism/ryu-0.rust-semantics.json",
+        "--prepare-binary",
+        "/tmp/rag-real-release-20261129/target/release/rag-rust-compiler",
+        "--rust-analyzer",
+        "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rust-analyzer",
+        "--toolchain",
+        "nightly",
+        "--request-window",
+        "16",
+        "--syntax-cache",
+        "512",
+        "--timeout",
+        "600",
+        "--prepare-timeout",
+        "240"
+      ],
+      "stages": {
+        "sites": 1204,
+        "resolved": 828,
+        "wall_seconds": 20.37894850000157,
+        "input_prepare_seconds": 0.21820054099953268,
+        "build_script_seconds": 2.004186332997051,
+        "request_window": 16,
+        "syntax_cache": 512,
+        "lsp_ready_seconds": 2.916260833000706,
+        "definition_query_seconds": 14.683917415997712
+      },
+      "artifact_sha256": "2d32f6630a4b4389849a34bcd6402a5a8be358f4da0a4f5f3350b39d2dc50003"
+    },
+    {
+      "command": [
+        "python3",
+        "/Users/themoretheless/Documents/Sources/rag/scripts/capture_rust_compiler.py",
+        "/tmp/rag-real-comparison-library-20261129/sources/ryu",
+        "/tmp/rag-compiler-checkcfg-final-20261129/determinism/ryu-1.rust-semantics.json",
+        "--prepare-binary",
+        "/tmp/rag-real-release-20261129/target/release/rag-rust-compiler",
+        "--rust-analyzer",
+        "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rust-analyzer",
+        "--toolchain",
+        "nightly",
+        "--request-window",
+        "16",
+        "--syntax-cache",
+        "512",
+        "--timeout",
+        "600",
+        "--prepare-timeout",
+        "240"
+      ],
+      "stages": {
+        "sites": 1204,
+        "resolved": 828,
+        "wall_seconds": 46.17856229100289,
+        "input_prepare_seconds": 0.13593341699743178,
+        "build_script_seconds": 1.1779688329988858,
+        "request_window": 16,
+        "syntax_cache": 512,
+        "lsp_ready_seconds": 3.0942177079996327,
+        "definition_query_seconds": 41.479703917000734
+      },
+      "artifact_sha256": "2d32f6630a4b4389849a34bcd6402a5a8be358f4da0a4f5f3350b39d2dc50003"
+    }
+  ],
+  "timing_cohort": false
+}

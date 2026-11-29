@@ -1,0 +1,7 @@
+{
+  "toolchain": "nightly",
+  "rustc_path": "/Users/themoretheless/.rustup/toolchains/nightly-aarch64-apple-darwin/bin/rustc",
+  "rustc_sha256": "a72932489e27561f17d6d3fc38abee3fdcdc15f13215fe2bf43b9c16302e3015",
+  "verbose_version": "rustc 1.102.0-nightly (6181cc4f0 2026-11-28)\nbinary: rustc\ncommit-hash: 6181cc4f077f1a16ce605e297173b01c6ddff553\ncommit-date: 2026-11-28\nhost: aarch64-apple-darwin\nrelease: 1.102.0-nightly\nLLVM version: 23.1.6\n",
+  "same_compiler_as_verified_release": true
+}

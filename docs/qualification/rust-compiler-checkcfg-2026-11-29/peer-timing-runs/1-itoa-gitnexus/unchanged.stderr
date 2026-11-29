@@ -1,0 +1,22 @@
+
+  GitNexus Analyzer (1.6.12)
+
+  GitNexus Analyzer (1.6.12)
+        1.96 real         1.25 user         0.43 sys
+           227934208  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               43587  page reclaims
+                 303  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                 121  messages sent
+                 118  messages received
+                   0  signals received
+                   1  voluntary context switches
+                4519  involuntary context switches
+          1899576577  instructions retired
+           761343609  cycles elapsed
+            47290608  peak memory footprint

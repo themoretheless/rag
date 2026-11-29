@@ -1,0 +1,8 @@
+{
+  "native_compatibility_archive": "/tmp/rag-real-release-20261129/target/release/build/libduckdb-sys/5cb3461264b0f6f0/out/libduckdb.a",
+  "sha256": "b85d6b277e02a30e28272a72eb3be25c6a2731dceb4b2d87aae75fe09d21407c",
+  "bytes": 97012704,
+  "source_manifest": "/tmp/rag-real-release-20261129/target/duckdb-sources/d714bca229b8baaf/duckdb/manifest.json",
+  "source_manifest_sha256": "c1433d4d6790d52fae90694b338005e7dcfd0fa7e632dce83578dd1932c819c0",
+  "scope": "DuckDB compatibility dependency linked into server; graph benchmark is not a DuckDB SQL performance test"
+}

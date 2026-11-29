@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-29",
+  "host": {
+    "os": "macOS",
+    "arch": "aarch64",
+    "cpu": "Apple M4 Max",
+    "cores": 16,
+    "memory_gib": 128
+  },
+  "placement": "All clients and local databases on same Mac; concurrent Rust builds; no server/container.",
+  "pins": {
+    "gitnexus": "2c6f1622fa5553410973a1274e478be4bcc4bcc2",
+    "cbm_measured_release": "v0.12.1",
+    "cbm_measured_commit": "a7158ac2f48ca646b4527341b76f930f2aeff87e",
+    "cbm_main_inspected": "d5e39e5a4838bbc6988dae487dbdb75fa914b64f",
+    "ragraf": "f6c3de8964531ec9d4820384b796c3494cdedba3"
+  },
+  "scope": {
+    "cbm": "official darwin arm64 release; fast; no persistence; owned CBM_CACHE_DIR; no installer",
+    "gitnexus": "local pinned source npm ci public registry; index-only skip-fts skip-git workers1; no embeddings; owned GITNEXUS_HOME",
+    "ragraf": "GenericExtractor(PROFILES[rust]) only; not service/catalog/resolver/Joern end-to-end",
+    "rag": "actual stdio MCP; mock16 embeddings and isolated Lin database; ingest excluded from index_code timings; optional source-pinned LSP capture separate"
+  },
+  "versions": {
+    "rust_analyzer": "1.98.1 (48a229ce 2026-09-01)",
+    "node": "v22.23.5",
+    "tree_sitter": "0.26.1",
+    "tree_sitter_language_pack": "1.28.0"
+  },
+  "production_touched": false,
+  "source_tree_frozen": false,
+  "fixture_sha256": {
+    "Cargo.toml": "816828f79a57455234e486bba76eb43a20692f0f184c1180b6dc926dc7e3d6bb",
+    "Cargo.lock": "615023e00840e540579f7250758cbbbbebac36f8e36782a47b05dc70852ed4f4",
+    "src/lib.rs": "ee545aa55ced1ee0611302d3a98cf7d1f430fa08b897d27636ff9138651c71f9"
+  }
+}

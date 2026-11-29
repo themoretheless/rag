@@ -1,0 +1,552 @@
+{
+  "kind": "rag.rust.compiler.v1",
+  "root": "/private/tmp/rag-rust-peers-20261129/labelled-fixture",
+  "provider": "rust-analyzer",
+  "provider_version": "rust-analyzer 1.98.1 (48a229ce 2026-09-01)",
+  "provider_sha256": "78082ea1a96a008751767bd35f43738b5d4565cbef06ee5b31ad742a316133b5",
+  "files": {
+    "Cargo.lock": "58a9bcc649a2c1cee715568284137b1f43a5cadb01f0e27efa2d89f406d2709a",
+    "Cargo.toml": "15d26c80c255dc00f8789f3393571498b70aad8a732bca4919bc5ce343b8953b",
+    "src/lib.rs": "87fa9690c13f19a877024d3928303f14fb2583df9ea899e656b8b89a5b9f44a5"
+  },
+  "cargo_options": [],
+  "configuration": null,
+  "sites": [
+    {
+      "path": "src/lib.rs",
+      "line": 1,
+      "column": 5,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 0,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 5,
+      "column": 5,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 4,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 8,
+      "column": 31,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 0,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 9,
+      "column": 28,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 8,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 10,
+      "column": 8,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 8,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 10,
+      "column": 27,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 9,
+          "column": 20
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 11,
+      "column": 10,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 2,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 13,
+      "column": 20,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 4,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 13,
+      "column": 41,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 6,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 14,
+      "column": 21,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 0,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 14,
+      "column": 27,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 4,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 15,
+      "column": 9,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 15,
+          "column": 9
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 15,
+      "column": 15,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 15,
+          "column": 15
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 15,
+      "column": 24,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 14,
+          "column": 13
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 16,
+      "column": 9,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 2,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 16,
+      "column": 24,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 6,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 19,
+      "column": 5,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 18,
+          "column": 10
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 19,
+      "column": 14,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 0,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 20,
+      "column": 18,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 18,
+          "column": 10
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 20,
+      "column": 31,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 20,
+          "column": 15
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 20,
+      "column": 48,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 18,
+          "column": 20
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 21,
+      "column": 23,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 0,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 21,
+      "column": 53,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 19,
+          "column": 24
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 21,
+      "column": 59,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 21,
+          "column": 16
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 22,
+      "column": 2,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 24,
+      "column": 4,
+      "definitions": [],
+      "state": "external"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 24,
+      "column": 15,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 24,
+      "column": 28,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 24,
+      "column": 37,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 24,
+      "column": 44,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 25,
+      "column": 4,
+      "definitions": [],
+      "state": "external"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 25,
+      "column": 15,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 25,
+      "column": 21,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 26,
+      "column": 4,
+      "definitions": [],
+      "state": "external"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 26,
+      "column": 15,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 26,
+      "column": 22,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 26,
+      "column": 28,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 27,
+      "column": 4,
+      "definitions": [],
+      "state": "external"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 27,
+      "column": 15,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 27,
+      "column": 23,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 28,
+      "column": 4,
+      "definitions": [],
+      "state": "external"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 28,
+      "column": 15,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 28,
+      "column": 24,
+      "definitions": [],
+      "state": "unresolved"
+    }
+  ],
+  "capture": {
+    "position_encoding": "utf-8",
+    "workspace_health": {
+      "health": "ok",
+      "quiescent": true,
+      "message": null
+    },
+    "settings": {
+      "cargo": {
+        "allTargets": false,
+        "buildScripts": {
+          "enable": false
+        },
+        "features": [],
+        "noDefaultFeatures": false,
+        "extraArgs": [
+          "--offline"
+        ],
+        "cfgs": [
+          "!test",
+          "!miri"
+        ]
+      },
+      "procMacro": {
+        "enable": false
+      },
+      "checkOnSave": false,
+      "diagnostics": {
+        "enable": false
+      },
+      "cachePriming": {
+        "enable": false
+      }
+    },
+    "toolchain": "stable",
+    "compiler_cfg": [
+      "debug_assertions",
+      "panic=\"unwind\"",
+      "target_abi=\"\"",
+      "target_arch=\"aarch64\"",
+      "target_endian=\"little\"",
+      "target_env=\"\"",
+      "target_family=\"unix\"",
+      "target_feature=\"aes\"",
+      "target_feature=\"crc\"",
+      "target_feature=\"dit\"",
+      "target_feature=\"dotprod\"",
+      "target_feature=\"dpb\"",
+      "target_feature=\"dpb2\"",
+      "target_feature=\"fcma\"",
+      "target_feature=\"fhm\"",
+      "target_feature=\"flagm\"",
+      "target_feature=\"fp16\"",
+      "target_feature=\"frintts\"",
+      "target_feature=\"jsconv\"",
+      "target_feature=\"lor\"",
+      "target_feature=\"lse\"",
+      "target_feature=\"neon\"",
+      "target_feature=\"paca\"",
+      "target_feature=\"pacg\"",
+      "target_feature=\"pan\"",
+      "target_feature=\"pmuv3\"",
+      "target_feature=\"ras\"",
+      "target_feature=\"rcpc\"",
+      "target_feature=\"rcpc2\"",
+      "target_feature=\"rdm\"",
+      "target_feature=\"sb\"",
+      "target_feature=\"sha2\"",
+      "target_feature=\"sha3\"",
+      "target_feature=\"ssbs\"",
+      "target_feature=\"vh\"",
+      "target_has_atomic=\"128\"",
+      "target_has_atomic=\"16\"",
+      "target_has_atomic=\"32\"",
+      "target_has_atomic=\"64\"",
+      "target_has_atomic=\"8\"",
+      "target_has_atomic=\"ptr\"",
+      "target_has_atomic_primitive_alignment=\"128\"",
+      "target_has_atomic_primitive_alignment=\"16\"",
+      "target_has_atomic_primitive_alignment=\"32\"",
+      "target_has_atomic_primitive_alignment=\"64\"",
+      "target_has_atomic_primitive_alignment=\"8\"",
+      "target_has_atomic_primitive_alignment=\"ptr\"",
+      "target_os=\"macos\"",
+      "target_pointer_width=\"64\"",
+      "target_vendor=\"apple\"",
+      "unix"
+    ],
+    "source_mirror": true,
+    "external_dependencies_complete": false
+  }
+}

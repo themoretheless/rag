@@ -1,0 +1,3 @@
+{"phase": "ready", "seconds": 4.096080167000764, "sites": 485}
+{"phase": "definitions", "completed": 250, "total": 485}
+{"sites": 485, "resolved": 169, "wall_seconds": 62.70935754200036, "input_prepare_seconds": 0.12719887500134064, "lsp_ready_seconds": 4.096080167000764, "definition_query_seconds": 58.16041912500077}

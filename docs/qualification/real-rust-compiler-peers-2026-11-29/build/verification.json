@@ -1,0 +1,26 @@
+{
+  "contract_version": 1,
+  "status": "verified_release_artifact",
+  "profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": false,
+    "overflow_checks": false,
+    "test": false
+  },
+  "binary_sha256": "1a42dc8ab83bca175e94006666ac0990180c200c7c3b102695c149eafe8a645b",
+  "manifest_sha256": "70e86e5cb1ca17c2a0dc5f486e003244f74996330b1cef69e9811bce76f0b078",
+  "source_tree_sha256": "bca016084bb5af2c402071d894b536bd8a4ee5aa9e52581027e53f43398e80bb",
+  "source_files": 2947,
+  "source_snapshot_currently_intact": true,
+  "raw_cargo_evidence_intact": true,
+  "compiler_output_matches_frozen_binary": true,
+  "cargo_controls_verified": true,
+  "runtime_qualified": false,
+  "performance_qualified": false,
+  "limitations": [
+    "source content identity, not a clean-commit or hermetic bit-reproducibility claim",
+    "registry dependencies use locked cached Cargo inputs; external SDK and native toolchain are not fully hashed",
+    "successful release build is not runtime/workload/performance qualification"
+  ]
+}

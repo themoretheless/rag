@@ -1,0 +1,15 @@
+{
+  "archive": "/Users/themoretheless/Documents/Sources/rag/.rag/artifacts/rust-compiler-checkcfg-2026-11-29/qualification-source-evidence.tar.gz",
+  "sha256": "c201f3ccd74c4477cdf4bb7dd8769724298bb73fec5efcd2590d9b0ad68d613b",
+  "bytes": 1846818,
+  "verified_evidence_files": 251,
+  "source_docs": [
+    "docs/code-intelligence/CODE_INTELLIGENCE_PLAN.md",
+    "docs/code-intelligence/RUST_COMPILER_BACKEND.md",
+    "docs/RAGRAF_FEATURE_MATRIX.md"
+  ],
+  "scope": "Final qualification, all harness snapshots, raw captures/graphs/timing logs, source docs; frozen runtime/source backup referenced separately",
+  "frozen_runtime_backup": "/Users/themoretheless/Documents/Sources/rag/docs/qualification/real-rust-compiler-peers-2026-11-29/archive-receipt.json",
+  "restore": "Never overwrite existing sources, fixtures or runtime state. Extract to a new owned directory; relocated compiler roots require recapture. External SDK/toolchains/dependencies not bundled.",
+  "outer_receipt_generated_after_archive": true
+}

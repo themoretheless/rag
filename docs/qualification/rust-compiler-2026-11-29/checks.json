@@ -1,0 +1,56 @@
+{
+  "native_library": {
+    "passed": 699,
+    "failed": 0,
+    "ignored": 1
+  },
+  "focused_compiler_filter": {
+    "passed": 7,
+    "includes_existing_cfg_tests": 2
+  },
+  "python_protocol": {
+    "passed": 4
+  },
+  "strict_library_clippy": true,
+  "final_binary_build": true,
+  "mcp_lifecycle": [
+    "AST_unresolved",
+    "real_LSP_target",
+    "source_anchor",
+    "compiler_provenance",
+    "warm_noop",
+    "stale_query_guard",
+    "changed_input_rejection",
+    "immutable_edge_diff",
+    "hash_restoration"
+  ],
+  "handwritten_labels": {
+    "ast_exact": 3,
+    "compiler_exact": 6,
+    "total": 6,
+    "compiler_wrong_targets": 0
+  },
+  "full_plan_complete": false,
+  "remaining_fixed_corpus_rerun": true,
+  "performance_qualified": false,
+  "production_database_touched": false,
+  "concurrent_unrelated_python_work_preserved": true,
+  "binary_sha256": "357c408c5025b1ec6d0ce3d6db982357dffcb6bb71580be3a9ebc72733afa3c7",
+  "final_capture_cfgs": [
+    "!test",
+    "!miri"
+  ],
+  "final_capture_resolved": 24,
+  "source_hashes_after_capture_verified": true,
+  "source_sha256": {
+    "crates/rag-code-intel/src/code_index/rust_compiler.rs": "1b7cbf9bca28d32c45e3e971225c99d3104e645025e5db438d42d1bec84ab508",
+    "scripts/capture_rust_compiler.py": "6dae81dc2d1dbb315fcd5ce74b767ff770ff1d2499982bf0817ce0d7c34f5e83",
+    "scripts/qualify_rust_compiler_labels.py": "6a238b3505317ef5ee28cec56bb125eb9f5f6520acc43948c2f35ed60fb38f60",
+    "scripts/smoke_rust_compiler.py": "639101964215f006ca34c888391659c60cee3eff882abdb28c4eeb39b16075d8"
+  },
+  "knowledge_sync": {
+    "wiki_revision": 27,
+    "raw_ingest": "attempted; serial batch did not finish; individual completion receipts unavailable; conservative pending queue retained",
+    "pending_queue": ".rag/pending-ingest.txt"
+  }
+}

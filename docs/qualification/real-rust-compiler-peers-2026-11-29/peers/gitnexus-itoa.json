@@ -1,0 +1,70 @@
+{
+  "rows": [
+    [
+      "src/lib.rs",
+      "449",
+      "div_rem_1e16",
+      "src/u128_ext.rs",
+      "6",
+      "mulhi"
+    ],
+    [
+      "src/lib.rs",
+      "87",
+      "clone",
+      "src/lib.rs",
+      "97",
+      "new"
+    ],
+    [
+      "src/lib.rs",
+      "77",
+      "default",
+      "src/lib.rs",
+      "97",
+      "new"
+    ],
+    [
+      "src/lib.rs",
+      "407",
+      "enc_16lsd",
+      "src/lib.rs",
+      "230",
+      "divmod100"
+    ],
+    [
+      "src/lib.rs",
+      "255",
+      "fmt",
+      "src/lib.rs",
+      "230",
+      "divmod100"
+    ],
+    [
+      "src/lib.rs",
+      "255",
+      "fmt",
+      "src/lib.rs",
+      "449",
+      "div_rem_1e16"
+    ],
+    [
+      "src/lib.rs",
+      "97",
+      "new",
+      "src/lib.rs",
+      "71",
+      "Buffer"
+    ]
+  ],
+  "complete": true,
+  "total": 7,
+  "integrity": {
+    "status": "unverified",
+    "scope": "source-reference-ingestion",
+    "checkedSites": 33,
+    "unverifiedEdges": 7,
+    "duplicatesSuppressed": 0,
+    "note": "Some reference edges have only a caller/target identity, extracted-buffer coordinates, or incomplete source provenance. Their original source-site distinctness is unverified; query deduplication is not an integrity check."
+  }
+}

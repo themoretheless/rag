@@ -1,0 +1,24 @@
+
+  GitNexus Analyzer (1.6.12)
+
+  GitNexus Analyzer (1.6.12)
+{"level":30,"time":1795961133948,"name":"gitnexus","event":"graph_reference_integrity","repoPath":"/private/tmp/rag-real-comparison-library-20261129/sources/itoa","version":1,"checkedSites":33,"unverifiedEdges":7,"duplicatesSuppressed":0,"status":"unverified","unverifiedByReason":{"opaqueIdentity":0,"collapsedIdentity":7,"pointOnly":0,"extractedCoordinates":0,"partialMapping":0,"sourceChanged":0,"sourceUnavailable":0,"missingSourceSnapshot":0},"msg":"Source-reference ingestion checks completed (not a database publication receipt)"}
+{"level":30,"time":1795961136661,"name":"gitnexus","msg":"name-fallback resolution: 2 call sites (1 distinct caller-file/name pairs), 0 refused as impossible (guessed/refused by language: rust 2/0)"}
+        9.12 real         2.85 user         1.13 sys
+           521994240  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               76483  page reclaims
+                 996  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                 239  messages sent
+                 232  messages received
+                   0  signals received
+                4554  voluntary context switches
+               18276  involuntary context switches
+          1979342988  instructions retired
+           876366613  cycles elapsed
+            46700784  peak memory footprint

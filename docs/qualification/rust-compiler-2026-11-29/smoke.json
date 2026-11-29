@@ -1,0 +1,618 @@
+{
+  "status": "passed",
+  "binary_sha256": "357c408c5025b1ec6d0ce3d6db982357dffcb6bb71580be3a9ebc72733afa3c7",
+  "artifact_sha256": "da23970f06d666aaf5404735eb6c45346eccf41137d4f412ca0cbdd81f12fa7e",
+  "checks": [
+    "AST_unresolved",
+    "real_LSP_target",
+    "source_anchor",
+    "compiler_provenance",
+    "warm_noop",
+    "stale_query_guard",
+    "changed_input_rejection",
+    "immutable_edge_diff",
+    "hash_restoration"
+  ],
+  "baseline": {
+    "indexed": 2,
+    "unchanged": 0,
+    "unsupported": 0,
+    "parse_errors": [],
+    "index_revision": 1,
+    "revision_created": true,
+    "stage_timings": {
+      "contract_version": 1,
+      "run_id": "6c073e12-5839-4450-9be4-cf3cbd7cb7ac",
+      "lock_wait_ms": 0.000542,
+      "source_load_decode_ms": 0.373333,
+      "cache_parse_serialize_ms": 3.863708,
+      "cache_replace_ms": 0.019,
+      "revision_publish_ms": 2.308916,
+      "transaction_body_ms": 6.5745830000000005,
+      "before_metrics_write_ms": 6.575292,
+      "documents_loaded": 2,
+      "cache_hits": 0,
+      "cache_misses": 2,
+      "unsupported_documents": 0,
+      "parse_error_documents": 0,
+      "commit_included": false,
+      "metrics_write_included": false,
+      "embedding_fts_included": false
+    },
+    "resolution": {
+      "contract_version": 1,
+      "documents_total": 2,
+      "documents_resolved": 2,
+      "documents_reused": 0,
+      "reference_sites_resolved": 13,
+      "reference_sites_reused": 0,
+      "rust_package_scopes": 1,
+      "project_fallback_scopes": 0,
+      "empty_reference_documents": 1,
+      "dependency_inputs_hashed": 2,
+      "invalid_cache_entries": 0,
+      "forced_full": false,
+      "cache_available": false,
+      "no_resolution_required": false,
+      "resolution_ms": 0.695708,
+      "equivalent_to_existing": null
+    },
+    "completion": {
+      "contract_version": 1,
+      "native_total_ms": 7.224875000000001,
+      "commit_ms": 0.626625,
+      "metrics_write_ms": 0.022917,
+      "commit_included": true,
+      "process_lifetime_peak_rss_bytes": 39305216
+    }
+  },
+  "before": {
+    "binding_diagnostics": [],
+    "index_rev": 1,
+    "items": [
+      {
+        "candidates": [],
+        "provenance": "derived",
+        "reference": {
+          "caller": "a94401f5-1a1d-4e04-b3a4-0ec89d685b76:95:run",
+          "column": 68,
+          "content_hash": "c5ae45e8d88c71d9f4c1dc536285933ac7aad27595b07047168bd0d9b1676e52",
+          "document_id": "a94401f5-1a1d-4e04-b3a4-0ec89d685b76",
+          "expression": "inner.save",
+          "is_call": true,
+          "line": 4,
+          "name": "save",
+          "path": "/private/tmp/rag-rust-compiler-proof-20261129/fixture/src/lib.rs",
+          "revision": 1,
+          "start_byte": 156
+        },
+        "resolution": "unresolved",
+        "resolution_basis": "rust_ast_receiver_type"
+      }
+    ],
+    "matched_symbols": 1,
+    "parse_errors": [],
+    "resolution": "conservative_static_bindings",
+    "rust_build_contexts": [],
+    "rust_build_contexts_total": 0,
+    "stale_documents": [],
+    "total": 1,
+    "truncated": false,
+    "unindexed_documents": [],
+    "view": "fresh_subset_of_revision_inputs"
+  },
+  "indexed": {
+    "indexed": 1,
+    "unchanged": 2,
+    "unsupported": 0,
+    "parse_errors": [],
+    "index_revision": 2,
+    "revision_created": true,
+    "stage_timings": {
+      "contract_version": 1,
+      "run_id": "3468115b-be75-47b2-be0c-cdb096518ef5",
+      "lock_wait_ms": 0.000792,
+      "source_load_decode_ms": 0.018459,
+      "cache_parse_serialize_ms": 0.341875,
+      "cache_replace_ms": 0.010042,
+      "revision_publish_ms": 1.035084,
+      "transaction_body_ms": 1.414541,
+      "before_metrics_write_ms": 1.415542,
+      "documents_loaded": 3,
+      "cache_hits": 2,
+      "cache_misses": 1,
+      "unsupported_documents": 0,
+      "parse_error_documents": 0,
+      "commit_included": false,
+      "metrics_write_included": false,
+      "embedding_fts_included": false
+    },
+    "resolution": {
+      "contract_version": 1,
+      "documents_total": 3,
+      "documents_resolved": 2,
+      "documents_reused": 1,
+      "reference_sites_resolved": 13,
+      "reference_sites_reused": 0,
+      "rust_package_scopes": 1,
+      "project_fallback_scopes": 0,
+      "empty_reference_documents": 2,
+      "dependency_inputs_hashed": 3,
+      "invalid_cache_entries": 0,
+      "forced_full": false,
+      "cache_available": true,
+      "no_resolution_required": false,
+      "resolution_ms": 0.44420899999999996,
+      "equivalent_to_existing": null
+    },
+    "completion": {
+      "contract_version": 1,
+      "native_total_ms": 2.389875,
+      "commit_ms": 0.963167,
+      "metrics_write_ms": 0.010959,
+      "commit_included": true,
+      "process_lifetime_peak_rss_bytes": 41091072
+    }
+  },
+  "after": {
+    "binding_diagnostics": [],
+    "index_rev": 2,
+    "items": [
+      {
+        "candidates": [
+          "a94401f5-1a1d-4e04-b3a4-0ec89d685b76:29:save"
+        ],
+        "provenance": "compiler_snapshot",
+        "reference": {
+          "caller": "a94401f5-1a1d-4e04-b3a4-0ec89d685b76:95:run",
+          "column": 68,
+          "content_hash": "c5ae45e8d88c71d9f4c1dc536285933ac7aad27595b07047168bd0d9b1676e52",
+          "document_id": "a94401f5-1a1d-4e04-b3a4-0ec89d685b76",
+          "expression": "inner.save",
+          "is_call": true,
+          "line": 4,
+          "name": "save",
+          "path": "/private/tmp/rag-rust-compiler-proof-20261129/fixture/src/lib.rs",
+          "revision": 1,
+          "start_byte": 156
+        },
+        "resolution": "resolved_static",
+        "resolution_basis": "rust_analyzer_definition"
+      }
+    ],
+    "matched_symbols": 1,
+    "parse_errors": [],
+    "resolution": "conservative_static_bindings",
+    "rust_build_contexts": [],
+    "rust_build_contexts_total": 0,
+    "stale_documents": [],
+    "total": 1,
+    "truncated": false,
+    "unindexed_documents": [],
+    "view": "fresh_subset_of_revision_inputs"
+  },
+  "target": {
+    "content_hash": "c5ae45e8d88c71d9f4c1dc536285933ac7aad27595b07047168bd0d9b1676e52",
+    "document_id": "a94401f5-1a1d-4e04-b3a4-0ec89d685b76",
+    "documentation_examined": true,
+    "end_byte": 55,
+    "end_line": 2,
+    "id": "a94401f5-1a1d-4e04-b3a4-0ec89d685b76:29:save",
+    "kind": "function_item",
+    "name": "save",
+    "path": "/private/tmp/rag-rust-compiler-proof-20261129/fixture/src/lib.rs",
+    "qualified_name": "User::save",
+    "revision": 1,
+    "signature": "pub fn save(&self)->u8",
+    "start_byte": 29,
+    "start_line": 2
+  },
+  "compiler_status": {
+    "artifacts": [
+      {
+        "accepted_sites": 8,
+        "artifact_hash": "066e79d9d36c438cead7d04a0bcc086721782df3d1943da4db998a05486f63b7",
+        "artifact_id": "a89dc2e6-68d7-4560-80c9-7d947d35030c",
+        "disagreement_count": 4,
+        "disagreements": [
+          {
+            "ast_candidates": [],
+            "column": 68,
+            "compiler_candidates": [
+              "a94401f5-1a1d-4e04-b3a4-0ec89d685b76:29:save"
+            ],
+            "line": 4,
+            "path": "/private/tmp/rag-rust-compiler-proof-20261129/fixture/src/lib.rs"
+          },
+          {
+            "ast_candidates": [],
+            "column": 31,
+            "compiler_candidates": [
+              "a94401f5-1a1d-4e04-b3a4-0ec89d685b76:95:run"
+            ],
+            "line": 5,
+            "path": "/private/tmp/rag-rust-compiler-proof-20261129/fixture/src/lib.rs"
+          },
+          {
+            "ast_candidates": [],
+            "column": 35,
+            "compiler_candidates": [
+              "a94401f5-1a1d-4e04-b3a4-0ec89d685b76:58:Holder"
+            ],
+            "line": 5,
+            "path": "/private/tmp/rag-rust-compiler-proof-20261129/fixture/src/lib.rs"
+          },
+          {
+            "ast_candidates": [],
+            "column": 48,
+            "compiler_candidates": [
+              "a94401f5-1a1d-4e04-b3a4-0ec89d685b76:0:User"
+            ],
+            "line": 5,
+            "path": "/private/tmp/rag-rust-compiler-proof-20261129/fixture/src/lib.rs"
+          }
+        ],
+        "disagreements_truncated": false,
+        "provider": "rust-analyzer",
+        "provider_version": "rust-analyzer 1.98.1 (48a229ce 2026-09-01)",
+        "status": "applied",
+        "unmapped_sites": 2
+      }
+    ],
+    "backend": "rust_analyzer_snapshot",
+    "external_dependency_freshness_verified": false,
+    "queries_execute_compiler": false,
+    "runtime_dispatch_verified": false
+  },
+  "warm": {
+    "indexed": 0,
+    "unchanged": 3,
+    "unsupported": 0,
+    "parse_errors": [],
+    "index_revision": 2,
+    "revision_created": false,
+    "stage_timings": {
+      "contract_version": 1,
+      "run_id": "f09f38ea-8e62-4a0f-be45-e161eb8da6d4",
+      "lock_wait_ms": 0.002208,
+      "source_load_decode_ms": 0.046542,
+      "cache_parse_serialize_ms": 0.440959,
+      "cache_replace_ms": 0.00125,
+      "revision_publish_ms": 0.059500000000000004,
+      "transaction_body_ms": 0.564125,
+      "before_metrics_write_ms": 0.56675,
+      "documents_loaded": 3,
+      "cache_hits": 3,
+      "cache_misses": 0,
+      "unsupported_documents": 0,
+      "parse_error_documents": 0,
+      "commit_included": false,
+      "metrics_write_included": false,
+      "embedding_fts_included": false
+    },
+    "resolution": {
+      "contract_version": 1,
+      "documents_total": 0,
+      "documents_resolved": 0,
+      "documents_reused": 0,
+      "reference_sites_resolved": 0,
+      "reference_sites_reused": 0,
+      "rust_package_scopes": 0,
+      "project_fallback_scopes": 0,
+      "empty_reference_documents": 0,
+      "dependency_inputs_hashed": 0,
+      "invalid_cache_entries": 0,
+      "forced_full": false,
+      "cache_available": false,
+      "no_resolution_required": true,
+      "resolution_ms": 0.0,
+      "equivalent_to_existing": null
+    },
+    "completion": {
+      "contract_version": 1,
+      "native_total_ms": 1.063958,
+      "commit_ms": 0.453333,
+      "metrics_write_ms": 0.043207999999999996,
+      "commit_included": true,
+      "process_lifetime_peak_rss_bytes": 42205184
+    }
+  },
+  "stale": {
+    "binding_diagnostics": [],
+    "index_rev": 2,
+    "items": [],
+    "matched_symbols": 0,
+    "parse_errors": [],
+    "resolution": "conservative_static_bindings",
+    "rust_build_contexts": [],
+    "rust_build_contexts_total": 0,
+    "stale_documents": [
+      "a94401f5-1a1d-4e04-b3a4-0ec89d685b76"
+    ],
+    "total": 0,
+    "truncated": false,
+    "unindexed_documents": [],
+    "view": "fresh_subset_of_revision_inputs"
+  },
+  "rejected": {
+    "artifacts": [
+      {
+        "artifact_id": "a89dc2e6-68d7-4560-80c9-7d947d35030c",
+        "configuration_matches": true,
+        "overlapping_artifacts": false,
+        "stale_input_count": 1,
+        "stale_inputs": [
+          "src/lib.rs"
+        ],
+        "status": "rejected"
+      }
+    ],
+    "backend": "rust_analyzer_snapshot",
+    "external_dependency_freshness_verified": false,
+    "queries_execute_compiler": false,
+    "runtime_dispatch_verified": false
+  },
+  "diff": {
+    "after": 3,
+    "after_format_version": 91,
+    "analysis_format_changed": false,
+    "before": 2,
+    "before_format_version": 91,
+    "bodies_included": false,
+    "client_endpoint_relations_available": true,
+    "csharp_relations_available": true,
+    "css_url_classification_comparable": true,
+    "data_flow_comparison": {
+      "absence_proven": false,
+      "after_capture_available": true,
+      "after_capture_format": 7,
+      "available": true,
+      "before_capture_available": true,
+      "before_capture_format": 7,
+      "bodies_included": false,
+      "capture_format": 7,
+      "complete_for_captured_scope": true,
+      "edges_added": [],
+      "edges_added_total": 0,
+      "edges_removed": [],
+      "edges_removed_total": 0,
+      "eligible_functions": 0,
+      "excluded_documents": [],
+      "excluded_documents_total": 0,
+      "excluded_functions": [],
+      "excluded_functions_total": 0,
+      "limits": {
+        "items_per_collection": 100,
+        "normalization_work": 200000
+      },
+      "nodes_changed": [],
+      "nodes_changed_total": 0,
+      "normalization_format": 3,
+      "normalization_work": 0,
+      "runtime_path_proven": false,
+      "scope": "frozen_python_syntax_value_and_unique_positional_call_candidates",
+      "source_semantic_change_proven": false,
+      "supported_capture_formats": [
+        5,
+        6,
+        7
+      ],
+      "truncated": false,
+      "unverified_call_boundaries": {
+        "after": 0,
+        "before": 0
+      }
+    },
+    "edge_semantics": "resolved_static_candidate_links",
+    "edges_added": [],
+    "edges_added_total": 0,
+    "edges_removed": [
+      "a94401f5-1a1d-4e04-b3a4-0ec89d685b76::run::function_item -> a94401f5-1a1d-4e04-b3a4-0ec89d685b76::User::save::function_item"
+    ],
+    "edges_removed_total": 1,
+    "file_changes_total": 1,
+    "file_import_relations_available": true,
+    "file_resource_relations_available": true,
+    "files": [
+      {
+        "after": {
+          "hash": "7100e132e340d230ea65a90af23f0bbac68fa45b4527b385783685a0cbe21aad",
+          "id": "a94401f5-1a1d-4e04-b3a4-0ec89d685b76",
+          "path": "/private/tmp/rag-rust-compiler-proof-20261129/fixture/src/lib.rs",
+          "project": "fixture",
+          "revision": 2
+        },
+        "before": {
+          "hash": "c5ae45e8d88c71d9f4c1dc536285933ac7aad27595b07047168bd0d9b1676e52",
+          "id": "a94401f5-1a1d-4e04-b3a4-0ec89d685b76",
+          "path": "/private/tmp/rag-rust-compiler-proof-20261129/fixture/src/lib.rs",
+          "project": "fixture",
+          "revision": 1
+        },
+        "kind": "changed"
+      }
+    ],
+    "immutable": true,
+    "inline_style_relations_available": true,
+    "method_relations_available": true,
+    "perl_relations_available": true,
+    "php_inheritance_comparison": {
+      "after_available": true,
+      "available": true,
+      "before_available": true,
+      "source_semantic_change_proven": false
+    },
+    "php_name_binding_comparison": {
+      "after_available": true,
+      "available": true,
+      "before_available": true,
+      "relevant": false,
+      "scope": "captured_syntactic_candidates_not_runtime_load_or_dispatch",
+      "source_semantic_change_proven": false
+    },
+    "php_trait_context_comparison": {
+      "after_available": true,
+      "available": true,
+      "before_available": true,
+      "context_correlation_proven": false,
+      "source_semantic_change_proven": false
+    },
+    "php_trait_path_comparison": {
+      "after_available": true,
+      "available": true,
+      "before_available": true,
+      "runtime_context_correlation_proven": false,
+      "source_semantic_change_proven": false
+    },
+    "php_traits_comparison": {
+      "after_available": true,
+      "available": true,
+      "before_available": true,
+      "source_semantic_change_proven": false
+    },
+    "phpunit_test_comparison": {
+      "after_available": true,
+      "available": true,
+      "before_available": true,
+      "framework_execution_proven": false,
+      "source_semantic_change_proven": false
+    },
+    "powershell_relations_available": true,
+    "project": "fixture",
+    "python_name_binding_comparison": {
+      "after_available": true,
+      "available": true,
+      "before_available": true,
+      "legacy_edge_changes_may_be_analysis_enrichment": false,
+      "scope": "captured_static_candidates_only",
+      "source_semantic_change_proven": false
+    },
+    "relations_added": [],
+    "relations_added_total": 0,
+    "relations_available": true,
+    "relations_removed": [
+      {
+        "kind": "non_call_reference",
+        "resolution": "resolved_static",
+        "source": "a94401f5-1a1d-4e04-b3a4-0ec89d685b76::proof::function_item",
+        "target": "a94401f5-1a1d-4e04-b3a4-0ec89d685b76::Holder::struct_item"
+      },
+      {
+        "kind": "non_call_reference",
+        "resolution": "resolved_static",
+        "source": "a94401f5-1a1d-4e04-b3a4-0ec89d685b76::proof::function_item",
+        "target": "a94401f5-1a1d-4e04-b3a4-0ec89d685b76::User::struct_item"
+      },
+      {
+        "kind": "non_call_reference",
+        "resolution": "resolved_static",
+        "source": "a94401f5-1a1d-4e04-b3a4-0ec89d685b76::proof::function_item",
+        "target": "a94401f5-1a1d-4e04-b3a4-0ec89d685b76::run::function_item"
+      }
+    ],
+    "relations_removed_total": 3,
+    "relations_scope": "uses_key_candidates_non_call_candidates_file_import_candidates_file_resource_candidates_inheritance_method_override_candidates_entrypoints_unbound_routes_and_endpoint_references",
+    "relations_truncated": false,
+    "resource_target_relations_available": true,
+    "responsive_resource_relations_available": true,
+    "ruby_relations_available": true,
+    "rust_build_contexts": {
+      "after": [],
+      "after_total": 0,
+      "available": true,
+      "before": [],
+      "before_total": 0,
+      "changed": false,
+      "truncated": false
+    },
+    "schema_diff": {
+      "after_diagnostics": [],
+      "after_diagnostics_total": 0,
+      "available": true,
+      "before_diagnostics": [],
+      "before_diagnostics_total": 0,
+      "constraint_changes_available": true,
+      "expression_changes_available": true,
+      "expression_comparison": "canonical_sql_ast_text_not_semantic_equivalence",
+      "items": [],
+      "live_database_verified": false,
+      "replay_performed": false,
+      "scope": "derived_table_columns_and_completeness",
+      "total": 0,
+      "truncated": false
+    },
+    "symbol_changes_total": 1,
+    "symbols": [
+      {
+        "kind": "changed",
+        "symbol_key": "a94401f5-1a1d-4e04-b3a4-0ec89d685b76::User::save::function_item"
+      }
+    ],
+    "translation_key_comparison": {
+      "absence_proven": false,
+      "available": true,
+      "comparison": "source_owner_key_syntax_kind_and_occurrence_count_ignore_position_only_changes",
+      "complete_for_supported_documents": true,
+      "eligible_documents": 0,
+      "excluded_documents": [],
+      "excluded_documents_total": 0,
+      "excluded_documents_truncated": false
+    },
+    "translation_key_relations_available": true,
+    "truncated": false
+  },
+  "restored": {
+    "indexed": 1,
+    "unchanged": 2,
+    "unsupported": 0,
+    "parse_errors": [],
+    "index_revision": 4,
+    "revision_created": true,
+    "stage_timings": {
+      "contract_version": 1,
+      "run_id": "cd471a7d-fa03-41a0-bdb2-3f4119caf1cf",
+      "lock_wait_ms": 0.00075,
+      "source_load_decode_ms": 0.018625,
+      "cache_parse_serialize_ms": 0.882,
+      "cache_replace_ms": 0.013417,
+      "revision_publish_ms": 1.012125,
+      "transaction_body_ms": 1.935875,
+      "before_metrics_write_ms": 1.9367919999999998,
+      "documents_loaded": 3,
+      "cache_hits": 2,
+      "cache_misses": 1,
+      "unsupported_documents": 0,
+      "parse_error_documents": 0,
+      "commit_included": false,
+      "metrics_write_included": false,
+      "embedding_fts_included": false
+    },
+    "resolution": {
+      "contract_version": 1,
+      "documents_total": 3,
+      "documents_resolved": 1,
+      "documents_reused": 2,
+      "reference_sites_resolved": 13,
+      "reference_sites_reused": 0,
+      "rust_package_scopes": 1,
+      "project_fallback_scopes": 0,
+      "empty_reference_documents": 2,
+      "dependency_inputs_hashed": 3,
+      "invalid_cache_entries": 0,
+      "forced_full": false,
+      "cache_available": true,
+      "no_resolution_required": false,
+      "resolution_ms": 0.453625,
+      "equivalent_to_existing": null
+    },
+    "completion": {
+      "contract_version": 1,
+      "native_total_ms": 2.596417,
+      "commit_ms": 0.647792,
+      "metrics_write_ms": 0.011792,
+      "commit_included": true,
+      "process_lifetime_peak_rss_bytes": 42991616
+    }
+  },
+  "production_database_touched": false
+}

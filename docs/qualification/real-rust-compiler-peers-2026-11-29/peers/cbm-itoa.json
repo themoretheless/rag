@@ -1,0 +1,108 @@
+{
+  "columns": [
+    "a.file_path",
+    "a.start_line",
+    "a.name",
+    "b.file_path",
+    "b.start_line",
+    "b.name",
+    "r"
+  ],
+  "rows": [
+    [
+      "src/lib.rs",
+      "1",
+      "src/lib.rs",
+      "src/lib.rs",
+      "219",
+      "DecimalPairs",
+      "{\"callee\":\"DecimalPairs\",\"confidence\":0.90,\"strategy\":\"same_module\",\"candidates\":1,\"line\":222,\"args\":[{\"i\":0,\"e\":\"*b\\\"0001020304050607080910111213141516171819\\\\\\n       2021222324252627282930313233343536373839\\\\\\n       4041424344454647484950515253545556575859\\\\\\n       6061626364656667686970717273747576777879\\\\\\n       8081828384858687888990919293949596979899\\\"\"}]}"
+    ],
+    [
+      "src/lib.rs",
+      "78",
+      "default",
+      "src/lib.rs",
+      "98",
+      "new",
+      "{\"callee\":\"Buffer::new\",\"confidence\":0.93,\"strategy\":\"lsp_constructor\",\"candidates\":1,\"line\":79}"
+    ],
+    [
+      "src/lib.rs",
+      "88",
+      "clone",
+      "src/lib.rs",
+      "98",
+      "new",
+      "{\"callee\":\"Buffer::new\",\"confidence\":0.93,\"strategy\":\"lsp_constructor\",\"candidates\":1,\"line\":89}"
+    ],
+    [
+      "src/lib.rs",
+      "106",
+      "format",
+      "src/lib.rs",
+      "131",
+      "write",
+      "{\"callee\":\"i.write\",\"confidence\":0.75,\"strategy\":\"unique_name\",\"candidates\":1,\"line\":108,\"args\":[{\"i\":0,\"e\":\"unsafe { &mut *buf_ptr }\"}]}"
+    ],
+    [
+      "src/lib.rs",
+      "336",
+      "fmt",
+      "src/lib.rs",
+      "131",
+      "write",
+      "{\"callee\":\"buf[offset].write\",\"confidence\":0.75,\"strategy\":\"unique_name\",\"candidates\":1,\"line\":399,\"args\":[{\"i\":0,\"e\":\"b'0' + last\"}]}"
+    ],
+    [
+      "src/lib.rs",
+      "336",
+      "fmt",
+      "src/lib.rs",
+      "450",
+      "div_rem_1e16",
+      "{\"callee\":\"div_rem_1e16\",\"confidence\":0.95,\"strategy\":\"lsp_direct\",\"candidates\":1,\"line\":353,\"args\":[{\"i\":0,\"e\":\"quot_1e16\"}]}"
+    ],
+    [
+      "src/lib.rs",
+      "336",
+      "fmt",
+      "src/lib.rs",
+      "231",
+      "divmod100",
+      "{\"callee\":\"divmod100\",\"confidence\":0.95,\"strategy\":\"lsp_direct\",\"candidates\":1,\"line\":384,\"args\":[{\"i\":0,\"e\":\"remain as u32\"}]}"
+    ],
+    [
+      "src/lib.rs",
+      "408",
+      "enc_16lsd",
+      "src/lib.rs",
+      "231",
+      "divmod100",
+      "{\"callee\":\"divmod100\",\"confidence\":0.95,\"strategy\":\"lsp_direct\",\"candidates\":1,\"line\":431,\"args\":[{\"i\":0,\"e\":\"remain as u32\"}]}"
+    ],
+    [
+      "src/lib.rs",
+      "408",
+      "enc_16lsd",
+      "src/lib.rs",
+      "131",
+      "write",
+      "{\"callee\":\"buf[quad_index * 4 + OFFSET + 3]\\n                .write\",\"confidence\":0.75,\"strategy\":\"unique_name\",\"candidates\":1,\"line\":425,\"args\":[{\"i\":0,\"e\":\"*DECIMAL_PAIRS.0.get_unchecked(pair2 as usize * 2 + 1)\"}]}"
+    ],
+    [
+      "src/lib.rs",
+      "450",
+      "div_rem_1e16",
+      "src/u128_ext.rs",
+      "7",
+      "mulhi",
+      "{\"callee\":\"u128_ext::mulhi\",\"confidence\":0.90,\"strategy\":\"lsp_short_name_unique\",\"candidates\":1,\"line\":463,\"args\":[{\"i\":0,\"e\":\"n\"},{\"i\":1,\"e\":\"M_HIGH\"}]}"
+    ]
+  ],
+  "returned": 10,
+  "total": 10,
+  "total_relation": "eq",
+  "has_more": false,
+  "truncated": false
+}

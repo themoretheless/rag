@@ -1,0 +1,20 @@
+warning: skipping duplicate package `lin v0.4.0 (https://github.com/themoretheless/lin?branch=release#58444cf6)`:
+  /Users/themoretheless/.cargo/git/checkouts/lin-77ebfebc56e94194/58444cf/benches/results/2026-10-01-inline-index-ab/variants/Cargo.toml
+in favor of /Users/themoretheless/.cargo/git/checkouts/lin-77ebfebc56e94194/58444cf/benches/results/2026-10-01-embed-pool-ab/variants/Cargo.toml
+
+   Compiling rag-code-intel v0.1.0 (/Users/themoretheless/Documents/Sources/rag/crates/rag-code-intel)
+   Compiling rag-mcp v0.1.0 (/Users/themoretheless/Documents/Sources/rag)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 47.99s
+     Running unittests src/lib.rs (/tmp/rag-rust-compiler-target-20261129/debug/build/rag-code-intel/2274d59b5849dceb/out/rag_code_intel-2274d59b5849dceb)
+
+running 7 tests
+test code_index::rust_compiler::tests::compiler_overlay_reports_disagreement_and_keeps_source_identity ... ok
+test code_index::rust_compiler::tests::compiler_contract_refuses_paths_duplicates_and_unknown_fields ... ok
+test code_index::rust_compiler::tests::compiler_overlay_does_not_invent_unmapped_definitions_or_cross_projects ... ok
+test code_index::rust_cfg::tests::compiler_target_feature_sets_larger_than_32_are_admitted_with_a_finite_limit ... ok
+test code_index::rust_cfg::tests::empty_compiler_cfg_values_are_valid_but_empty_flag_and_feature_names_are_not ... ok
+test code_index::rust_compiler::tests::compiler_overlay_rejects_stale_configuration_and_overlapping_snapshots ... ok
+test code_index::rust_compiler::tests::compiler_snapshot_roundtrips_history_noop_and_full_recomputation ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 693 filtered out; finished in 0.09s
+

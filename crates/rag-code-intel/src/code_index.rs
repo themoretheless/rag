@@ -56,6 +56,7 @@ mod repo_map;
 mod routes;
 mod rust_cargo;
 mod rust_cfg;
+pub mod rust_compiler;
 mod rust_semantics;
 pub use paths::{PathDirection, PathQuery, PathRelations};
 mod timings;
@@ -69,7 +70,7 @@ mod shell;
 pub mod source;
 pub mod sql;
 pub mod styles;
-pub(crate) const INDEX_FORMAT_VERSION: u32 = 89;
+pub(crate) const INDEX_FORMAT_VERSION: u32 = 94;
 use crate::{
     db::{
         Store,
@@ -125,6 +126,10 @@ pub struct Reference {
 }
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
 struct IndexedDocument {
+    #[serde(default)]
+    rust_compiler: Option<rust_compiler::Artifact>,
+    #[serde(default)]
+    rust_definition_positions: HashMap<usize, [usize; 2]>,
     version: u32,
     hash: String,
     revision: i64,
@@ -240,6 +245,7 @@ impl CallEdge {
 }
 #[derive(Debug, Default, Serialize)]
 pub struct CodeSnapshot {
+    pub rust_compiler: serde_json::Value,
     #[serde(skip)]
     test_commands: HashMap<String, Vec<serde_json::Value>>,
     #[serde(skip)]
@@ -287,7 +293,9 @@ fn is_sql(path: &str) -> bool {
         .is_some_and(|ext| ext.eq_ignore_ascii_case("sql"))
 }
 fn indexable(path: &str) -> bool {
-    go::manifest(path)
+    path.ends_with(rust_compiler::SUFFIX)
+        || rust_compiler::config_input(path)
+        || go::manifest(path)
         || rust_cargo::manifest(path)
         || is_sql(path)
         || is_markup(path)
@@ -388,6 +396,8 @@ fn last_identifier(node: Node) -> Option<Node> {
 }
 fn parse(id: &str, path: &str, source: &str, revision: i64) -> Result<IndexedDocument> {
     let mut out = IndexedDocument {
+        rust_compiler: None,
+        rust_definition_positions: HashMap::new(),
         version: INDEX_FORMAT_VERSION,
         hash: content_hash(source),
         revision,
@@ -430,6 +440,13 @@ fn parse(id: &str, path: &str, source: &str, revision: i64) -> Result<IndexedDoc
         rust_semantics: rust_semantics::Facts::default(),
         rust_cfg: rust_cfg::Facts::default(),
     };
+    if path.ends_with(rust_compiler::SUFFIX) {
+        out.rust_compiler = Some(rust_compiler::decode(source)?);
+        return Ok(out);
+    }
+    if rust_compiler::config_input(path) {
+        return Ok(out);
+    }
     if matches!(path.rsplit('.').next(), Some("ps1" | "psm1" | "psd1")) {
         powershell::parse_source(id, source, &mut out)?;
         return Ok(out);
@@ -533,6 +550,7 @@ fn parse(id: &str, path: &str, source: &str, revision: i64) -> Result<IndexedDoc
         rust_cargo::collect_reexports(tree.root_node(), source, &mut out);
         rust_semantics::collect(tree.root_node(), source, &mut out);
         rust_cfg::collect(tree.root_node(), source, &mut out);
+        out.rust_definition_positions = rust_compiler::anchors(tree.root_node(), &out.symbols);
     }
     sql::finish(source, &mut out);
     policy::finish(tree.root_node(), source, &mut out);
@@ -1140,6 +1158,12 @@ fn snapshot_locked_view(
     let binding_cache = resolution_cache::previous(r, out.index_revision)?;
     out.bound_references =
         resolution_cache::resolve(&out.symbols, &documents, binding_cache.as_ref(), false)?.edges;
+    out.rust_compiler = rust_compiler::apply(
+        &out.symbols,
+        &documents,
+        &mut out.bound_references,
+        test_view,
+    );
     out.cargo_targets = rust_cargo::target_evidence(&documents);
     if test_view {
         out.test_commands = rust_cargo::test_commands(&out.symbols, &documents);

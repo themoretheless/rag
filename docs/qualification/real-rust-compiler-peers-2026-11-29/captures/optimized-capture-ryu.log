@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/capture_rust_compiler.py", line 261, in <module>
+    main()
+    ~~~~^^
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/capture_rust_compiler.py", line 181, in main
+    validate_configuration(configuration, cfg)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/capture_rust_compiler.py", line 136, in validate_configuration
+    raise ValueError('captured flags disagree with compiler; build/custom cfg unsupported')
+ValueError: captured flags disagree with compiler; build/custom cfg unsupported

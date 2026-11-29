@@ -1,0 +1,1 @@
+{"sites": 1204, "resolved": 828, "wall_seconds": 86.28948183399916, "input_prepare_seconds": 0.3558149580057943, "build_script_seconds": 1.2966332920041168, "request_window": 16, "syntax_cache": 512, "lsp_ready_seconds": 2.049677625000186, "definition_query_seconds": 82.07128695800202}

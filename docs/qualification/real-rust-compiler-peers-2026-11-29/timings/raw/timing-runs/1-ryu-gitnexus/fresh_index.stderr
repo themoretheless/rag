@@ -1,0 +1,24 @@
+
+  GitNexus Analyzer (1.6.12)
+
+  GitNexus Analyzer (1.6.12)
+{"level":30,"time":1795958472736,"name":"gitnexus","event":"graph_reference_integrity","repoPath":"/private/tmp/rag-real-comparison-library-20261129/sources/ryu","version":1,"checkedSites":21,"unverifiedEdges":57,"duplicatesSuppressed":0,"status":"unverified","unverifiedByReason":{"opaqueIdentity":0,"collapsedIdentity":57,"pointOnly":0,"extractedCoordinates":0,"partialMapping":0,"sourceChanged":0,"sourceUnavailable":0,"missingSourceSnapshot":0},"msg":"Source-reference ingestion checks completed (not a database publication receipt)"}
+{"level":30,"time":1795958476430,"name":"gitnexus","msg":"name-fallback resolution: 4 call sites (3 distinct caller-file/name pairs), 0 refused as impossible (guessed/refused by language: rust 4/0)"}
+        9.48 real         3.58 user         1.14 sys
+           534790144  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               78834  page reclaims
+                 323  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                 239  messages sent
+                 232  messages received
+                   0  signals received
+                1023  voluntary context switches
+               25669  involuntary context switches
+          2021709207  instructions retired
+           974949311  cycles elapsed
+            47897104  peak memory footprint

@@ -1,0 +1,15 @@
+{
+  "cbm": {
+    "release": "v0.12.1",
+    "verified_archive_sha256": "9bfcbe38414b47969a3e1d1c1999f5357409387c86fa3d24221b5458267660d2",
+    "binary_sha256": "a36cfa1f5d10d8c4762501d63feef082711aae4704b9e8f9066db52779a8601e"
+  },
+  "gitnexus": {
+    "commit": "2c6f1622fa5553410973a1274e478be4bcc4bcc2",
+    "entry_sha256": "f34ee445a71e3a20371fc8b1a954e59926557e8d10423f9e0572dcb76a055269"
+  },
+  "ragraf": {
+    "commit": "f6c3de8964531ec9d4820384b796c3494cdedba3"
+  },
+  "node": "v22.23.5"
+}

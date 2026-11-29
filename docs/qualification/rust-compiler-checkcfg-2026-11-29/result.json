@@ -1,0 +1,425 @@
+{
+  "peer_quality_reference": {
+    "cbm": {
+      "callers": 110,
+      "labelled_calls": 314,
+      "true_positive": 58,
+      "false_positive": 21,
+      "false_negative": 42,
+      "exact_callers": 66,
+      "unmappable_rows_total": 134,
+      "precision": 0.7341772151898734,
+      "recall": 0.58
+    },
+    "gitnexus": {
+      "callers": 110,
+      "labelled_calls": 314,
+      "true_positive": 66,
+      "false_positive": 0,
+      "false_negative": 34,
+      "exact_callers": 82,
+      "unmappable_rows_total": 98,
+      "precision": 1.0,
+      "recall": 0.66
+    },
+    "ragraf": {
+      "callers": 110,
+      "labelled_calls": 314,
+      "true_positive": 0,
+      "false_positive": 0,
+      "false_negative": 100,
+      "exact_callers": 30,
+      "unmappable_rows_total": 0,
+      "precision": null,
+      "recall": 0.0
+    }
+  },
+  "full_reference": {
+    "ast": {
+      "labelled_sites": 1183,
+      "local_positive_sites": 570,
+      "external_negative_sites": 613,
+      "true_positive": 502,
+      "false_positive": 0,
+      "false_negative": 68
+    },
+    "compiler": {
+      "labelled_sites": 1183,
+      "local_positive_sites": 570,
+      "external_negative_sites": 613,
+      "true_positive": 552,
+      "false_positive": 0,
+      "false_negative": 18
+    }
+  },
+  "common_callable_pairs": {
+    "ast": {
+      "callers": 110,
+      "labelled_calls": 314,
+      "true_positive": 99,
+      "false_positive": 0,
+      "false_negative": 1,
+      "unmappable_rows_total": 21
+    },
+    "compiler": {
+      "callers": 110,
+      "labelled_calls": 314,
+      "true_positive": 100,
+      "false_positive": 0,
+      "false_negative": 0,
+      "unmappable_rows_total": 20
+    }
+  },
+  "capture": {
+    "itoa": {
+      "1": {
+        "samples": [
+          84.91480158400373,
+          97.41864204099693,
+          100.955963583001
+        ],
+        "median": 97.41864204099693,
+        "minimum": 84.91480158400373,
+        "maximum": 100.955963583001
+      },
+      "16": {
+        "samples": [
+          64.26153716700355,
+          116.90387924999959,
+          59.186950834002346
+        ],
+        "median": 64.26153716700355,
+        "minimum": 59.186950834002346,
+        "maximum": 116.90387924999959
+      }
+    },
+    "ryu": {
+      "1": {
+        "samples": [
+          95.22065012499661,
+          111.36709666700335,
+          83.79366345800372
+        ],
+        "median": 95.22065012499661,
+        "minimum": 83.79366345800372,
+        "maximum": 111.36709666700335
+      },
+      "16": {
+        "samples": [
+          30.293965917000605,
+          86.35062583299441,
+          55.76006374999997
+        ],
+        "median": 55.76006374999997,
+        "minimum": 30.293965917000605,
+        "maximum": 86.35062583299441
+      }
+    },
+    "memchr": {
+      "1": {
+        "samples": [
+          33.68701887500356,
+          74.89432329199917,
+          20.007285084000614
+        ],
+        "median": 33.68701887500356,
+        "minimum": 20.007285084000614,
+        "maximum": 74.89432329199917
+      },
+      "16": {
+        "samples": [
+          47.12431537500379,
+          42.547311041002104,
+          24.749028790996817
+        ],
+        "median": 42.547311041002104,
+        "minimum": 24.749028790996817,
+        "maximum": 47.12431537500379
+      }
+    }
+  },
+  "indexing": {
+    "itoa": {
+      "rag-ast": {
+        "fresh_index": {
+          "samples": [
+            0.836367291994975,
+            0.6467742079985328,
+            0.5418251659939415
+          ],
+          "median": 0.6467742079985328
+        },
+        "unchanged": {
+          "samples": [
+            0.13728974999685306,
+            0.2261492090037791,
+            0.04227908300526906
+          ],
+          "median": 0.13728974999685306
+        }
+      },
+      "rag-compiler": {
+        "fresh_index": {
+          "samples": [
+            0.8495246659949771,
+            0.5113743339970824,
+            0.31511804199544713
+          ],
+          "median": 0.5113743339970824
+        },
+        "unchanged": {
+          "samples": [
+            0.17420787500304868,
+            0.14403875000425614,
+            0.08597712500341004
+          ],
+          "median": 0.14403875000425614
+        }
+      },
+      "cbm": {
+        "fresh_index": {
+          "samples": [
+            2.4932632919953903,
+            1.5090832919959212,
+            1.4720846249983879
+          ],
+          "median": 1.5090832919959212
+        },
+        "unchanged": {
+          "samples": [
+            1.620236084003409,
+            1.5261597920034546,
+            1.2412225829975796
+          ],
+          "median": 1.5261597920034546
+        }
+      },
+      "gitnexus": {
+        "fresh_index": {
+          "samples": [
+            9.132244250002259,
+            6.690617665997706,
+            5.534214792001876
+          ],
+          "median": 6.690617665997706
+        },
+        "unchanged": {
+          "samples": [
+            2.9836247909988742,
+            1.9687149579985999,
+            2.097657333004463
+          ],
+          "median": 2.097657333004463
+        }
+      },
+      "ragraf": {
+        "fresh_index": {
+          "samples": [
+            0.3952582089987118,
+            0.28350916599447373,
+            0.2788579159969231
+          ],
+          "median": 0.28350916599447373
+        },
+        "unchanged": {
+          "samples": [
+            0.26492445899930317,
+            0.26540979200217407,
+            0.2598550000038813
+          ],
+          "median": 0.26492445899930317
+        }
+      }
+    },
+    "ryu": {
+      "rag-ast": {
+        "fresh_index": {
+          "samples": [
+            1.3903657909977483,
+            0.5918520830018679,
+            0.6407702920041629
+          ],
+          "median": 0.6407702920041629
+        },
+        "unchanged": {
+          "samples": [
+            0.12149795899313176,
+            0.15678420900076162,
+            0.09833333300048253
+          ],
+          "median": 0.12149795899313176
+        }
+      },
+      "rag-compiler": {
+        "fresh_index": {
+          "samples": [
+            0.8877487920035492,
+            1.060973790998105,
+            0.7401292079957784
+          ],
+          "median": 0.8877487920035492
+        },
+        "unchanged": {
+          "samples": [
+            0.107583416000125,
+            0.19406137500482146,
+            0.17581779099418782
+          ],
+          "median": 0.17581779099418782
+        }
+      },
+      "cbm": {
+        "fresh_index": {
+          "samples": [
+            2.6273933749980642,
+            2.161910082999384,
+            1.7688512500026263
+          ],
+          "median": 2.161910082999384
+        },
+        "unchanged": {
+          "samples": [
+            1.6793231669944362,
+            1.5638841670006514,
+            1.2735699170007138
+          ],
+          "median": 1.5638841670006514
+        }
+      },
+      "gitnexus": {
+        "fresh_index": {
+          "samples": [
+            9.325757999999041,
+            9.24362958400161,
+            6.469614667003043
+          ],
+          "median": 9.24362958400161
+        },
+        "unchanged": {
+          "samples": [
+            2.7982337920038844,
+            3.0666597909948905,
+            2.4729167080004117
+          ],
+          "median": 2.7982337920038844
+        }
+      },
+      "ragraf": {
+        "fresh_index": {
+          "samples": [
+            0.35800666700379224,
+            0.37508537500252714,
+            0.2626086669988581
+          ],
+          "median": 0.35800666700379224
+        },
+        "unchanged": {
+          "samples": [
+            0.2760469579952769,
+            0.2848572079965379,
+            0.4561092500007362
+          ],
+          "median": 0.2848572079965379
+        }
+      }
+    },
+    "memchr": {
+      "rag-ast": {
+        "fresh_index": {
+          "samples": [
+            6.053505165997194,
+            5.391975874998025,
+            6.640461916998902
+          ],
+          "median": 6.053505165997194
+        },
+        "unchanged": {
+          "samples": [
+            0.08943670799635584,
+            0.15321762500389013,
+            0.1045618749994901
+          ],
+          "median": 0.1045618749994901
+        }
+      },
+      "rag-compiler": {
+        "fresh_index": {
+          "samples": [
+            5.715389584001969,
+            7.192913749997388,
+            8.428953041999193
+          ],
+          "median": 7.192913749997388
+        },
+        "unchanged": {
+          "samples": [
+            0.14163637500314508,
+            0.13693554099882022,
+            0.1394144169971696
+          ],
+          "median": 0.1394144169971696
+        }
+      },
+      "cbm": {
+        "fresh_index": {
+          "samples": [
+            2.6138053329996183,
+            2.0322959999975865,
+            2.380760833999375
+          ],
+          "median": 2.380760833999375
+        },
+        "unchanged": {
+          "samples": [
+            1.5221853330003796,
+            1.2430900000035763,
+            1.8542668329973822
+          ],
+          "median": 1.5221853330003796
+        }
+      },
+      "gitnexus": {
+        "fresh_index": {
+          "samples": [
+            12.31488674999855,
+            11.74838054200518,
+            10.500930750000407
+          ],
+          "median": 11.74838054200518
+        },
+        "unchanged": {
+          "samples": [
+            2.6905919999990147,
+            2.250297667000268,
+            2.8176601250015665
+          ],
+          "median": 2.6905919999990147
+        }
+      },
+      "ragraf": {
+        "fresh_index": {
+          "samples": [
+            0.6970437500058324,
+            0.7616096659985487,
+            0.6413182920005056
+          ],
+          "median": 0.6970437500058324
+        },
+        "unchanged": {
+          "samples": [
+            0.6780502920009894,
+            0.6148449159954907,
+            0.7512932499957969
+          ],
+          "median": 0.6780502920009894
+        }
+      }
+    }
+  },
+  "performance_qualified": false,
+  "all_three_compiler_applied": true,
+  "runtime_sha256": "1a42dc8ab83bca175e94006666ac0990180c200c7c3b102695c149eafe8a645b",
+  "prepare_sha256": "6d8a2ba98851e694b9388f27976fc10d8dee54c191c06e184c177e92fddf9fd9",
+  "scope": "Pinned itoa/ryu/memchr library sources; same frozen format92 runtime and original SCIP/CST labels",
+  "limitation": "SCIP/LSP share rust-analyzer lineage. Busy desktop; different tool work; capture costs excluded from index timer."
+}

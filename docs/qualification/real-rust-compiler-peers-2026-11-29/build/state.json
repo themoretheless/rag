@@ -1,0 +1,89 @@
+{
+  "contract_version": 1,
+  "status": "built_verified",
+  "started_unix": 1795953281.115517,
+  "repository": "/Users/themoretheless/Documents/Sources/rag",
+  "build_driver_sha256": "9dc7c4db0077d14b4d9143bd10ca2418de23fcb1835ae8beda04b7bd54581ef9",
+  "snapshot_attempts": [
+    {
+      "attempt": 0,
+      "status": "captured",
+      "identity": "bca016084bb5af2c402071d894b536bd8a4ee5aa9e52581027e53f43398e80bb"
+    }
+  ],
+  "production_binary_replaced": false,
+  "production_database_opened": false,
+  "source_checkout_frozen": false,
+  "frozen_build_snapshot": true,
+  "limitations": [
+    "source content identity, not a clean-commit or hermetic bit-reproducibility claim",
+    "registry dependencies use locked cached Cargo inputs; external SDK and native toolchain are not fully hashed",
+    "successful release build is not runtime/workload/performance qualification"
+  ],
+  "snapshot": "/private/tmp/rag-real-release-20261129/source-0",
+  "source_tree_sha256": "bca016084bb5af2c402071d894b536bd8a4ee5aa9e52581027e53f43398e80bb",
+  "source_inputs_sha256": "e45d7fc813cd9142d072b6c91d4ae07fa9810d3e5f5fa7c9cfc7ac8b6dae44da",
+  "source_files": 2947,
+  "source_head_at_capture": "09ef751702464818a61173fbe9e983fa4c02820a",
+  "tools": {
+    "cargo": {
+      "path": "/Users/themoretheless/.rustup/toolchains/nightly-aarch64-apple-darwin/bin/cargo",
+      "sha256": "72ad8c65618ae981778048a9a95fe8fa542a8987132ce6e7039ea5d5fc9a866f"
+    },
+    "rustc": {
+      "path": "/Users/themoretheless/.rustup/toolchains/nightly-aarch64-apple-darwin/bin/rustc",
+      "sha256": "a72932489e27561f17d6d3fc38abee3fdcdc15f13215fe2bf43b9c16302e3015"
+    },
+    "rustdoc": {
+      "path": "/Users/themoretheless/.rustup/toolchains/nightly-aarch64-apple-darwin/bin/rustdoc",
+      "sha256": "ec9e20f0829a10d3cfa25451e97fa86bed3630505e030d1dad5e13971e3eb6ca"
+    }
+  },
+  "rustc_verbose_version": "rustc 1.102.0-nightly (6181cc4f0 2026-11-28)\nbinary: rustc\ncommit-hash: 6181cc4f077f1a16ce605e297173b01c6ddff553\ncommit-date: 2026-11-28\nhost: aarch64-apple-darwin\nrelease: 1.102.0-nightly\nLLVM version: 23.1.6",
+  "cargo_version": "cargo 1.102.0-nightly (39eba940b 2026-11-27)",
+  "host": {
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "logical_cpus": 16
+  },
+  "command": [
+    "/Users/themoretheless/.rustup/toolchains/nightly-aarch64-apple-darwin/bin/cargo",
+    "--config",
+    "build.rustflags=[]",
+    "--config",
+    "build.rustc-wrapper=\"\"",
+    "--config",
+    "build.rustc-workspace-wrapper=\"\"",
+    "--config",
+    "profile.release.opt-level=3",
+    "--config",
+    "profile.release.debug-assertions=false",
+    "--config",
+    "profile.release.lto=\"thin\"",
+    "--config",
+    "profile.release.codegen-units=1",
+    "--config",
+    "profile.release.strip=\"debuginfo\"",
+    "build",
+    "--release",
+    "--locked",
+    "--offline",
+    "--bin",
+    "rag-mcp",
+    "--message-format=json-render-diagnostics",
+    "--jobs",
+    "2",
+    "--target-dir",
+    "/private/tmp/rag-real-release-20261129/target"
+  ],
+  "controlled_environment": {
+    "RUSTC": "/Users/themoretheless/.rustup/toolchains/nightly-aarch64-apple-darwin/bin/rustc",
+    "RUSTDOC": "/Users/themoretheless/.rustup/toolchains/nightly-aarch64-apple-darwin/bin/rustdoc",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "cargo_lock_sha256": "b5fa00fd6aa5079b17426374b40078eec7c0e880d3127777549cb2cbe4676d23",
+  "build_pid": 92712,
+  "cargo_exit_code": 0,
+  "binary_sha256": "1a42dc8ab83bca175e94006666ac0990180c200c7c3b102695c149eafe8a645b",
+  "completed_unix": 1795957749.586366
+}

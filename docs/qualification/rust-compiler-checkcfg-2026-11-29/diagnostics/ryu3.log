@@ -1,0 +1,6 @@
+{"phase": "ready", "seconds": 5.432856915998855, "sites": 1204}
+{"phase": "definitions", "completed": 250, "total": 1204}
+{"phase": "definitions", "completed": 500, "total": 1204}
+{"phase": "definitions", "completed": 750, "total": 1204}
+{"phase": "definitions", "completed": 1000, "total": 1204}
+{"sites": 1204, "resolved": 828, "wall_seconds": 176.60069141699933, "input_prepare_seconds": 0.6041838749952149, "build_script_seconds": 1.979796666004404, "request_window": 16, "lsp_ready_seconds": 5.432856915998855, "definition_query_seconds": 168.18773962499836}

@@ -1,0 +1,485 @@
+{
+  "scope": "Pinned itoa/ryu/memchr library code;2/18/45 Rust files; static source-anchor correspondence",
+  "full_reference": {
+    "status": "passed",
+    "baseline_positive": 502,
+    "compiler_with_fallback_positive": 552,
+    "false_local_targets": 0,
+    "negative_sites": 613,
+    "negative_with_observation": 608,
+    "negative_without_observation": 5,
+    "recovered": 50,
+    "lost": 0,
+    "native_mcp_parity_sites": 1183,
+    "index_format": 92,
+    "remaining_exactly_original_no_observation_sites": true
+  },
+  "common_callable_pairs": {
+    "cbm": {
+      "callers": 110,
+      "labelled_calls": 314,
+      "true_positive": 58,
+      "false_positive": 21,
+      "false_negative": 42,
+      "exact_callers": 66,
+      "unmappable_rows_total": 134,
+      "precision": 0.7341772151898734,
+      "recall": 0.58
+    },
+    "gitnexus": {
+      "callers": 110,
+      "labelled_calls": 314,
+      "true_positive": 66,
+      "false_positive": 0,
+      "false_negative": 34,
+      "exact_callers": 82,
+      "unmappable_rows_total": 98,
+      "precision": 1.0,
+      "recall": 0.66
+    },
+    "ragraf": {
+      "callers": 110,
+      "labelled_calls": 314,
+      "true_positive": 0,
+      "false_positive": 0,
+      "false_negative": 100,
+      "exact_callers": 30,
+      "unmappable_rows_total": 0,
+      "precision": null,
+      "recall": 0.0
+    },
+    "rag-ast": {
+      "callers": 110,
+      "labelled_calls": 314,
+      "true_positive": 99,
+      "false_positive": 0,
+      "false_negative": 1,
+      "exact_callers": 109,
+      "unmappable_rows_total": 21,
+      "precision": 1.0,
+      "recall": 0.99
+    },
+    "rag-compiler-with-fallback": {
+      "callers": 110,
+      "labelled_calls": 314,
+      "true_positive": 100,
+      "false_positive": 0,
+      "false_negative": 0,
+      "exact_callers": 110,
+      "unmappable_rows_total": 20,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "latencies": {
+    "itoa": {
+      "rag-ast": {
+        "fresh_index": {
+          "seconds": [
+            0.4744282499959809,
+            0.672074457994313,
+            0.4395777499958058
+          ],
+          "median": 0.4744282499959809,
+          "min": 0.4395777499958058,
+          "max": 0.672074457994313,
+          "dispersion": 0.4900566271095298,
+          "all_environment_quiet": false
+        },
+        "unchanged": {
+          "seconds": [
+            0.1919343330009724,
+            0.21979579100297997,
+            0.1817759580007987
+          ],
+          "median": 0.1919343330009724,
+          "min": 0.1817759580007987,
+          "max": 0.21979579100297997,
+          "dispersion": 0.1980877126448692,
+          "all_environment_quiet": false
+        }
+      },
+      "rag-compiler": {
+        "fresh_index": {
+          "seconds": [
+            0.5010807079961523,
+            0.6676883330001147,
+            0.5898699999961536
+          ],
+          "median": 0.5898699999961536,
+          "min": 0.5010807079961523,
+          "max": 0.6676883330001147,
+          "dispersion": 0.2824480394070706,
+          "all_environment_quiet": false
+        },
+        "unchanged": {
+          "seconds": [
+            0.42712437499722,
+            0.13514191700232914,
+            0.05376487499597715
+          ],
+          "median": 0.13514191700232914,
+          "min": 0.05376487499597715,
+          "max": 0.42712437499722,
+          "dispersion": 2.762721650565369,
+          "all_environment_quiet": false
+        }
+      },
+      "cbm": {
+        "fresh_index": {
+          "seconds": [
+            1.5085189580058795,
+            1.478140709004947,
+            3.523305833004997
+          ],
+          "median": 1.5085189580058795,
+          "min": 1.478140709004947,
+          "max": 3.523305833004997,
+          "dispersion": 1.355743733379106,
+          "all_environment_quiet": false
+        },
+        "unchanged": {
+          "seconds": [
+            1.2164080000002286,
+            1.7204638339972007,
+            2.6059382500025094
+          ],
+          "median": 1.7204638339972007,
+          "min": 1.2164080000002286,
+          "max": 2.6059382500025094,
+          "dispersion": 0.8076486250652227,
+          "all_environment_quiet": false
+        }
+      },
+      "gitnexus": {
+        "fresh_index": {
+          "seconds": [
+            7.624163291999139,
+            5.891900499998883,
+            13.228001707997464
+          ],
+          "median": 7.624163291999139,
+          "min": 5.891900499998883,
+          "max": 13.228001707997464,
+          "dispersion": 0.9622172200452668,
+          "all_environment_quiet": false
+        },
+        "unchanged": {
+          "seconds": [
+            1.7332032500053174,
+            2.1452067499994882,
+            6.273524916003225
+          ],
+          "median": 2.1452067499994882,
+          "min": 1.7332032500053174,
+          "max": 6.273524916003225,
+          "dispersion": 2.116496074795118,
+          "all_environment_quiet": false
+        }
+      },
+      "ragraf": {
+        "fresh_index": {
+          "seconds": [
+            0.29597162500431295,
+            0.19782483400194906,
+            0.5191034590025083
+          ],
+          "median": 0.29597162500431295,
+          "min": 0.19782483400194906,
+          "max": 0.5191034590025083,
+          "dispersion": 1.0855048182266713,
+          "all_environment_quiet": false
+        },
+        "unchanged": {
+          "seconds": [
+            0.19364195800153539,
+            0.18660233300033724,
+            0.6079880420002155
+          ],
+          "median": 0.19364195800153539,
+          "min": 0.18660233300033724,
+          "max": 0.6079880420002155,
+          "dispersion": 2.17610745805688,
+          "all_environment_quiet": false
+        }
+      }
+    },
+    "ryu": {
+      "rag-ast": {
+        "fresh_index": {
+          "seconds": [
+            2.1341597919963533,
+            0.8674713329965016,
+            0.6826780420014984
+          ],
+          "median": 0.8674713329965016,
+          "min": 0.6826780420014984,
+          "max": 2.1341597919963533,
+          "dispersion": 1.6732331026790352,
+          "all_environment_quiet": false
+        },
+        "unchanged": {
+          "seconds": [
+            0.1412287080020178,
+            0.13321979199827183,
+            0.21859333400061587
+          ],
+          "median": 0.1412287080020178,
+          "min": 0.13321979199827183,
+          "max": 0.21859333400061587,
+          "dispersion": 0.6045055797092207,
+          "all_environment_quiet": false
+        }
+      },
+      "cbm": {
+        "fresh_index": {
+          "seconds": [
+            1.5194599579990609,
+            2.010431125003379,
+            3.4048149160007597
+          ],
+          "median": 2.010431125003379,
+          "min": 1.5194599579990609,
+          "max": 3.4048149160007597,
+          "dispersion": 0.9377863954421867,
+          "all_environment_quiet": false
+        },
+        "unchanged": {
+          "seconds": [
+            1.5818821670036414,
+            1.2493350419972558,
+            2.6232812919988646
+          ],
+          "median": 1.5818821670036414,
+          "min": 1.2493350419972558,
+          "max": 2.6232812919988646,
+          "dispersion": 0.8685515765084455,
+          "all_environment_quiet": false
+        }
+      },
+      "gitnexus": {
+        "fresh_index": {
+          "seconds": [
+            7.439495917002205,
+            9.492055041999265,
+            12.867996708999272
+          ],
+          "median": 9.492055041999265,
+          "min": 7.439495917002205,
+          "max": 12.867996708999272,
+          "dispersion": 0.5718994219879374,
+          "all_environment_quiet": false
+        },
+        "unchanged": {
+          "seconds": [
+            2.169025041999703,
+            2.6421030830024392,
+            4.369419750000816
+          ],
+          "median": 2.6421030830024392,
+          "min": 2.169025041999703,
+          "max": 4.369419750000816,
+          "dispersion": 0.8328194013916457,
+          "all_environment_quiet": false
+        }
+      },
+      "ragraf": {
+        "fresh_index": {
+          "seconds": [
+            0.4201580000008107,
+            0.3635102080006618,
+            0.813539208000293
+          ],
+          "median": 0.4201580000008107,
+          "min": 0.3635102080006618,
+          "max": 0.813539208000293,
+          "dispersion": 1.0710946834256705,
+          "all_environment_quiet": false
+        },
+        "unchanged": {
+          "seconds": [
+            0.3201156249997439,
+            0.3219367079946096,
+            0.4178716659953352
+          ],
+          "median": 0.3219367079946096,
+          "min": 0.3201156249997439,
+          "max": 0.4178716659953352,
+          "dispersion": 0.3036498745499631,
+          "all_environment_quiet": false
+        }
+      }
+    },
+    "memchr": {
+      "rag-ast": {
+        "fresh_index": {
+          "seconds": [
+            9.254432749999978,
+            8.627431790999253,
+            6.870150790993648
+          ],
+          "median": 8.627431790999253,
+          "min": 6.870150790993648,
+          "max": 9.254432749999978,
+          "dispersion": 0.27636056902748063,
+          "all_environment_quiet": false
+        },
+        "unchanged": {
+          "seconds": [
+            0.16759016599826282,
+            0.2513153749969206,
+            0.06334470799629344
+          ],
+          "median": 0.16759016599826282,
+          "min": 0.06334470799629344,
+          "max": 0.2513153749969206,
+          "dispersion": 1.1216091700904192,
+          "all_environment_quiet": false
+        }
+      },
+      "rag-compiler": {
+        "fresh_index": {
+          "seconds": [
+            9.764145583001664,
+            8.446016957997927,
+            8.234289457999694
+          ],
+          "median": 8.446016957997927,
+          "min": 8.234289457999694,
+          "max": 9.764145583001664,
+          "dispersion": 0.18113344226159506,
+          "all_environment_quiet": false
+        },
+        "unchanged": {
+          "seconds": [
+            0.205476416995225,
+            0.13753941699542338,
+            0.3308343749959022
+          ],
+          "median": 0.205476416995225,
+          "min": 0.13753941699542338,
+          "max": 0.3308343749959022,
+          "dispersion": 0.9407160238976268,
+          "all_environment_quiet": false
+        }
+      },
+      "cbm": {
+        "fresh_index": {
+          "seconds": [
+            3.1573238339988166,
+            3.324565041999449,
+            3.717209583002841
+          ],
+          "median": 3.324565041999449,
+          "min": 3.1573238339988166,
+          "max": 3.717209583002841,
+          "dispersion": 0.16840872172177443,
+          "all_environment_quiet": false
+        },
+        "unchanged": {
+          "seconds": [
+            1.5492440419984632,
+            2.176137916998414,
+            2.349015874999168
+          ],
+          "median": 2.176137916998414,
+          "min": 1.5492440419984632,
+          "max": 2.349015874999168,
+          "dispersion": 0.36751890895952233,
+          "all_environment_quiet": false
+        }
+      },
+      "gitnexus": {
+        "fresh_index": {
+          "seconds": [
+            11.064604667000822,
+            22.49475925000297,
+            21.89392675000272
+          ],
+          "median": 21.89392675000272,
+          "min": 11.064604667000822,
+          "max": 22.49475925000297,
+          "dispersion": 0.5220696457752024,
+          "all_environment_quiet": false
+        },
+        "unchanged": {
+          "seconds": [
+            1.826941833998717,
+            6.175787082996976,
+            5.6931708339980105
+          ],
+          "median": 5.6931708339980105,
+          "min": 1.826941833998717,
+          "max": 6.175787082996976,
+          "dispersion": 0.7638704995515297,
+          "all_environment_quiet": false
+        }
+      },
+      "ragraf": {
+        "fresh_index": {
+          "seconds": [
+            0.4889393339981325,
+            0.5528327499996522,
+            1.0569031659979373
+          ],
+          "median": 0.5528327499996522,
+          "min": 0.4889393339981325,
+          "max": 1.0569031659979373,
+          "dispersion": 1.0273700897788023,
+          "all_environment_quiet": false
+        },
+        "unchanged": {
+          "seconds": [
+            0.5086505839935853,
+            1.1579456249965006,
+            0.9285567919941968
+          ],
+          "median": 0.9285567919941968,
+          "min": 0.5086505839935853,
+          "max": 1.1579456249965006,
+          "dispersion": 0.6992518353222849,
+          "all_environment_quiet": false
+        }
+      }
+    }
+  },
+  "capture": [
+    {
+      "repo": "itoa",
+      "wall_seconds": 62.86562454200612,
+      "exit_code": 0,
+      "repeats": 1,
+      "stages": {
+        "sites": 485,
+        "resolved": 169,
+        "wall_seconds": 62.70935754200036,
+        "input_prepare_seconds": 0.12719887500134064,
+        "lsp_ready_seconds": 4.096080167000764,
+        "definition_query_seconds": 58.16041912500077
+      }
+    },
+    {
+      "repo": "ryu",
+      "wall_seconds": 0.4050719160004519,
+      "exit_code": 1,
+      "repeats": 1
+    },
+    {
+      "repo": "memchr",
+      "wall_seconds": 52.836338124994654,
+      "exit_code": 0,
+      "repeats": 1,
+      "stages": {
+        "sites": 5577,
+        "resolved": 3837,
+        "wall_seconds": 52.761835292003525,
+        "input_prepare_seconds": 0.8537885410041781,
+        "lsp_ready_seconds": 2.415655124998011,
+        "definition_query_seconds": 48.61071825000545
+      }
+    }
+  ],
+  "performance_qualified": false,
+  "report": "README.md",
+  "source_oracle": "Frozen SCIP/CST; rust-analyzer lineage shared with compiler provider; four independent rustc THIR spot checks"
+}

@@ -1,0 +1,98 @@
+{
+  "runs": [
+    {
+      "repo": "itoa",
+      "command": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "/Users/themoretheless/Documents/Sources/rag/scripts/capture_rust_compiler.py",
+        "/tmp/rag-real-comparison-20261129/sources/itoa",
+        "/tmp/rag-real-comparison-20261129/optimized-itoa.rust-semantics.json",
+        "--prepare-binary",
+        "/private/tmp/rag-real-release-20261129/target/release/rag-rust-compiler",
+        "--rust-analyzer",
+        "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rust-analyzer",
+        "--toolchain",
+        "nightly",
+        "--timeout",
+        "600",
+        "--prepare-timeout",
+        "240",
+        "--progress"
+      ],
+      "wall_seconds": 41.888720875002036,
+      "exit_code": 0,
+      "optimized_prepare_manifest": "/tmp/rag-real-release-20261129/prepare-release-manifest.json",
+      "repeats": 1,
+      "status": "captured",
+      "stages": {
+        "sites": 590,
+        "resolved": 169,
+        "wall_seconds": 41.681549291999545,
+        "input_prepare_seconds": 0.6154064590009511,
+        "lsp_ready_seconds": 5.740502332999313,
+        "definition_query_seconds": 34.87595879200671
+      },
+      "same_inputs_and_definition_answers_as_quality_snapshot": true
+    },
+    {
+      "repo": "ryu",
+      "command": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "/Users/themoretheless/Documents/Sources/rag/scripts/capture_rust_compiler.py",
+        "/tmp/rag-real-comparison-20261129/sources/ryu",
+        "/tmp/rag-real-comparison-20261129/optimized-ryu.rust-semantics.json",
+        "--prepare-binary",
+        "/private/tmp/rag-real-release-20261129/target/release/rag-rust-compiler",
+        "--rust-analyzer",
+        "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rust-analyzer",
+        "--toolchain",
+        "nightly",
+        "--timeout",
+        "600",
+        "--prepare-timeout",
+        "240",
+        "--progress"
+      ],
+      "wall_seconds": 0.3639362079993589,
+      "exit_code": 1,
+      "optimized_prepare_manifest": "/tmp/rag-real-release-20261129/prepare-release-manifest.json",
+      "repeats": 1,
+      "status": "rejected_build_script_cfg"
+    },
+    {
+      "repo": "memchr",
+      "command": [
+        "/opt/homebrew/opt/python@3.15/bin/python3.15",
+        "/Users/themoretheless/Documents/Sources/rag/scripts/capture_rust_compiler.py",
+        "/tmp/rag-real-comparison-20261129/sources/memchr",
+        "/tmp/rag-real-comparison-20261129/optimized-memchr.rust-semantics.json",
+        "--prepare-binary",
+        "/private/tmp/rag-real-release-20261129/target/release/rag-rust-compiler",
+        "--rust-analyzer",
+        "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rust-analyzer",
+        "--toolchain",
+        "nightly",
+        "--timeout",
+        "600",
+        "--prepare-timeout",
+        "240",
+        "--progress"
+      ],
+      "wall_seconds": 125.37074287500582,
+      "exit_code": 0,
+      "optimized_prepare_manifest": "/tmp/rag-real-release-20261129/prepare-release-manifest.json",
+      "repeats": 1,
+      "status": "captured",
+      "stages": {
+        "sites": 7557,
+        "resolved": 3837,
+        "wall_seconds": 125.25601283399737,
+        "input_prepare_seconds": 9.334105041998555,
+        "lsp_ready_seconds": 8.424038375000237,
+        "definition_query_seconds": 94.2934095840028
+      },
+      "same_inputs_and_definition_answers_as_quality_snapshot": true
+    }
+  ],
+  "performance_qualified": false
+}

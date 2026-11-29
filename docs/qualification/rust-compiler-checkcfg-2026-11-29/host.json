@@ -1,0 +1,9 @@
+{
+  "cpu": "Apple M4 Max",
+  "physical_cores": 16,
+  "memory_bytes": 137438953472,
+  "macos": "27.3",
+  "architecture": "arm64",
+  "client_database_placement": "All benchmark clients and embedded stores local; no remote/container DB",
+  "rustc": "rustc 1.102.0-nightly (6181cc4f0 2026-11-28)\nbinary: rustc\ncommit-hash: 6181cc4f077f1a16ce605e297173b01c6ddff553\ncommit-date: 2026-11-28\nhost: aarch64-apple-darwin\nrelease: 1.102.0-nightly\nLLVM version: 23.1.6\n"
+}

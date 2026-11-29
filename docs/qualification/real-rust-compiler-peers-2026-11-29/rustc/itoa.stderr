@@ -1,0 +1,3 @@
+     Locking 53 packages to highest compatible versions
+    Checking itoa v1.0.18 (/tmp/rag-real-comparison-20261129/rustc-checks/itoa)
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 0.96s

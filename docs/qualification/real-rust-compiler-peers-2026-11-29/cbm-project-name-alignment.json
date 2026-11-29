@@ -1,0 +1,23 @@
+{
+  "itoa": {
+    "quality_project_name": "itoa",
+    "previous_quality_project_name": "real-itoa",
+    "timing_project_name": "itoa",
+    "normalized_callable_rows_equal": true,
+    "rows": 10
+  },
+  "ryu": {
+    "quality_project_name": "ryu",
+    "previous_quality_project_name": "real-ryu",
+    "timing_project_name": "ryu",
+    "normalized_callable_rows_equal": true,
+    "rows": 58
+  },
+  "memchr": {
+    "quality_project_name": "memchr",
+    "previous_quality_project_name": "real-memchr",
+    "timing_project_name": "memchr",
+    "normalized_callable_rows_equal": true,
+    "rows": 1030
+  }
+}

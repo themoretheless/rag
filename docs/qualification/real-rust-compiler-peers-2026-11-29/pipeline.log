@@ -1,0 +1,43 @@
+debug-capture-itoa started
+debug-capture-itoa finished 0
+cbm-itoa-index started
+cbm-itoa-index finished 0
+gitnexus-itoa-index started
+gitnexus-itoa-index finished 0
+ragraf-itoa-index started
+ragraf-itoa-index finished 0
+debug-capture-ryu started
+debug-capture-ryu finished 1
+cbm-ryu-index started
+cbm-ryu-index finished 0
+gitnexus-ryu-index started
+gitnexus-ryu-index finished 0
+ragraf-ryu-index started
+ragraf-ryu-index finished 0
+debug-capture-memchr started
+debug-capture-memchr finished 0
+cbm-memchr-index started
+cbm-memchr-index finished 0
+gitnexus-memchr-index started
+gitnexus-memchr-index finished 0
+ragraf-memchr-index started
+ragraf-memchr-index finished 0
+export started
+export finished 0
+optimized-capture-itoa started
+optimized-capture-itoa finished 0
+optimized-capture-ryu started
+optimized-capture-ryu finished 1
+optimized-capture-memchr started
+optimized-capture-memchr finished 0
+quality-itoa started
+quality-itoa finished 0
+quality-ryu started
+quality-ryu finished 0
+quality-memchr started
+quality-memchr finished 0
+peer-timings started
+peer-timings finished 0
+rag-timings started
+rag-timings finished 0
+LIBRARY PRIMARY COMPARISON COMPLETE

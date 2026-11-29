@@ -1,0 +1,80 @@
+{
+  "itoa": {
+    "ast": {
+      "labelled_sites": 57,
+      "local_positive_sites": 9,
+      "external_negative_sites": 48,
+      "true_positive": 9,
+      "false_positive": 0,
+      "false_negative": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sites": 57,
+      "exact_site_rate": 1.0
+    },
+    "compiler": {
+      "labelled_sites": 57,
+      "local_positive_sites": 9,
+      "external_negative_sites": 48,
+      "true_positive": 9,
+      "false_positive": 0,
+      "false_negative": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sites": 57,
+      "exact_site_rate": 1.0
+    }
+  },
+  "ryu": {
+    "ast": {
+      "labelled_sites": 237,
+      "local_positive_sites": 95,
+      "external_negative_sites": 142,
+      "true_positive": 93,
+      "false_positive": 0,
+      "false_negative": 2,
+      "precision": 1.0,
+      "recall": 0.9789473684210527,
+      "exact_sites": 235,
+      "exact_site_rate": 0.9915611814345991
+    },
+    "compiler": {
+      "labelled_sites": 237,
+      "local_positive_sites": 95,
+      "external_negative_sites": 142,
+      "true_positive": 93,
+      "false_positive": 0,
+      "false_negative": 2,
+      "precision": 1.0,
+      "recall": 0.9789473684210527,
+      "exact_sites": 235,
+      "exact_site_rate": 0.9915611814345991
+    }
+  },
+  "memchr": {
+    "ast": {
+      "labelled_sites": 889,
+      "local_positive_sites": 466,
+      "external_negative_sites": 423,
+      "true_positive": 400,
+      "false_positive": 0,
+      "false_negative": 66,
+      "precision": 1.0,
+      "recall": 0.8583690987124464,
+      "exact_sites": 823,
+      "exact_site_rate": 0.9257592800899888
+    },
+    "compiler": {
+      "labelled_sites": 889,
+      "local_positive_sites": 466,
+      "external_negative_sites": 423,
+      "true_positive": 450,
+      "false_positive": 0,
+      "false_negative": 16,
+      "precision": 1.0,
+      "recall": 0.9656652360515021,
+      "exact_sites": 873,
+      "exact_site_rate": 0.9820022497187851
+    }
+  }
+}

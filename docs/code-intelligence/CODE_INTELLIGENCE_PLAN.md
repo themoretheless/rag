@@ -64,6 +64,76 @@ tasks before completion; none is closed by the narrow receiver milestones below.
 
 ## Status
 
+2026-11-29 compiler check_cfg follow-up: Ryu now verifies actual root-package
+Cargo build-script boolean cfg output in an offline disposable --lib check,
+reproduces check_cfg in LSP, and passes compiler-artifact admission. Unsupported
+cfg values, generated files and environment/link effects remain rejected. All
+three pinned repositories pass native/MCP parity on1183sites: AST502/570 ->
+compiler552/570, zero lost correct sites and zero false local targets. Ryu no
+longer needs capture-rejection fallback in this cohort. Source/configuration and
+frozen optimized format92 runtime are unchanged.
+
+Completed18fresh capture runs with exact input/definition-answer parity.
+Three-repeat sequential window1/LRU128 versus window16/LRU512 medians:
+itoa97.419 ->64.262s, ryu95.221 ->55.760s, memchr33.687 ->42.547s.
+The combined candidate is an explicit option, not the default: memchr regresses.
+Busy-host dispersion prevents performance qualification. Ready-snapshot indexing
+and peer CLI timings are repeated separately (36RAG and54peer phases completed).
+Two final-source Ryu captures have identical artifact bytes and unchanged
+definition answers; an additional237-site native/MCP gate passes. Evidence and bounded scope:
+[check_cfg/capture follow-up](../qualification/rust-compiler-checkcfg-2026-11-29/README.md).
+This advances requirements4/8; original10 and supplemental scope remain open.
+
+
+2026-11-29 real Rust compiler/peer comparison: the frozen optimized format92
+server (concurrent shared baseline, compiler contract introduced91) and separately
+built native exporter match all1183 frozen SCIP/CST sites on pinned itoa/ryu/
+memchr. AST502/570 -> AST+compiler552/570 positive local targets, zero lost and
+zero false local targets; all613 external negatives retained (608 observed,
+5 absent). Recoveries:38 macro-token references and12 ordinary calls. Original
+18 missing-observation labels remain in the denominator. SCIP/provider lineage
+is shared, so this is correspondence rather than independent compiler truth.
+Three offline rustc library checks and four THIR spot checks add bounded evidence.
+
+The common peer graph cohort is110 fully labelled callers/314 calls/100 unique
+local callable pairs: AST99, compiler with ryu AST fallback100, CBM58 with21
+extra mapped pairs, GitNexus66 with unmappable provenance separately excluded,
+RAGRAF full no-vector/no-CPG Indexer0. Primary library sources have exactly2/18/45
+Rust files covered in every peer; default full-root results including Rust
+benchmark haystack are separate. CBM project aliases yield identical normalized
+rows. That initial checkpoint rejected actual build-script check_cfg; the
+follow-up above now reproduces it.
+
+Completed3 fresh/unchanged repeats:54 peer and30 RAG index phases per scope;
+optimized capture adds separate single-sample cost (primary itoa62.866s,
+memchr52.836s). Concurrent compiler activity and dispersion keep performance
+qualification open; no universal speed/RSS ranking. See
+[complete report](../qualification/real-rust-compiler-peers-2026-11-29/README.md),
+protocol, raw graphs/labels, candidate audit, profiles, hashes and private archive
+receipt. This advances requirements4/8 and compiler runtime acceptance; all
+broader original10/follow-up scope remains open, including independent broader
+Rust quality, workspace/build/proc-macro/test-view semantics, controlled
+change/RSS workloads, runtime-covered tests, maps and visual/diff/data-flow
+acceptance. Runtime Rust was not edited in this benchmark task; unrelated shared
+work is preserved. No production binary replacement, commit or push.
+
+
+2026-11-29 optional compiler backend: format91 admits source/configuration-pinned
+rust-analyzer definition artifacts and overlays exact existing symbol anchors in
+runtime graph reads and immutable call history. No compiler executes at query
+time. Actual LSP + stdio MCP recovers a destructured receiver, records AST/compiler
+disagreement, checks warm reuse, stale exclusion/rejection, restoration and frozen
+edge diff. Native rejection/identity tests and full code-intel library checks are
+recorded separately; source is shared with unrelated Python work. Current pinned
+competitor runs replace the outdated RAGRAF Rust text-only assumption: upstream
+now has Rust tags extraction. See [backend contract](RUST_COMPILER_BACKEND.md) and
+[qualification](../qualification/rust-compiler-2026-11-29/README.md). Remaining:
+representative same-corpus compiler/competitor acceptance, external dependency and
+workspace/target/build effects, compiler tests view, macro/generated definitions,
+controlled cold/change/RSS benchmarks and all broader original/follow-up gaps.
+This is a qualified backend subset, not completion or a speed/superiority claim.
+
+
 2026-10-26 standard arch types: the qualified format81 runtime retains selected
 imported core/std arch struct identities, with captured target, exact paths,
 aliases/glob/cfg/dependency shadows and local-trait target guards. A generated
@@ -656,3 +726,11 @@ Python exception follow-up (extraction 87/capture 7): try/except/else/finally ca
 Python assignment-order follow-up (extraction 88/scope capture 4): RHS-before-write activation, prior receiver preservation, annotation-only classification and augmented-result unknown bindings implemented and reproduced against the prior failing case. See [contract](PYTHON_ASSIGNMENT_ORDER.md). Next: branch/loop-sensitive receiver type alternatives, general alias/destructuring and heap effects, exception type/filter proof, broader language/corpus/CFG/CPG qualification.
 
 Python receiver-origin follow-up (extraction 89/scope capture 5): bounded branch/loop origin joins, returned-arm exclusion, local aliases, inherited target deduplication and partial-known uncertainty integration implemented. See [contract](PYTHON_RECEIVER_JOINS.md). Next gaps: precise exceptional/closure/default receiver environments, broader destructuring and heap/alias/type inference, runtime subtype contexts, representative corpus/scale and full compiler/CFG/CPG qualification.
+
+Python expression follow-up (extraction 90, unchanged value capture 7/normalization 3): conditional-expression arms, operand-valued and/or, not and protected truth-test failure candidates implemented. See [contract](PYTHON_EXPRESSION_FLOW.md). Next gaps: keyword/default argument binding, exceptional uninitialized reads and exception-type matching, heap/alias effects, predicate feasibility, other-language value flow, representative corpus/scale and full CFG/CPG acceptance.
+
+Python named-argument follow-up (extraction 92, value capture 8/normalization 3): source-ordered explicit positional/keyword binding, NFKC names, collision/missing/unknown guards, budgeted shared query/history binding and frozen source validation implemented. See [contract](PYTHON_KEYWORD_FLOW.md) and [qualification](../qualification/python-keyword-flow-2026-11-29/README.md). Native and seven real MCP regression runners passed, including a real legacy-reader refusal. Defaults, typed/variadic/keyword-only declarations, spreads, heap/alias flow and full CFG/CPG remain open.
+
+Python defaults/variadics follow-up (extraction 93, value capture 9/normalization 3): immutable declaration defaults, aggregate variadic packs, positional-only/keyword-only roles, bounded literal spreads, matched input frames and source-validated frozen contracts implemented. See [contract](PYTHON_DEFAULTS_FLOW.md) and [qualification](../qualification/python-defaults-flow-2026-11-29/README.md). Native checks and eight real MCP runners passed, including a capture-8 reader refusing capture-9 histories. Dynamic forwarding, mutable/effectful defaults, pack projection, heap/alias flow, representative corpus/scale and full CFG/CPG remain open.
+
+Python identifier-spread follow-up (extraction 94/capture 10, normalization 3): explicit call modes, aggregate variadic forwarding, alias/branch origins, matched frames, fixed/default guard rails and source-validated frozen modes implemented. See [contract](PYTHON_DYNAMIC_SPREADS.md) and [qualification](../qualification/python-dynamic-spreads-2026-11-29/README.md). Native checks and nine real MCP runners passed, including a capture-9 reader refusing capture 10. Unknown key collisions/type/iteration feasibility, arbitrary fixed-slot shape specialization, producer expressions, projections/heap effects, representative corpus and full CFG/CPG remain open.
