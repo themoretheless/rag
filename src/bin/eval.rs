@@ -1102,6 +1102,10 @@ async fn eval_mode(
     })
 }
 
+/// Deadline for one evaluated search. Scale runs measure latency instead of
+/// failing on the 5 s request default.
+const EVAL_SEARCH_TIMEOUT_MS: u64 = 600_000;
+
 async fn eval_query(
     store: &Store,
     embedder: &Arc<dyn EmbeddingProvider>,
@@ -1110,31 +1114,33 @@ async fn eval_query(
     mode: SearchMode,
     top_k: usize,
 ) -> Result<QueryReport> {
-    let embedding_started = Instant::now();
-    let query_embedding = if mode.needs_embedding() {
-        Some(
-            embedder
-                .embed(std::slice::from_ref(&query.query))
-                .await?
-                .remove(0),
-        )
-    } else {
-        None
-    };
-    let embedding_ms = ms(embedding_started);
-    let search_started = Instant::now();
-    let hits = search(
-        store,
-        &SearchQuery {
-            mode,
-            top_k,
-            query_text: Some(query.query.clone()),
-            query_embedding,
-            fts_stemmer: config.fts_stemmer.clone(),
-            ..SearchQuery::default()
-        },
-    )?;
-    Ok(score(query, hits, embedding_ms, ms(search_started), top_k))
+    // The path a `search` call takes in production: request defaults from the
+    // config (per-document cap, token budget), embedding, corpus guard, fusion.
+    let command = rag_mcp::retrieval::SearchRequest {
+        query: query.query.clone(),
+        mode: Some(mode.as_str().into()),
+        top_k: Some(top_k),
+        timeout_ms: Some(EVAL_SEARCH_TIMEOUT_MS),
+        ..Default::default()
+    }
+    .into_command(config);
+    let started = Instant::now();
+    let hits =
+        rag_mcp::retrieval::execute_search(store, embedder.as_ref(), config, command).await?;
+    let total_ms = ms(started);
+    let embedding_ms = hits
+        .first()
+        .and_then(|hit| hit.explanation.as_ref())
+        .and_then(|explanation| explanation.embed_ms)
+        .unwrap_or(0.0)
+        .min(total_ms);
+    Ok(score(
+        query,
+        hits,
+        embedding_ms,
+        total_ms - embedding_ms,
+        top_k,
+    ))
 }
 
 fn score(
