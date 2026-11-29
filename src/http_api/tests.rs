@@ -132,6 +132,7 @@ async fn metadata_version_cors_and_body_limit_are_json() {
                 .method("POST")
                 .uri("/v1/search")
                 .header("host", "localhost:7432")
+                .header("content-type", "application/json")
                 .header("content-length", MAX_HTTP_BODY_BYTES + 1)
                 .body(Body::empty())
                 .unwrap(),
@@ -582,9 +583,6 @@ async fn operational_routes_pagination_errors_and_conditional_get_work() {
 
 #[test]
 fn cors_policy_and_cursor_are_strict() {
-    assert!(loopback_origin("http://127.0.0.1:7432"));
-    assert!(loopback_origin("http://localhost:3000"));
-    assert!(!loopback_origin("https://example.com"));
     assert_eq!(
         retrieval::decode_cursor(Some(&retrieval::encode_cursor(42))).unwrap(),
         42

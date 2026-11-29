@@ -613,24 +613,6 @@ fn sanitize_client_host(value: &str) -> Option<String> {
     Some(value.to_ascii_lowercase())
 }
 
-fn loopback_origin(origin: &str) -> bool {
-    [
-        "http://127.0.0.1",
-        "https://127.0.0.1",
-        "http://localhost",
-        "https://localhost",
-        "http://[::1]",
-        "https://[::1]",
-    ]
-    .iter()
-    .any(|prefix| {
-        origin == *prefix
-            || origin
-                .strip_prefix(prefix)
-                .is_some_and(|tail| tail.starts_with(':'))
-    })
-}
-
 #[allow(dead_code)]
 pub type GraphJson = GraphView;
 

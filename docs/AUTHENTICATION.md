@@ -96,6 +96,14 @@ curl --fail-with-body \
 туннель. Настройка `RAG_HTTP_ALLOWED_HOSTS` проверяет Host для REST и MCP, но
 не заменяет Bearer или шифрование транспорта.
 
+Запрос с заголовком `Origin` принимается, только если это origin самого gateway
+или он указан в `RAG_HTTP_ALLOWED_ORIGINS` (через запятую); иначе ответ
+`403 CROSS_ORIGIN`. Без этой переменной и только при настроенных токенах
+разрешён dev web UI (`http://127.0.0.1:5174`, `http://localhost:5174`). Запросы
+без `Origin` (CLI, egui, агенты) не затрагиваются. `POST` должен нести
+`Content-Type: application/json` или заголовок `Authorization`, иначе
+`415 CONTENT_TYPE_REQUIRED`.
+
 ## Миграция существующего remote gateway
 
 1. До перезапуска выпусти отдельные случайные токены нужных ролей и настрой их

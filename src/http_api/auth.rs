@@ -16,7 +16,13 @@ use crate::{AppError, access::AccessRole};
 pub(crate) struct HttpAuth {
     key: hmac::Key,
     credentials: Vec<(AccessRole, hmac::Tag)>,
+    /// `RAG_HTTP_ALLOWED_ORIGINS`; `None` when unset.
+    allowed_origins: Option<std::sync::Arc<[String]>>,
 }
+
+/// Origins of the repository's own dev web UI (`web-svelte/vite.config.ts`).
+/// Accepted without configuration only when a bearer token is required.
+const DEFAULT_UI_ORIGINS: &[&str] = &["http://127.0.0.1:5174", "http://localhost:5174"];
 
 /// Non-secret description of how this listener authenticates.
 ///
@@ -37,11 +43,33 @@ impl HttpAuth {
         Self::from_tokens(None, None, None).expect("no tokens is always a valid auth config")
     }
     pub(crate) fn from_config(config: &crate::config::Config) -> Result<Self, AppError> {
-        Self::from_tokens(
+        Ok(Self::from_tokens(
             config.http_read_token.as_ref().map(|t| t.expose()),
             config.http_write_token.as_ref().map(|t| t.expose()),
             config.http_admin_token.as_ref().map(|t| t.expose()),
-        )
+        )?
+        .with_allowed_origins(config.http_allowed_origins.as_deref()))
+    }
+
+    /// Replace the origin allow list with a comma-separated one (`None` keeps the default).
+    pub(crate) fn with_allowed_origins(mut self, raw: Option<&str>) -> Self {
+        self.allowed_origins = raw.map(|raw| {
+            raw.split(',')
+                .map(|origin| origin.trim().trim_end_matches('/').to_ascii_lowercase())
+                .filter(|origin| !origin.is_empty())
+                .collect()
+        });
+        self
+    }
+
+    /// A cross-origin caller is accepted only from the configured list; without
+    /// one, only the dev web UI and only when the request must carry a token.
+    fn origin_allowed(&self, origin: &str) -> bool {
+        let origin = origin.trim_end_matches('/').to_ascii_lowercase();
+        match &self.allowed_origins {
+            Some(list) => list.contains(&origin),
+            None => !self.credentials.is_empty() && DEFAULT_UI_ORIGINS.contains(&origin.as_str()),
+        }
     }
 
     fn from_tokens(
@@ -81,7 +109,11 @@ impl HttpAuth {
                 credentials.push((role, tag));
             }
         }
-        Ok(Self { key, credentials })
+        Ok(Self {
+            key,
+            credentials,
+            allowed_origins: None,
+        })
     }
 
     pub(crate) fn validate_bind(&self, bind: SocketAddr) -> Result<(), AppError> {
@@ -173,7 +205,7 @@ fn route_matches(pattern: &str, path: &str) -> bool {
 }
 
 fn non_admin_http_role(method: &Method, path: &str) -> Option<AccessRole> {
-    if path == "/mcp" || path.starts_with("/mcp/") {
+    if is_mcp_path(path) {
         // The MCP dispatcher checks the actual tool using this authenticated role.
         return Some(AccessRole::Read);
     }
@@ -281,23 +313,22 @@ pub(super) async fn enforce_auth(
         .get(header::ORIGIN)
         .and_then(|v| v.to_str().ok())
         .map(str::to_owned);
-    let tokens_required = !auth.credentials.is_empty();
-    if !tokens_required
-        && let Some(origin) = origin.as_deref()
-        && !same_origin(origin, request.headers())
+    let cross_origin = origin.filter(|origin| !same_origin(origin, request.headers()));
+    if let Some(origin) = cross_origin.as_deref()
+        && !auth.origin_allowed(origin)
     {
-        // Loopback-trust mode grants Admin without a credential, so a page served
-        // from another local origin (any port) must not reach a handler at all.
+        // A page served from another origin must not reach a handler at all:
+        // loopback-trust mode would hand it Admin, and with tokens the browser
+        // is still not a caller this gateway was configured for.
         return denied(
             &request,
             StatusCode::FORBIDDEN,
             "CROSS_ORIGIN",
-            "cross-origin requests require a configured bearer token",
+            "cross-origin requests are accepted only from RAG_HTTP_ALLOWED_ORIGINS",
         );
     }
-    // CORS is offered only when a bearer token is required: the credential, not the
-    // Origin, is what authorizes the request.
-    let cors_origin = origin.filter(|o| tokens_required && super::loopback_origin(o));
+    // CORS is offered only to an allowed foreign origin.
+    let cors_origin = cross_origin;
     // Browser preflight carries no credential and never reaches a data handler.
     if request.method() == Method::OPTIONS && cors_origin.is_some() {
         let mut response = StatusCode::NO_CONTENT.into_response();
@@ -333,9 +364,36 @@ pub(super) async fn enforce_auth(
         );
         return with_cors(response, cors_origin.as_deref());
     }
+    if request.method() == Method::POST
+        && !request.headers().contains_key(header::AUTHORIZATION)
+        && !json_content_type(request.headers())
+        && !is_mcp_path(request.uri().path())
+    {
+        // A cross-site form can send a POST without a preflight, but it can set
+        // neither this content type nor an Authorization header.
+        let response = denied(
+            &request,
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+            "CONTENT_TYPE_REQUIRED",
+            "POST requires Content-Type: application/json or an Authorization header",
+        );
+        return with_cors(response, cors_origin.as_deref());
+    }
     request.extensions_mut().insert(role);
     request.headers_mut().remove(header::AUTHORIZATION);
     with_cors(next.run(request).await, cors_origin.as_deref())
+}
+
+fn is_mcp_path(path: &str) -> bool {
+    path == "/mcp" || path.starts_with("/mcp/")
+}
+
+fn json_content_type(headers: &axum::http::HeaderMap) -> bool {
+    headers
+        .get(header::CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.split(';').next())
+        .is_some_and(|mime| mime.trim().eq_ignore_ascii_case("application/json"))
 }
 
 /// True when `origin` names the same authority the request was sent to (`Host`).
@@ -460,6 +518,115 @@ mod tests {
             assert_eq!(
                 response.headers()[header::ACCESS_CONTROL_ALLOW_ORIGIN],
                 "http://localhost:5174"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn foreign_origins_need_the_allow_list_in_both_modes() {
+        let app = |auth: HttpAuth| {
+            Router::new()
+                .route("/v1/wiki", get(|| async { "read" }))
+                .layer(axum::middleware::from_fn_with_state(auth, enforce_auth))
+        };
+        let token = || HttpAuth::from_tokens(Some(READ), None, None).unwrap();
+        let status = async |app: Router, origin: &str, bearer: bool| {
+            let mut builder = Request::builder()
+                .uri("/v1/wiki")
+                .header(header::HOST, "127.0.0.1:7432")
+                .header(header::ORIGIN, origin);
+            if bearer {
+                builder = builder.header(header::AUTHORIZATION, format!("Bearer {READ}"));
+            }
+            let response = app.oneshot(builder.body(Body::empty()).unwrap()).await;
+            let response = response.unwrap();
+            (
+                response.status().as_u16(),
+                response
+                    .headers()
+                    .contains_key(header::ACCESS_CONTROL_ALLOW_ORIGIN),
+            )
+        };
+        // A valid token does not make an arbitrary page a permitted caller.
+        for origin in [
+            "http://localhost:9999",
+            "http://127.0.0.1:3000",
+            "https://example.com",
+            "null",
+        ] {
+            assert_eq!(status(app(token()), origin, true).await, (403, false));
+        }
+        assert_eq!(
+            status(app(token()), "http://127.0.0.1:5174", true).await,
+            (200, true)
+        );
+        // An explicit list replaces the default, with or without tokens.
+        let listed = Some("https://ui.example.com/, http://localhost:9999");
+        assert_eq!(
+            status(
+                app(token().with_allowed_origins(listed)),
+                "http://localhost:9999",
+                true
+            )
+            .await,
+            (200, true)
+        );
+        assert_eq!(
+            status(
+                app(token().with_allowed_origins(listed)),
+                "http://127.0.0.1:5174",
+                true
+            )
+            .await,
+            (403, false)
+        );
+        let local = HttpAuth::local_for_tests().with_allowed_origins(listed);
+        assert_eq!(
+            status(app(local.clone()), "https://ui.example.com", false).await,
+            (200, true)
+        );
+        assert_eq!(
+            status(app(local), "http://127.0.0.1:5174", false).await,
+            (403, false)
+        );
+    }
+
+    #[tokio::test]
+    async fn post_without_a_body_needs_json_content_type_or_authorization() {
+        let app = |auth: HttpAuth| {
+            Router::new()
+                .route(
+                    "/v1/operations/checkpoint",
+                    axum::routing::post(|| async { "admin" }),
+                )
+                .layer(axum::middleware::from_fn_with_state(auth, enforce_auth))
+        };
+        for (content_type, authorization, expected) in [
+            (None, None, 415),
+            (Some("text/plain"), None, 415),
+            (Some("application/x-www-form-urlencoded"), None, 415),
+            (Some("application/json"), None, 200),
+            (Some("application/json; charset=utf-8"), None, 200),
+            (None, Some("Bearer anything"), 200),
+        ] {
+            let mut builder = Request::builder()
+                .method("POST")
+                .uri("/v1/operations/checkpoint")
+                .header(header::HOST, "127.0.0.1:7432");
+            if let Some(content_type) = content_type {
+                builder = builder.header(header::CONTENT_TYPE, content_type);
+            }
+            if let Some(authorization) = authorization {
+                builder = builder.header(header::AUTHORIZATION, authorization);
+            }
+            let response = app(HttpAuth::local_for_tests())
+                .oneshot(builder.body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(
+                response.status().as_u16(),
+                expected,
+                "{content_type:?} {authorization:?}"
             );
         }
     }

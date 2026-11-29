@@ -140,6 +140,7 @@ parity) stay in [Limitations](#limitations-honest) and the parity doc.
 | `RAG_HTTP_ALLOW_REMOTE` | `false` | Required, together with at least one role token, for a non-loopback bind; startup is refused without them |
 | `RAG_HTTP_{READ,WRITE,ADMIN}_TOKEN` | (unset) | Bearer credentials per role. With none configured only a loopback bind starts, and every local caller is admin — see [AUTHENTICATION.md](docs/AUTHENTICATION.md) |
 | `RAG_HTTP_ALLOWED_HOSTS` | loopback names/addresses; concrete bind IP | Comma-separated extra Host names/IPs accepted by mounted `/mcp`; wildcard binds require every remote MCP authority explicitly |
+| `RAG_HTTP_ALLOWED_ORIGINS` | dev web UI (`http://127.0.0.1:5174`, `http://localhost:5174`) when a token is required; none otherwise | Comma-separated browser origins, besides the gateway's own, that may call the gateway. A request whose `Origin` is neither the gateway's own nor listed is answered `403 CROSS_ORIGIN`; requests without `Origin` (CLI, egui, agents) are unaffected. Setting it replaces the default. A `POST` must carry `Content-Type: application/json` or an `Authorization` header (`415 CONTENT_TYPE_REQUIRED` otherwise) |
 | `RAG_EMBEDDING_PROVIDER` | `mock` | `mock` \| `openai` \| `openai_compat` \| `ollama` |
 | `RAG_EMBEDDING_BASE_URL` | OpenAI `https://api.openai.com/v1`; Ollama `http://127.0.0.1:11434` | API root (native Ollama or OpenAI-compatible `/v1`) |
 | `RAG_EMBEDDING_API_KEY` | (empty; local defaults to `ollama`) | Required when `provider=openai` against non-local hosts |

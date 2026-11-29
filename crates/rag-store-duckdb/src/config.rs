@@ -192,6 +192,10 @@ pub struct Config {
     /// Extra allowed `Host` values for the HTTP gateway and MCP-over-HTTP.
     /// Env: `RAG_HTTP_ALLOWED_HOSTS` (comma-separated), unset = loopback only.
     pub http_allowed_hosts: Option<String>,
+    /// Browser origins, besides the gateway's own, whose requests the HTTP
+    /// gateway accepts. Env: `RAG_HTTP_ALLOWED_ORIGINS` (comma-separated);
+    /// unset = the dev web UI origins, and only when a token is required.
+    pub http_allowed_origins: Option<String>,
     /// Directories synced periodically by the MCP server.
     /// Env: `RAG_AUTO_SYNC_ROOTS` (`;`-separated); empty disables auto-sync.
     pub auto_sync_roots: Vec<String>,
@@ -369,6 +373,7 @@ impl Default for Config {
             fts_stale_generation_threshold: 64,
             fts_maint_interval_secs: 300,
             http_allowed_hosts: None,
+            http_allowed_origins: None,
             auto_sync_roots: Vec::new(),
             auto_sync_interval_secs: 3600,
             eval_history_path: None,
@@ -553,6 +558,7 @@ impl Config {
         let wiki_require_if_match = parse_bool_env("RAG_WIKI_REQUIRE_IF_MATCH", false)?;
         let document_revision_retention = parse_usize("RAG_DOCUMENT_REVISION_RETENTION", "0")?;
         let http_allowed_hosts = env::var("RAG_HTTP_ALLOWED_HOSTS").ok();
+        let http_allowed_origins = env::var("RAG_HTTP_ALLOWED_ORIGINS").ok();
         let auto_sync_roots = env::var("RAG_AUTO_SYNC_ROOTS")
             .map(|raw| parse_auto_sync_roots(&raw))
             .unwrap_or_default();
@@ -746,6 +752,7 @@ impl Config {
             fts_stale_generation_threshold,
             fts_maint_interval_secs,
             http_allowed_hosts,
+            http_allowed_origins,
             auto_sync_roots,
             auto_sync_interval_secs,
             eval_history_path,
