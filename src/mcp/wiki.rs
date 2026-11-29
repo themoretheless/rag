@@ -505,7 +505,8 @@ impl RagServer {
             min_score: params.min_score,
             diversity,
             max_chunks_per_document,
-            max_context_tokens,
+            // With a reranker the budget is applied after it has seen the pool.
+            max_context_tokens: max_context_tokens.filter(|_| reranker.is_none()),
             fts_stemmer: self.config.fts_stemmer.clone(),
             ..SearchQuery::default()
         };

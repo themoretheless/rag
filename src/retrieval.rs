@@ -677,8 +677,12 @@ pub async fn execute_search_with_llm(
     // caller's `top_k`. Provider errors fall back to the un-reranked ranking.
     let reranker = maybe_build_reranker(config, command_rerank_requested);
     let requested_top_k = query.top_k;
+    let max_context_tokens = query.max_context_tokens;
     if reranker.is_some() {
         query.top_k = requested_top_k.max(config.rerank_top_n).min(MAX_TOP_K);
+        // The reranker must see the whole pool; the token budget is applied to
+        // the reranked prefix in `rerank_hits_or_fallback`.
+        query.max_context_tokens = None;
     }
     let remaining = budget
         .checked_sub(started.elapsed())
@@ -686,7 +690,6 @@ pub async fn execute_search_with_llm(
         .ok_or_else(|| AppError::timeout("search timeout budget exceeded before retrieval"))?;
     query.timeout_ms = Some(remaining.as_millis().max(1).min(u64::MAX as u128) as u64);
     let query_text = query.query_text.clone();
-    let max_context_tokens = query.max_context_tokens;
     // Retrieval lists: original query, then one per rewrite variant, then the
     // HyDE leg (original query text + hypothetical-passage embedding).
     let mut lists = Vec::with_capacity(
