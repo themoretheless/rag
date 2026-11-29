@@ -2,6 +2,7 @@
   import { errorMessage, lazyPromise } from '@/lib/async'
   import { onDestroy, tick } from 'svelte'
   import { wiki } from '@/lib/state/wiki.svelte'
+  import { wikiLinks } from '@/lib/state/wikiLinks.svelte'
   import { ui } from '@/lib/state/ui.svelte'
   import { goWiki } from '@/lib/router.svelte'
   import { renderWikiHtml } from '@/lib/markdown'
@@ -92,12 +93,20 @@
     return { titles, slugs }
   })
 
+  const bodyHtml = $derived(
+    wiki.current ? renderWikiHtml(wiki.current.content, known.titles, known.slugs) : '',
+  )
+
+  // The catalog holds one (possibly filtered) page of the wiki: ask the server about the rest.
+  $effect(() => {
+    const keys = wikiLinks.unverifiedKeys(bodyHtml)
+    if (keys.length) void wikiLinks.resolveAll(keys)
+  })
+
   // The marker intentionally makes {@html} replace rendered SVGs when the theme changes,
   // restoring their escaped Mermaid sources for a fresh light/dark render.
   const html = $derived(
-    wiki.current
-      ? `${renderWikiHtml(wiki.current.content, known.titles, known.slugs)}<!--mermaid-theme:${ui.theme}-->`
-      : '',
+    bodyHtml ? `${wikiLinks.annotate(bodyHtml)}<!--mermaid-theme:${ui.theme}-->` : '',
   )
 
   $effect(() => {
@@ -208,7 +217,15 @@
         p.title.toLowerCase() === key.toLowerCase() ||
         p.slug.toLowerCase() === key.toLowerCase(),
     )
-    if (page) goWiki(page.id)
+    if (page) {
+      goWiki(page.id)
+      return
+    }
+    // Not in the loaded catalog page: resolve through the API (re-checks a cached miss).
+    const from = wiki.current?.id
+    void wikiLinks.resolve(key, true).then((id) => {
+      if (id && wiki.current?.id === from) goWiki(id)
+    })
   }
 </script>
 
@@ -321,6 +338,9 @@
   .prose :global(a.wikilink.missing) {
     color: var(--link-missing);
     text-decoration-style: dashed;
+  }
+  .prose :global(a.wikilink.unverified) {
+    text-decoration-style: dotted;
   }
   .prose :global(code) {
     font-family: var(--mono);
