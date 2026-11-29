@@ -372,7 +372,17 @@ impl Store {
                 .count() as u64;
             report.chunks_inserted += item.chunks.len() as u64 - quarantined;
             report.chunks_quarantined += quarantined;
+            // An overwrite must not rewind the revision: an etag issued for the
+            // replaced document would otherwise pass CAS against the restored one.
+            let mut revision = item.document.revision.max(1);
             if let Some(existing_document_id) = existing_document_id {
+                if let Some(existing) =
+                    tx.get_projected_by_id("documents", existing_document_id, &["revision"])?
+                {
+                    let existing_revision =
+                        crate::db::lin_engine::cell_i64(&existing, "revision", 1).max(1);
+                    revision = revision.max(existing_revision.saturating_add(1));
+                }
                 crate::db::store::delete_document_locked(&mut tx, existing_document_id)?;
                 fts_marked_dirty = true;
             } else if !fts_marked_dirty && !item.chunks.is_empty() {
@@ -432,12 +442,13 @@ impl Store {
                     .str("status", status)
                     .bool("pinned", d.pinned)
                     .f64("boost", boost)
-                    .i64("revision", d.revision.max(1))
+                    .i64("revision", revision)
                     .str("created_at", crate::util::format_db_timestamp(d.created_at))
                     .str("updated_at", crate::util::format_db_timestamp(d.updated_at))
                     .build(),
             )?;
-            // Restore keeps the bundle's revision and timestamps (no CAS bump),
+            // Restore keeps the bundle's timestamps, and its revision unless an
+            // overwritten document was already past it,
             // but chunk rows go through the same writer as every other path.
             let chunks: Vec<Chunk> = item
                 .chunks

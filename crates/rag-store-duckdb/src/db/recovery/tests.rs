@@ -994,6 +994,43 @@ fn recovery_export_refuses_self_inconsistent_stored_manifest() {
     );
 }
 
+#[test]
+fn recovery_overwrite_never_rewinds_the_document_revision() {
+    let root = tempfile::tempdir().unwrap();
+    let store = Store::open(&root.path().join("live.lin")).unwrap();
+    store.set_embedding_manifest(&recovery_manifest()).unwrap();
+    let mut document = recovery_document("document", "recovery://document", "body 1");
+    store.upsert_document(&document).unwrap();
+    let bundle = store.recovery_bundle().unwrap();
+    let bundle_revision = bundle.documents[0].document.revision;
+    for round in 2..=5 {
+        document.content = format!("body {round}");
+        document.content_hash = None;
+        store.upsert_document(&document).unwrap();
+    }
+    let live_revision = store.get_document("document").unwrap().unwrap().revision;
+    assert!(live_revision > bundle_revision);
+
+    let report = store
+        .import_recovery_bundle(
+            &bundle,
+            ConflictPolicy::Overwrite,
+            false,
+            Path::new("fixture.json"),
+            "json",
+        )
+        .unwrap();
+    assert!(report.success, "{:?}", report.errors);
+    assert_eq!(report.documents_overwritten, 1);
+
+    let restored = store.get_document("document").unwrap().unwrap();
+    assert_eq!(restored.content, "body 1");
+    assert_eq!(restored.revision, live_revision + 1);
+    // An etag from before the import no longer passes CAS.
+    let stale = store.upsert_document_cas(&restored, Some(bundle_revision));
+    assert!(matches!(stale, Err(AppError::Conflict(_))));
+}
+
 fn recovery_document(id: &str, uri: &str, content: &str) -> Document {
     Document {
         id: id.into(),
