@@ -723,6 +723,21 @@ pub fn fuse_rrf_many(lists: &[Vec<SearchHit>], rrf_k: f32, top_k: usize) -> Vec<
     out
 }
 
+/// The per-document chunk cap a search applies for `query`, if any. Callers
+/// that fuse several searches use it to hold the fused list to the same cap.
+pub fn document_cap(query: &SearchQuery) -> Option<usize> {
+    let requested = query.max_chunks_per_document;
+    match query.diversity {
+        Some(DiversityMode::CollapseByDocument) => match requested {
+            None => Some(1),
+            Some(0) => None,
+            limit => limit,
+        },
+        Some(DiversityMode::Mmr) => Some(requested.map_or(3, |limit| limit.max(1))),
+        None => requested.filter(|limit| *limit > 0),
+    }
+}
+
 /// Attach section labels and, when requested, neighbor or parent-section context to hits.
 pub fn attach_context(
     store: &Store,

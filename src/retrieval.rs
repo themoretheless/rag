@@ -765,7 +765,14 @@ pub async fn execute_search_with_llm(
         })?);
     }
     let mut hits = if lists.len() > 1 {
-        crate::db::search::fuse_rrf_many(&lists, query.rrf_k, query.top_k)
+        // Each leg kept the per-document cap on its own; their union must too.
+        let fused = crate::db::search::fuse_rrf_many(&lists, query.rrf_k, MAX_TOP_K);
+        let mut fused = match crate::db::search::document_cap(&query) {
+            Some(cap) => crate::db::search::collapse_by_document(fused, cap),
+            None => fused,
+        };
+        fused.truncate(query.top_k);
+        fused
     } else {
         lists.pop().unwrap_or_default()
     };
