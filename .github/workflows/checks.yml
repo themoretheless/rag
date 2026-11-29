@@ -44,7 +44,7 @@ jobs:
       - name: Run example retrieval regression
         run: cargo +stable run --locked --bin eval -- --modes lex --min-recall-at-k 0.5 --min-mrr 0.5 --json > eval-example.json
       - name: Repository retrieval baseline gate
-        # Measured baseline (lex): recall@k 0.958, MRR 0.800. Thresholds sit
+        # Measured baseline (lex): recall@k 0.917, MRR 0.807. Thresholds sit
         # slightly below so ordinary noise passes but a real regression fails.
         run: cargo +stable run --locked --bin eval -- --dataset data/eval/repository-v1.json --modes lex --warmup 1 --repeat 3 --min-recall-at-k 0.9 --min-mrr 0.75 --json > eval-repository.json
       - name: Hybrid retrieval gate (mock embedder, frozen fixture)
