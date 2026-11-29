@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "name": "frozen hybrid fixture v1 (mock embedder)",
+  "corpus": [
+    "data/eval/hybrid-fixture-v1/tide-tables.md",
+    "data/eval/hybrid-fixture-v1/sourdough.md",
+    "data/eval/hybrid-fixture-v1/telescope.md",
+    "data/eval/hybrid-fixture-v1/beekeeping.md",
+    "data/eval/hybrid-fixture-v1/glacier.md",
+    "data/eval/hybrid-fixture-v1/loom.md",
+    "data/eval/hybrid-fixture-v1/espresso.md",
+    "data/eval/hybrid-fixture-v1/railway.md",
+    "data/eval/hybrid-fixture-v1/coral.md",
+    "data/eval/hybrid-fixture-v1/typesetting.md"
+  ],
+  "queries": [
+    {
+      "id": "keyword-tide",
+      "query": "tide tables for harbor pilots",
+      "relevant": [
+        {
+          "document_title": "tide-tables.md",
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "keyword-sourdough",
+      "query": "feeding a sourdough starter with rye flour",
+      "relevant": [
+        {
+          "document_title": "sourdough.md",
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "keyword-telescope",
+      "query": "collimate the telescope mirror",
+      "relevant": [
+        {
+          "document_title": "telescope.md",
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "keyword-beekeeping",
+      "query": "is the queen laying in the brood frames",
+      "relevant": [
+        {
+          "document_title": "beekeeping.md",
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "keyword-glacier",
+      "query": "moulins carved by glacier meltwater",
+      "relevant": [
+        {
+          "document_title": "glacier.md",
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "keyword-loom",
+      "query": "warp threads and the shuttle on a loom",
+      "relevant": [
+        {
+          "document_title": "loom.md",
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "verbatim-espresso",
+      "query": "Espresso extraction depends on grind size, water temperature and nine bars of pump pressure.",
+      "relevant": [
+        {
+          "document_title": "espresso.md",
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "verbatim-railway",
+      "query": "Railway signal boxes use interlocking levers to prevent conflicting routes across a junction.",
+      "relevant": [
+        {
+          "document_title": "railway.md",
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "verbatim-coral",
+      "query": "Coral polyps host symbiotic algae that supply sugars and give reefs their color.",
+      "relevant": [
+        {
+          "document_title": "coral.md",
+          "relevance": 3
+        }
+      ]
+    },
+    {
+      "id": "verbatim-typesetting",
+      "query": "Letterpress typesetting arranges metal sorts in a composing stick before locking the forme in a chase.",
+      "relevant": [
+        {
+          "document_title": "typesetting.md",
+          "relevance": 3
+        }
+      ]
+    }
+  ]
+}

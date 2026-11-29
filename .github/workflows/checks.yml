@@ -47,12 +47,13 @@ jobs:
         # Measured baseline (lex): recall@k 0.958, MRR 0.800. Thresholds sit
         # slightly below so ordinary noise passes but a real regression fails.
         run: cargo +stable run --locked --bin eval -- --dataset data/eval/repository-v1.json --modes lex --warmup 1 --repeat 3 --min-recall-at-k 0.9 --min-mrr 0.75 --json > eval-repository.json
-      - name: Repository hybrid retrieval gate (mock embedder)
-        # Lexical and vector legs fused by the production search path, with the
-        # hash-based mock embedder, so no model or network is involved.
-        # Measured: recall@k 0.833 on every run, MRR 0.52-0.56 (RRF ties are
-        # broken by the random document ids of each ingest).
-        run: cargo +stable run --locked --bin eval -- --dataset data/eval/repository-v1.json --modes hybrid --warmup 1 --repeat 3 --min-recall-at-k 0.8 --min-mrr 0.45 --json > eval-repository-hybrid.json
+      - name: Hybrid retrieval gate (mock embedder, frozen fixture)
+        # Lexical and vector legs fused by the production search path. The mock
+        # embedder hashes the text, so its vector ranks change with every edit
+        # of a corpus file: this gate runs on data/eval/hybrid-fixture-v1, which
+        # is never edited, not on the repository's own documents.
+        # Measured: recall@k 1.0, MRR 1.0 on every run.
+        run: cargo +stable run --locked --bin eval -- --dataset data/eval/hybrid-fixture-v1.json --modes hybrid --min-recall-at-k 0.95 --min-mrr 0.9 --json > eval-hybrid-fixture.json
       - name: Release-profile build
         # Only on main to save CI time; catches release-only (opt/LTO) breakage.
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -64,7 +65,7 @@ jobs:
           path: |
             eval-example.json
             eval-repository.json
-            eval-repository-hybrid.json
+            eval-hybrid-fixture.json
           if-no-files-found: ignore
 
   rust-linux:
