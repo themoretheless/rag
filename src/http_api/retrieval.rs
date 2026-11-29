@@ -69,7 +69,11 @@ async fn source_file(
     let Some(source_file) = document.source_file.as_deref() else {
         return api_err(AppError::not_found("document has no original source file"));
     };
-    let path = std::path::Path::new(source_file);
+    // Serve the resolved path the allowlist approved, not a link that can be
+    // retargeted between the check and the read.
+    let requested = std::path::Path::new(source_file);
+    let canonical = requested.canonicalize().ok();
+    let path = canonical.as_deref().unwrap_or(requested);
     if let Err(error) = check_path_allowlist(path, &state.config.ingest_roots) {
         return api_err(AppError::forbidden(error.to_string()));
     }

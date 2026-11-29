@@ -294,6 +294,23 @@ pub fn l2_normalize(v: &mut [f32]) {
     }
 }
 
+/// Longest provider error body echoed into an error message.
+const MAX_ERROR_BODY_CHARS: usize = 2048;
+
+/// Read a failed response's body for an error message, capped so a provider
+/// (or a proxy in front of it) cannot push megabytes into logs, MCP errors
+/// and job records.
+pub(crate) async fn error_body_excerpt(response: reqwest::Response) -> String {
+    match response.text().await {
+        Ok(body) => clip_error_body(&body),
+        Err(_) => String::from("<unreadable body>"),
+    }
+}
+
+fn clip_error_body(body: &str) -> String {
+    crate::util::excerpt_chars(body.trim(), MAX_ERROR_BODY_CHARS)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -388,5 +405,12 @@ mod tests {
         let mut v = [0.0f32, 0.0];
         l2_normalize(&mut v);
         assert_eq!(v, [0.0, 0.0]);
+    }
+
+    #[test]
+    fn provider_error_bodies_are_clipped() {
+        assert_eq!(super::clip_error_body("  bad model \n"), "bad model");
+        let clipped = super::clip_error_body(&"x".repeat(1_000_000));
+        assert_eq!(clipped.chars().count(), super::MAX_ERROR_BODY_CHARS + 1);
     }
 }

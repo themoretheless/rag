@@ -110,10 +110,7 @@ impl OllamaEmbedder {
         }
         if !status.is_success() {
             let status_code = status.as_u16();
-            let body_text = response
-                .text()
-                .await
-                .unwrap_or_else(|_| String::from("<unreadable body>"));
+            let body_text = super::error_body_excerpt(response).await;
             return Err(AppError::embeddings(format!(
                 "ollama /api/embed returned HTTP {status_code}: {body_text}"
             )));
@@ -165,10 +162,7 @@ impl OllamaEmbedder {
         let status = response.status();
         if !status.is_success() {
             let status_code = status.as_u16();
-            let body_text = response
-                .text()
-                .await
-                .unwrap_or_else(|_| String::from("<unreadable body>"));
+            let body_text = super::error_body_excerpt(response).await;
             return Err(AppError::embeddings(format!(
                 "ollama /api/embeddings returned HTTP {status_code}: {body_text}"
             )));

@@ -207,7 +207,11 @@ impl<'a> IngestService<'a> {
 
     /// Extract an allowlisted file and build its ingest command (blocking I/O).
     fn file_ingest_command(&self, command: IngestFileCommand) -> Result<IngestCommand, AppError> {
-        let path = Path::new(&command.path);
+        // Resolve symlinks once and read the very path the allowlist approved,
+        // so a link retargeted after the check cannot redirect the read.
+        let requested = Path::new(&command.path);
+        let canonical = requested.canonicalize().ok();
+        let path = canonical.as_deref().unwrap_or(requested);
         check_path_allowlist(path, &self.config.ingest_roots)?;
         let extracted = extract_file(path).map_err(|error| {
             if path.try_exists().ok() == Some(false) {
@@ -216,7 +220,6 @@ impl<'a> IngestService<'a> {
                 AppError::config(error.to_string())
             }
         })?;
-        let canonical = path.canonicalize().ok();
         let default_uri = canonical
             .as_ref()
             .map(|p| format!("file://{}", p.display()))
@@ -233,7 +236,7 @@ impl<'a> IngestService<'a> {
         let metadata_json = merge_metadata(base_metadata, extracted.metadata).map_err(|error| {
             AppError::invalid(format!("metadata_json is not valid JSON: {error}"))
         })?;
-        let default_title = path
+        let default_title = requested
             .file_name()
             .and_then(|n| n.to_str())
             .map(str::to_string);
@@ -924,6 +927,19 @@ impl TryFrom<IngestCommand> for NormalizedIngest {
                 .unwrap_or("untitled")
                 .to_string()
         });
+        let layer = normalized_or(command.layer, "raw");
+        // `wiki://` addresses compiled pages, which are written through the wiki
+        // tools with revision checks. A raw ingest upserting by that URI would
+        // replace a page without any compare-and-swap.
+        let wiki_uri = uri
+            .trim_start()
+            .get(..7)
+            .is_some_and(|scheme| scheme.eq_ignore_ascii_case("wiki://"));
+        if wiki_uri && !crate::models::Layer::Wiki.is(&layer) {
+            return Err(AppError::invalid(format!(
+                "uri '{uri}' is reserved for wiki pages; use write_wiki_page / update_wiki_page"
+            )));
+        }
         Ok(Self {
             text: command.text,
             title,
@@ -932,7 +948,7 @@ impl TryFrom<IngestCommand> for NormalizedIngest {
             wing: non_blank(command.wing),
             room: non_blank(command.room),
             source_file: non_blank(command.source_file),
-            layer: normalized_or(command.layer, "raw"),
+            layer,
             kind: normalized_or(command.kind, "document"),
             immutable: command.immutable,
         })

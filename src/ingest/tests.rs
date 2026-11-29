@@ -277,6 +277,7 @@ async fn source_manifest_failure_rolls_back_document_and_derived_state() {
     let res = IngestService::new(&store, &embedder, &config)
         .ingest_source(
             IngestCommand {
+                uri: Some("file:///sources/atomic.md".into()),
                 source_file: Some("/sources/atomic.md".into()),
                 layer: "raw".into(),
                 kind: "document".into(),
@@ -682,4 +683,20 @@ async fn ingest_url_extracts_html_and_is_searchable_and_deduped() {
         .unwrap();
     assert_eq!(again.ingest.document_id, document.id);
     assert_eq!(store.documents().list_documents().unwrap().len(), 1);
+}
+
+#[test]
+fn raw_ingest_cannot_claim_a_wiki_uri() {
+    let raw = |uri: &str| {
+        NormalizedIngest::try_from(IngestCommand {
+            uri: Some(uri.into()),
+            layer: "raw".into(),
+            kind: "document".into(),
+            ..command("body")
+        })
+    };
+    assert!(raw("wiki://atomic-page").is_err());
+    assert!(raw("  WIKI://atomic-page").is_err());
+    assert!(raw("text://atomic-page").is_ok());
+    assert!(NormalizedIngest::try_from(command("body")).is_ok());
 }

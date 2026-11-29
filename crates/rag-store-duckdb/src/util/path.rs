@@ -16,7 +16,10 @@ pub fn resolve_allowlisted_output_file(raw: &str, roots: &[PathBuf]) -> Result<P
         return Err(AppError::config("path must be non-empty"));
     }
     let path = PathBuf::from(raw);
-    let parent = path.parent().unwrap_or(Path::new("."));
+    let parent = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
     if !parent.is_dir() {
         return Err(AppError::config(format!(
             "parent directory '{}' does not exist",
