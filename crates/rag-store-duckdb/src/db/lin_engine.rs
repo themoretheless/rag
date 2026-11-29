@@ -2315,19 +2315,30 @@ impl LinWriter for LinTx<'_> {
     }
 }
 
+/// A panic while the store lock was held poisons it. The lock guards no invariant
+/// a panic can break half-way that an error return could not: a transaction rolls
+/// back in `LinTx::drop` during the unwind. Keep serving instead of failing every
+/// call until restart.
+fn recover_poisoned_lock(backend: &RwLock<LinBackend>) {
+    backend.clear_poison();
+    tracing::error!("lin store lock was poisoned by a panic; continuing with the lock cleared");
+}
+
 /// Acquire a shared read lock on `Arc<RwLock<LinBackend>>`.
 pub fn read_lock(backend: &RwLock<LinBackend>) -> Result<LinReadGuard<'_>> {
-    let guard = backend
-        .read()
-        .map_err(|e| AppError::db(format!("lin rwlock read poisoned: {e}")))?;
+    let guard = backend.read().unwrap_or_else(|poisoned| {
+        recover_poisoned_lock(backend);
+        poisoned.into_inner()
+    });
     Ok(LinReadGuard::new(guard))
 }
 
 /// Acquire an exclusive write lock on `Arc<RwLock<LinBackend>>`.
 pub fn write_lock(backend: &RwLock<LinBackend>) -> Result<LinWriteGuard<'_>> {
-    let guard = backend
-        .write()
-        .map_err(|e| AppError::db(format!("lin rwlock write poisoned: {e}")))?;
+    let guard = backend.write().unwrap_or_else(|poisoned| {
+        recover_poisoned_lock(backend);
+        poisoned.into_inner()
+    });
     LinWriteGuard::new(guard)
 }
 
@@ -2806,5 +2817,28 @@ impl RecBuilder {
 
     pub fn build(self) -> Vec<(String, Value)> {
         self.fields
+    }
+}
+
+#[cfg(test)]
+mod lock_tests {
+    use super::*;
+
+    #[test]
+    fn a_panic_under_the_store_lock_does_not_disable_the_store() {
+        let backend = Arc::new(RwLock::new(LinBackend::open_memory()));
+        let poisoner = Arc::clone(&backend);
+        let panicked = std::thread::spawn(move || {
+            let _guard = write_lock(&poisoner).expect("write lock");
+            panic!("injected panic under the store lock");
+        })
+        .join();
+        assert!(panicked.is_err());
+        assert!(backend.is_poisoned());
+
+        assert!(read_lock(&backend).is_ok());
+        assert!(!backend.is_poisoned());
+        let mut w = write_lock(&backend).expect("write lock after a panic");
+        w.ensure_col("t", false, &[("id", "id")]).expect("write");
     }
 }
