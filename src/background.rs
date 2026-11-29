@@ -57,10 +57,16 @@ impl BackgroundTasks {
     }
 
     fn push(&self, handle: Handle) {
-        self.handles
+        let mut handles = self
+            .handles
             .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .push(handle);
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        // Short-lived tasks (jobs) register too; keep only what can still run.
+        handles.retain(|handle| match handle {
+            Handle::Task(_, task) => !task.is_finished(),
+            Handle::Thread(_, thread) => !thread.is_finished(),
+        });
+        handles.push(handle);
     }
 
     /// Sleep for `interval` unless cancelled first. Returns `false` when the

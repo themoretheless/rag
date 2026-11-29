@@ -252,6 +252,7 @@ pub async fn serve_with_shutdown(
         );
     }
     let state = HttpState::from_context(context, mcp_http).with_auth_posture(posture);
+    state.jobs.attach_background(&background);
     sync::spawn_worker(state.clone(), &background);
     let api = api_router(state);
 
