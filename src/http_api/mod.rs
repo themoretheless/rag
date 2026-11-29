@@ -536,25 +536,11 @@ async fn http_metadata(
     // otherwise keep a stable discriminator without retaining or exposing raw
     // IP addresses and user-agent strings.
     let client = client_label(client_host, peer_ip.as_deref(), user_agent);
-    let origin = request
-        .headers()
-        .get(axum::http::header::ORIGIN)
-        .and_then(|v| v.to_str().ok())
-        .map(str::to_owned);
     let started = std::time::Instant::now();
     let mut response = next.run(request).await;
     response
         .headers_mut()
         .insert("x-request-id", request_id.parse().unwrap());
-    if origin.as_deref().is_some_and(loopback_origin) {
-        response.headers_mut().insert(
-            axum::http::header::ACCESS_CONTROL_ALLOW_ORIGIN,
-            origin.unwrap().parse().unwrap(),
-        );
-        response
-            .headers_mut()
-            .insert(axum::http::header::VARY, "Origin".parse().unwrap());
-    }
     let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
     if path != "/v1/activity" {
         // `x-request-id` is caller-controlled. Keep it for the response header

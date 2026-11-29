@@ -99,7 +99,7 @@ async fn metadata_version_cors_and_body_limit_are_json() {
             Request::builder()
                 .uri("/v1/version")
                 .header("host", "localhost:7432")
-                .header("origin", "http://localhost:3000")
+                .header("origin", "http://localhost:7432")
                 .header("x-request-id", "test-request-7")
                 .body(Body::empty())
                 .unwrap(),
@@ -108,10 +108,24 @@ async fn metadata_version_cors_and_body_limit_are_json() {
         .unwrap();
     assert_eq!(response.status(), axum::http::StatusCode::OK);
     assert_eq!(response.headers()["x-request-id"], "test-request-7");
-    assert_eq!(
-        response.headers()["access-control-allow-origin"],
-        "http://localhost:3000"
+    // Loopback-trust mode: same-origin passes without CORS, another local origin is refused.
+    assert!(
+        !response
+            .headers()
+            .contains_key("access-control-allow-origin")
     );
+    let cross = app()
+        .oneshot(
+            Request::builder()
+                .uri("/v1/version")
+                .header("host", "localhost:7432")
+                .header("origin", "http://localhost:3000")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(cross.status(), axum::http::StatusCode::FORBIDDEN);
     let response = app()
         .oneshot(
             Request::builder()

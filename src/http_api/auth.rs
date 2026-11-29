@@ -276,14 +276,30 @@ pub(super) async fn enforce_auth(
     mut request: Request,
     next: Next,
 ) -> Response {
-    // Browser preflight carries no credential and never reaches a data handler.
-    if request.method() == Method::OPTIONS
-        && request
-            .headers()
-            .get(header::ORIGIN)
-            .and_then(|v| v.to_str().ok())
-            .is_some_and(super::loopback_origin)
+    let origin = request
+        .headers()
+        .get(header::ORIGIN)
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_owned);
+    let tokens_required = !auth.credentials.is_empty();
+    if !tokens_required
+        && let Some(origin) = origin.as_deref()
+        && !same_origin(origin, request.headers())
     {
+        // Loopback-trust mode grants Admin without a credential, so a page served
+        // from another local origin (any port) must not reach a handler at all.
+        return denied(
+            &request,
+            StatusCode::FORBIDDEN,
+            "CROSS_ORIGIN",
+            "cross-origin requests require a configured bearer token",
+        );
+    }
+    // CORS is offered only when a bearer token is required: the credential, not the
+    // Origin, is what authorizes the request.
+    let cors_origin = origin.filter(|o| tokens_required && super::loopback_origin(o));
+    // Browser preflight carries no credential and never reaches a data handler.
+    if request.method() == Method::OPTIONS && cors_origin.is_some() {
         let mut response = StatusCode::NO_CONTENT.into_response();
         response.headers_mut().insert(
             header::ACCESS_CONTROL_ALLOW_METHODS,
@@ -297,27 +313,52 @@ pub(super) async fn enforce_auth(
         MCP-Session-Id",
             ),
         );
-        return response;
+        return with_cors(response, cors_origin.as_deref());
     }
     let Some(role) = auth.authenticate(request.headers()) else {
-        return denied(
+        let response = denied(
             &request,
             StatusCode::UNAUTHORIZED,
             "AUTH_REQUIRED",
             "valid bearer token required",
         );
+        return with_cors(response, cors_origin.as_deref());
     };
     if role < required_http_role(request.method(), request.uri().path()) {
-        return denied(
+        let response = denied(
             &request,
             StatusCode::FORBIDDEN,
             "FORBIDDEN",
             "credential does not permit this operation",
         );
+        return with_cors(response, cors_origin.as_deref());
     }
     request.extensions_mut().insert(role);
     request.headers_mut().remove(header::AUTHORIZATION);
-    next.run(request).await
+    with_cors(next.run(request).await, cors_origin.as_deref())
+}
+
+/// True when `origin` names the same authority the request was sent to (`Host`).
+fn same_origin(origin: &str, headers: &axum::http::HeaderMap) -> bool {
+    let Some(authority) = origin
+        .strip_prefix("http://")
+        .or_else(|| origin.strip_prefix("https://"))
+    else {
+        return false;
+    };
+    headers
+        .get(header::HOST)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|host| host.eq_ignore_ascii_case(authority))
+}
+
+fn with_cors(mut response: Response, origin: Option<&str>) -> Response {
+    if let Some(value) = origin.and_then(|o| HeaderValue::from_str(o).ok()) {
+        let headers = response.headers_mut();
+        headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, value);
+        headers.append(header::VARY, HeaderValue::from_static("Origin"));
+    }
+    response
 }
 
 fn denied(request: &Request, status: StatusCode, code: &str, message: &str) -> Response {
@@ -346,6 +387,82 @@ mod tests {
         routing::get,
     };
     use tower::ServiceExt;
+
+    #[tokio::test]
+    async fn loopback_trust_mode_rejects_cross_origin_and_omits_cors() {
+        let app = Router::new()
+            .route("/v1/wiki", get(|| async { "read" }))
+            .layer(axum::middleware::from_fn_with_state(
+                HttpAuth::local_for_tests(),
+                enforce_auth,
+            ));
+        for (origin, expected) in [
+            (None, 200),
+            (Some("http://127.0.0.1:7432"), 200),
+            (Some("http://localhost:9999"), 403),
+            (Some("http://127.0.0.1:5174"), 403),
+            (Some("https://example.com"), 403),
+        ] {
+            let mut builder = Request::builder()
+                .uri("/v1/wiki")
+                .header(header::HOST, "127.0.0.1:7432");
+            if let Some(origin) = origin {
+                builder = builder.header(header::ORIGIN, origin);
+            }
+            let response = app
+                .clone()
+                .oneshot(builder.body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(response.status().as_u16(), expected, "{origin:?}");
+            assert!(
+                !response
+                    .headers()
+                    .contains_key(header::ACCESS_CONTROL_ALLOW_ORIGIN),
+                "{origin:?}"
+            );
+        }
+        let preflight = app
+            .oneshot(
+                Request::builder()
+                    .method("OPTIONS")
+                    .uri("/v1/wiki")
+                    .header(header::HOST, "127.0.0.1:7432")
+                    .header(header::ORIGIN, "http://localhost:9999")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(preflight.status(), StatusCode::FORBIDDEN);
+    }
+
+    #[tokio::test]
+    async fn token_mode_keeps_loopback_cors_behind_bearer() {
+        let auth = HttpAuth::from_tokens(Some(READ), None, None).unwrap();
+        let app = Router::new()
+            .route("/v1/wiki", get(|| async { "read" }))
+            .layer(axum::middleware::from_fn_with_state(auth, enforce_auth));
+        for (token, expected) in [(None, 401), (Some(READ), 200)] {
+            let mut builder = Request::builder()
+                .uri("/v1/wiki")
+                .header(header::HOST, "127.0.0.1:7432")
+                .header(header::ORIGIN, "http://localhost:5174");
+            if let Some(token) = token {
+                builder = builder.header(header::AUTHORIZATION, format!("Bearer {token}"));
+            }
+            let response = app
+                .clone()
+                .oneshot(builder.body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(response.status().as_u16(), expected);
+            assert_eq!(
+                response.headers()[header::ACCESS_CONTROL_ALLOW_ORIGIN],
+                "http://localhost:5174"
+            );
+        }
+    }
 
     #[test]
     fn every_catalogued_route_has_an_explicit_role() {
