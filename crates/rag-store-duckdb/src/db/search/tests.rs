@@ -1706,7 +1706,7 @@ fn unscoped_vector_search_skips_orphan_chunks_without_losing_hits() {
     let hits = search_vec(&store, &[1.0, 0.0], 3, &LexFilters::default()).unwrap();
     assert_eq!(ids(&hits)[..2], ["near".to_string(), "far".to_string()]);
     assert_eq!(hits.len(), 3);
-    assert!(!ids(&hits).contains(&"late".to_string()));
+    assert!(!ids(&hits).iter().any(|id| id == "late"));
 
     // Creating the missing document row does not bump the chunk generation;
     // the cached snapshot must still serve the orphan's chunk once it has one.

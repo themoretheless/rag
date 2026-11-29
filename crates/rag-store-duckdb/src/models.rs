@@ -1368,9 +1368,9 @@ mod tests {
             super::RelType::validate_wire(&rel_type)
                 .unwrap_or_else(|error| panic!("PKB default {rel_type} unwritable: {error}"));
         }
-        assert!(super::pkb_rel_types(false).contains(&"related".to_string()));
-        assert!(!super::pkb_rel_types(false).contains(&"tagged".to_string()));
-        assert!(super::pkb_rel_types(true).contains(&"tagged".to_string()));
+        assert!(super::pkb_rel_types(false).iter().any(|t| t == "related"));
+        assert!(!super::pkb_rel_types(false).iter().any(|t| t == "tagged"));
+        assert!(super::pkb_rel_types(true).iter().any(|t| t == "tagged"));
     }
 
     #[test]
