@@ -79,8 +79,10 @@ export type MessageKey =
   | 'saveConflictKeep'
   | 'saveConflictDiscard'
   | 'saveConflictReloaded'
-  | 'saveConflictSavedOver'
-  | 'saveConflictStillFailing'
+  | 'saveConflictDiff'
+  | 'saveConflictRemoteText'
+  | 'restoreDraft'
+  | 'draftRestored'
   | 'confirm'
   | 'apiInvalidPath'
   | 'apiUnauthorized'
@@ -181,11 +183,13 @@ export const messages: Record<Locale, Messages> = {
     saveConflictTitle: 'Save conflict: this page was changed by another writer (CAS 409).',
     saveConflictRemote: 'Remote: r{rev} - "{title}"',
     saveConflictDraft: 'Your draft: "{title}"',
-    saveConflictKeep: 'Keep your draft and save again using the remote revision',
-    saveConflictDiscard: 'Discard draft and reload the remote page',
-    saveConflictReloaded: 'Reloaded remote page; draft discarded',
-    saveConflictSavedOver: 'Saved over remote revision',
-    saveConflictStillFailing: 'Still conflicting after retry. Reload remote or merge manually, then save again.',
+    saveConflictKeep: 'Keep editing my draft on top of the remote revision',
+    saveConflictDiscard: 'Take the remote version (my draft stays recoverable)',
+    saveConflictReloaded: 'Remote version loaded; your draft is kept and can be restored',
+    saveConflictDiff: 'Line changes: remote version → your draft',
+    saveConflictRemoteText: 'Remote text',
+    restoreDraft: 'Restore my draft',
+    draftRestored: 'Draft restored into the editor',
     confirm: 'Confirm',
     apiInvalidPath: 'Gateway requests require an absolute API path.',
     apiUnauthorized: 'HTTP 401: Provide a valid token in the “Access” section.',
@@ -283,11 +287,13 @@ export const messages: Record<Locale, Messages> = {
     saveConflictTitle: 'Конфликт сохранения: страницу изменил другой писатель (CAS 409).',
     saveConflictRemote: 'Удалённая: r{rev} - "{title}"',
     saveConflictDraft: 'Ваш черновик: "{title}"',
-    saveConflictKeep: 'Оставить черновик и сохранить поверх удалённой ревизии',
-    saveConflictDiscard: 'Отбросить черновик и загрузить удалённую страницу',
-    saveConflictReloaded: 'Удалённая версия загружена; черновик отброшен',
-    saveConflictSavedOver: 'Сохранено поверх удалённой ревизии',
-    saveConflictStillFailing: 'Конфликт повторился. Перезагрузите или слейте вручную, затем сохраните снова.',
+    saveConflictKeep: 'Продолжить править мой черновик поверх удалённой ревизии',
+    saveConflictDiscard: 'Взять удалённую версию (мой черновик можно восстановить)',
+    saveConflictReloaded: 'Удалённая версия загружена; черновик сохранён, его можно восстановить',
+    saveConflictDiff: 'Изменения строк: удалённая версия → ваш черновик',
+    saveConflictRemoteText: 'Удалённый текст',
+    restoreDraft: 'Восстановить мой черновик',
+    draftRestored: 'Черновик восстановлен в редакторе',
     confirm: 'Подтвердить',
     apiInvalidPath: 'Запросы к шлюзу требуют абсолютного пути API.',
     apiUnauthorized: 'HTTP 401: Укажите действующий токен в разделе «Доступ».',

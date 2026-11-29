@@ -197,6 +197,11 @@
         {wiki.isFavorite(wiki.current.id) ? '★' : '☆'}
       </button>
       <button type="button" class="ghost" onclick={showInGraph}>{ui.t('showInGraph')}</button>
+      {#if wiki.page.recoverable}
+        <button type="button" class="ghost" disabled={wiki.saving} onclick={() => wiki.page.restoreDraft()}>
+          {ui.t('restoreDraft')}
+        </button>
+      {/if}
       <button type="button" class="primary" disabled={wiki.saving} onclick={() => wiki.startEdit()}>
         {ui.t('edit')} <kbd>e</kbd>
       </button>
@@ -204,7 +209,7 @@
       <button type="button" class="ghost" disabled={wiki.saving} onclick={() => wiki.cancelEdit()}>
         {ui.t('cancel')} <kbd>esc</kbd>
       </button>
-      <button type="button" class="primary" disabled={!wiki.dirty || wiki.saving} onclick={onSave}>
+      <button type="button" class="primary" disabled={!wiki.dirty || wiki.saving || !!wiki.page.conflict} onclick={onSave}>
         {wiki.saving ? (ui.locale === 'ru' ? 'Сохранение…' : 'Saving…') : ui.t('save')}
       </button>
     {/if}
