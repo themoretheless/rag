@@ -534,7 +534,7 @@ impl RagServer {
     }
     #[tool(
         name = "data_slice",
-        description = "Trace captured Python value dependencies across local definitions/uses, bounded branches, for/while loop-carried values, break/continue/else, explicit try/except/else/finally routes, captured alias cleanup, unproven typed handler candidates and protected expression-error prefixes, and uniquely bound positional argument/return boundaries. Exact source spans, per-call context witnesses and checked edge contexts and explicit unsupported/budget/stale diagnostics; no runtime, whole-program, alias or control-flow proof. Separate from structural slice. RAG_TOOLS=full."
+        description = "Trace captured Python value dependencies across local definitions/uses, conditional expressions and operand-valued and/or/not candidates, bounded branches, for/while loop-carried values, break/continue/else, explicit try/except/else/finally routes, captured alias cleanup, unproven typed handler candidates and protected expression-error prefixes, and uniquely bound positional/keyword arguments, immutable declaration defaults, aggregate variadic inputs, static literal spreads and return boundaries. Exact source spans, per-call context witnesses and checked edge contexts and explicit unsupported/budget/stale diagnostics; no runtime, whole-program, alias or control-flow proof. Separate from structural slice. RAG_TOOLS=full."
     )]
     pub(super) async fn data_slice(
         &self,

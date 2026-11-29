@@ -18,7 +18,14 @@ fn provenance(doc: &DocumentFacts) -> Value {
 fn step(stack: &[String], edge: &Edge, reversed: bool) -> Option<Vec<String>> {
     let mut next = stack.to_vec();
     if let Some(call) = &edge.call {
-        let enter = (edge.kind == "call_argument" && !reversed)
+        let enter = (matches!(
+            edge.kind.as_str(),
+            "call_argument"
+                | "default_argument"
+                | "variadic_argument"
+                | "empty_variadic_argument"
+                | "dynamic_variadic_argument"
+        ) && !reversed)
             || (edge.kind == "return_to_call" && reversed);
         if enter {
             if next.len() >= 16 {
@@ -50,7 +57,8 @@ pub(super) fn query(snapshot: &CodeSnapshot, q: &DataSliceQuery) -> Value {
         selected.retain(|s| s.id == q.symbol);
     }
     selected.sort_by(|a, b| a.id.cmp(&b.id));
-    let mut report = json!({"status":"seed_unavailable","items":[],"edges":[],"seeds":[],"selectors":selected.iter().take(20).collect::<Vec<_>>(),"selector_total":selected.len(),"index_rev":snapshot.index_revision,"direction":direction,"limits":{"nodes":limit,"depth":depth,"work":budget,"call_stack":16,"states":65536,"edges":2000},"semantics":"python_branching_loop_value_dependency_candidates","structural_call_slice":false,"full_program_slice":false,"control_flow_modeled":false,"finally_completion_paths":true,"protected_expression_error_prefixes":true,"exception_handler_paths":true,"exception_type_matching_proven":false,"exception_filter_evaluation_proven":false,"full_exception_semantics":false,"loop_carried_dependencies":true,"loop_iteration_feasibility_proven":false,"termination_proven":false,"branch_control_dependencies":true,"branch_path_feasibility_proven":false,"alias_analysis_complete":false,"runtime_path_proven":false,"absence_proven":false,"filesystem_freshness_checked":false,"stale_documents":snapshot.stale_documents,"unindexed_documents":snapshot.unindexed_documents,"parse_errors":snapshot.parse_errors});
+    let mut report = json!({"status":"seed_unavailable","items":[],"edges":[],"seeds":[],"selectors":selected.iter().take(20).collect::<Vec<_>>(),"selector_total":selected.len(),"index_rev":snapshot.index_revision,"direction":direction,"limits":{"nodes":limit,"depth":depth,"work":budget,"call_stack":16,"states":65536,"edges":2000},"semantics":"python_branching_loop_value_dependency_candidates","structural_call_slice":false,"full_program_slice":false,"control_flow_modeled":false,"finally_completion_paths":true,"protected_expression_error_prefixes":true,"exception_handler_paths":true,"exception_type_matching_proven":false,"exception_filter_evaluation_proven":false,"full_exception_semantics":false,"loop_carried_dependencies":true,"loop_iteration_feasibility_proven":false,"termination_proven":false,"conditional_expression_dependencies":true,"short_circuit_operand_candidates":true,"short_circuit_selection_proven":false,"named_argument_binding":true,"default_argument_binding":true,"spread_argument_binding":true,"branch_control_dependencies":true,"branch_path_feasibility_proven":false,"alias_analysis_complete":false,"runtime_path_proven":false,"absence_proven":false,"filesystem_freshness_checked":false,"stale_documents":snapshot.stale_documents,"unindexed_documents":snapshot.unindexed_documents,"parse_errors":snapshot.parse_errors});
+    report.as_object_mut().unwrap().extend(json!({"default_scope":"immutable_definition_literals_at_captured_calls","spread_scope":"static_literals_and_local_identifier_variadic_transfers","dynamic_spread_binding":true,"dynamic_spread_shape_proven":false,"variadic_parameter_binding":true,"variadic_values":"aggregate_may_dependencies","variadic_element_selection_proven":false}).as_object().unwrap().clone());
     if selected.len() != 1 {
         if selected.len() > 1 {
             report["status"] = "ambiguous_function".into();
@@ -233,28 +241,36 @@ pub(super) fn query(snapshot: &CodeSnapshot, q: &DataSliceQuery) -> Value {
                     .filter(|_| call.binding_qualified)
                     .and_then(|e| functions.get(e.candidates[0].as_str()))
                     .filter(|(_, f)| {
-                        f.qualified
-                            && !f.returns.is_empty()
-                            && f.target_binding_qualified
-                            && f.parameters.len() == call.arguments.len()
+                        f.qualified && !f.returns.is_empty() && f.target_binding_qualified
                     });
                 let Some((target_doc, target)) = callee else {
                     diagnostics.push(json!({"kind":"call_boundary_unverified","function_id":f.symbol,"call_start_byte":call.start_byte,"source":provenance(doc),"expression":call.expression}));
                     continue;
                 };
                 let frame = call.result.clone();
-                for (source, target, kind) in call
-                    .arguments
-                    .iter()
-                    .zip(&target.parameters)
-                    .map(|(a, b)| (a, b, "call_argument"))
-                    .chain(
-                        target
-                            .returns
-                            .iter()
-                            .map(|r| (r, &call.result, "return_to_call")),
-                    )
+                let binding_work = argument_binding_work(call, target);
+                if binding_work > budget - work {
+                    exhausted = true;
+                    break 'edges;
+                }
+                work += binding_work;
+                let Some(arguments) = bind_arguments(call, target) else {
+                    diagnostics.push(json!({"kind":"call_arguments_unverified","function_id":f.symbol,"call_start_byte":call.start_byte,"source":provenance(doc),"expression":call.expression}));
+                    continue;
+                };
+                if call
+                    .argument_modes
+                    .as_ref()
+                    .is_some_and(|m| m.iter().any(|m| *m != ArgumentMode::Value))
                 {
+                    diagnostics.push(json!({"kind":"dynamic_spread_feasibility_unproven","function_id":f.symbol,"call_start_byte":call.start_byte,"source":provenance(doc),"expression":call.expression,"key_collisions_proven_absent":false,"iterator_shape_proven":false}));
+                }
+                for (source, target, kind) in arguments.into_iter().chain(
+                    target
+                        .returns
+                        .iter()
+                        .map(|r| (r, &call.result, "return_to_call")),
+                ) {
                     if work == budget {
                         exhausted = true;
                         break 'edges;
@@ -424,7 +440,7 @@ pub(super) fn query(snapshot: &CodeSnapshot, q: &DataSliceQuery) -> Value {
         && report["call_boundary_diagnostics_total"] == 0
         && !docs.iter().any(|d| !d.facts.complete))
     .into();
-    report["capture_format"] = 7.into();
+    report["capture_format"] = 10.into();
     report["seed_name_binding_qualified"] = function.target_binding_qualified.into();
     report["function_coverage"] = json!({"captured":functions.len(),"qualified":functions.values().filter(|(_,f)|f.qualified).count(),"unsupported":functions.values().filter(|(_,f)|!f.qualified).count(),"exhaustive":false});
     report

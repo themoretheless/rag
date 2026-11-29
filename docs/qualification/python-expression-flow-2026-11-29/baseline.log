@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/smoke_python_expression_flow.py", line 107, in <module>
+    main()
+    ~~~~^^
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/smoke_python_expression_flow.py", line 70, in main
+    validate(result)
+    ~~~~~~~~^^^^^^^^
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/smoke_python_expression_flow.py", line 49, in validate
+    assert result["status"] == "data_slice", result
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'absence_proven': False, 'alias_analysis_complete': False, 'branch_control_dependencies': True, 'branch_path_feasibility_proven': False, 'control_flow_modeled': False, 'direction': 'back', 'edges': [], 'exception_filter_evaluation_proven': False, 'exception_handler_paths': True, 'exception_type_matching_proven': False, 'filesystem_freshness_checked': False, 'finally_completion_paths': True, 'full_exception_semantics': False, 'full_program_slice': False, 'index_rev': 2, 'items': [], 'limits': {'call_stack': 16, 'depth': 30, 'edges': 2000, 'nodes': 200, 'states': 65536, 'work': 50000}, 'loop_carried_dependencies': True, 'loop_iteration_feasibility_proven': False, 'parse_errors': [], 'protected_expression_error_prefixes': True, 'reason': 'unsupported_expression:conditional_expression', 'runtime_path_proven': False, 'seeds': [], 'selector_total': 1, 'selectors': [{'content_hash': '7ce366971431a455e17a3ba90882a67110737afeda2ee1cb5b7b9cf32c735f37', 'document_id': '92618f5d-f660-467b-8eba-ae78f0c79807', 'documentation_examined': True, 'end_byte': 139, 'end_line': 3, 'id': '92618f5d-f660-467b-8eba-ae78f0c79807:35:request_value', 'kind': 'function_definition', 'name': 'request_value', 'path': '/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-expression-flow-ywitmwac/sources/alpha/app.py', 'qualified_name': 'request_value', 'revision': 1, 'signature': 'def request_value(flag, primary, fallback):', 'start_byte': 35, 'start_line': 2}], 'semantics': 'python_branching_loop_value_dependency_candidates', 'stale_documents': [], 'status': 'unsupported_function', 'structural_call_slice': False, 'termination_proven': False, 'unindexed_documents': []}

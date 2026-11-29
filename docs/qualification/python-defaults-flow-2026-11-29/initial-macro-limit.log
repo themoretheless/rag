@@ -1,0 +1,15 @@
+warning: skipping duplicate package `lin v0.4.0 (https://github.com/themoretheless/lin?branch=release#58444cf6)`:
+  /Users/themoretheless/.cargo/git/checkouts/lin-77ebfebc56e94194/58444cf/benches/results/2026-10-01-inline-index-ab/variants/Cargo.toml
+in favor of /Users/themoretheless/.cargo/git/checkouts/lin-77ebfebc56e94194/58444cf/benches/results/2026-10-01-embed-pool-ab/variants/Cargo.toml
+
+   Compiling rag-code-intel v0.1.0 (/Users/themoretheless/Documents/Sources/rag/crates/rag-code-intel)
+error: recursion limit reached while expanding `$crate::json_internal!`
+  --> crates/rag-code-intel/src/code_index/data_flow/query.rs:56:22
+   |
+56 | ... = json!({"status":"seed_unavailable","items":[]...uments,"parse_errors":snapshot.parse_errors});
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: consider increasing the recursion limit by adding a `#![recursion_limit = "256"]` attribute to your crate (`rag_code_intel`)
+   = note: this error originates in the macro `$crate::json_internal` which comes from the expansion of the macro `json` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: could not compile `rag-code-intel` (lib) due to 1 previous error

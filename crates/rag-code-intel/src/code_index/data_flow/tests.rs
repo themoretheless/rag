@@ -39,6 +39,306 @@ pub(super) fn variables(result: &Value) -> BTreeSet<String> {
         .collect()
 }
 #[test]
+fn identifier_spreads_forward_aggregate_values_with_matched_frames() {
+    let s = graph(&[(
+        "p",
+        "/p/a.py",
+        "def sink(*values):\n    return values\ndef mapping(**values):\n    return values\ndef relay(*items):\n    forwarded = items\n    return sink(*forwarded)\ndef named_relay(**options):\n    return mapping(**options)\ndef left(wanted):\n    return relay(wanted)\ndef right(foreign):\n    return relay(foreign)\ndef named(wanted):\n    return named_relay(key=wanted)\n",
+    )]);
+    for name in ["left", "named"] {
+        let mut query = q(name);
+        query.depth = Some(30);
+        let r = query::query(&s, &query);
+        assert_eq!(r["status"], "data_slice", "{r}");
+        assert!(
+            variables(&r).contains("wanted") && !variables(&r).contains("foreign"),
+            "{r}"
+        );
+        assert!(
+            r["edges"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|e| e["relation"] == "dynamic_variadic_argument"),
+            "{r}"
+        );
+        assert_eq!(r["qualified_subset_traversal_complete"], false, "{r}");
+        assert!(
+            r["call_boundary_diagnostics"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|e| e["kind"] == "dynamic_spread_feasibility_unproven"),
+            "{r}"
+        );
+    }
+}
+
+#[test]
+fn unknown_pack_shapes_never_guess_fixed_slots_or_defaults() {
+    let s = graph(&[(
+        "p",
+        "/p/a.py",
+        "def target(value=7, *items, **options):\n    return value\ndef star(values):\n    return target(*values)\ndef keywords(values):\n    return target(**values)\ndef known(wanted, rest):\n    return target(wanted, *rest)\n",
+    )]);
+    for name in ["star", "keywords"] {
+        let r = query::query(&s, &q(name));
+        assert_eq!(r["status"], "data_slice", "{r}");
+        assert!(
+            r["call_boundary_diagnostics_total"].as_u64().unwrap() > 0,
+            "{r}"
+        );
+        assert!(
+            r["edges"].as_array().unwrap().iter().all(|e| !matches!(
+                e["relation"].as_str(),
+                Some("default_argument" | "return_to_call" | "dynamic_variadic_argument")
+            )),
+            "{r}"
+        );
+    }
+    let r = query::query(&s, &q("known"));
+    assert!(
+        variables(&r).contains("wanted") && !variables(&r).contains("rest"),
+        "{r}"
+    );
+}
+
+#[test]
+fn defaults_are_definition_values_only_for_omitted_arguments() {
+    let source = "def choose(value=-17):\n    \"documentation\"\n    return value\ndef omitted():\n    return choose()\ndef explicit(wanted):\n    return choose(value=wanted)\ndef first(left, ignored=19):\n    return left\ndef independent(wanted):\n    return first(wanted)\n";
+    let s = graph(&[("p", "/p/a.py", source)]);
+    for (name, has_default) in [
+        ("omitted", true),
+        ("explicit", false),
+        ("independent", false),
+    ] {
+        let r = query::query(&s, &q(name));
+        assert_eq!(r["status"], "data_slice", "{r}");
+        assert_eq!(
+            r["edges"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|e| e["relation"] == "default_argument"),
+            has_default,
+            "{r}"
+        );
+        if !has_default {
+            assert!(variables(&r).contains("wanted"), "{r}");
+        }
+        for item in r["items"].as_array().unwrap() {
+            let n = &item["node"];
+            if n["kind"] == "literal" {
+                assert!(
+                    !source[n["start_byte"].as_u64().unwrap() as usize
+                        ..n["end_byte"].as_u64().unwrap() as usize]
+                        .contains("19"),
+                    "unused default leaked: {r}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn variadic_packs_and_static_spreads_keep_explicit_dependency_bounds() {
+    let s = graph(&[(
+        "p",
+        "/p/a.py",
+        "def positional(*args):\n    return args\ndef named(**kwargs):\n    return kwargs\ndef with_args(first, second):\n    return positional(first, second)\ndef with_kwargs(first, second):\n    return named(a=first, b=second)\ndef empty():\n    return positional()\ndef select(left, right=7):\n    return left\ndef expanded(wanted, ignored):\n    return select(*(wanted,), **{'right': ignored})\ndef rules(head, /, *args, flag=9, **kwargs):\n    return flag\ndef keyword_only(wanted, ignored):\n    return rules(ignored, wanted, flag=wanted, extra=ignored)\n",
+    )]);
+    for name in ["with_args", "with_kwargs"] {
+        let r = query::query(&s, &q(name));
+        assert_eq!(r["status"], "data_slice", "{r}");
+        assert!(
+            variables(&r).contains("first") && variables(&r).contains("second"),
+            "{r}"
+        );
+        assert!(
+            r["edges"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|e| e["relation"] == "variadic_argument"),
+            "{r}"
+        );
+    }
+    let empty = query::query(&s, &q("empty"));
+    assert_eq!(empty["status"], "data_slice", "{empty}");
+    assert!(
+        empty["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|i| i["node"]["kind"] == "empty_variadic"),
+        "{empty}"
+    );
+    for name in ["expanded", "keyword_only"] {
+        let r = query::query(&s, &q(name));
+        assert_eq!(r["status"], "data_slice", "{r}");
+        assert!(
+            variables(&r).contains("wanted") && !variables(&r).contains("ignored"),
+            "{r}"
+        );
+    }
+}
+
+#[test]
+fn keyword_arguments_bind_by_name_without_leaking_unused_or_other_call_values() {
+    let s = graph(&[(
+        "p",
+        "/p/a.py",
+        "def first(left, right):\n    return left\ndef entry(wanted, ignored):\n    return first(right=ignored, left=wanted)\ndef mixed(wanted, ignored):\n    return first(wanted, right=ignored)\ndef invalid(wanted, ignored):\n    return first(wanted, left=ignored)\ndef unknown(wanted, ignored):\n    return first(other=ignored, left=wanted)\ndef unicode(wanted, ignored):\n    return first(𝒍eft=wanted, right=ignored)\n",
+    )]);
+    for name in ["entry", "mixed", "unicode"] {
+        let result = query::query(&s, &q(name));
+        assert_eq!(result["status"], "data_slice", "{result}");
+        let names = variables(&result);
+        assert!(
+            names.contains("wanted") && names.contains("left"),
+            "{result}"
+        );
+        assert!(
+            !names.contains("ignored") && !names.contains("right"),
+            "{result}"
+        );
+    }
+    for name in ["invalid", "unknown"] {
+        let result = query::query(&s, &q(name));
+        assert_eq!(result["status"], "data_slice", "{result}");
+        assert!(
+            result["call_boundary_diagnostics_total"].as_u64().unwrap() > 0,
+            "{result}"
+        );
+        assert!(
+            result["edges"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|e| e["relation"] != "call_argument" && e["relation"] != "return_to_call"),
+            "{result}"
+        );
+    }
+}
+
+#[test]
+fn missing_argument_binding_metadata_requires_cache_repair() {
+    let mut doc = parse(
+        "d",
+        "/p/a.py",
+        "def target(x):\n    return x\ndef entry(x):\n    return target(x=x)\n",
+        1,
+    )
+    .unwrap();
+    assert!(current(&doc));
+    let mut missing_modes = doc.clone();
+    missing_modes
+        .data_flow
+        .as_mut()
+        .unwrap()
+        .functions
+        .iter_mut()
+        .find(|f| !f.calls.is_empty())
+        .unwrap()
+        .calls[0]
+        .argument_modes = None;
+    assert!(!current(&missing_modes));
+    doc.data_flow
+        .as_mut()
+        .unwrap()
+        .functions
+        .iter_mut()
+        .find(|f| !f.calls.is_empty())
+        .unwrap()
+        .calls[0]
+        .argument_names = None;
+    assert!(!current(&doc));
+}
+
+#[test]
+fn conditional_and_short_circuit_values_keep_control_and_call_contexts() {
+    let s = graph(&[(
+        "p",
+        "/p/a.py",
+        "def identity(value):\n    return value\ndef pick(flag, yes, no):\n    return identity(yes) if flag else identity(no)\ndef fallback(left, right):\n    return left or identity(right)\ndef nested(flag, left, right):\n    return (left and identity(right)) if not flag else 0\ndef unrelated(flag, value):\n    unused = value if flag else 0\n    return 9\n",
+    )]);
+    for (name, expected) in [
+        ("pick", vec!["flag", "yes", "no", "value"]),
+        ("fallback", vec!["left", "right", "value"]),
+        ("nested", vec!["flag", "left", "right", "value"]),
+    ] {
+        let result = query::query(&s, &q(name));
+        assert_eq!(result["status"], "data_slice", "{result}");
+        let names = variables(&result);
+        for name in expected {
+            assert!(names.contains(name), "{result}");
+        }
+        assert_eq!(result["short_circuit_selection_proven"], false);
+        assert!(
+            result["edges"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|e| e["relation"] == "control_dependency"),
+            "{result}"
+        );
+        assert!(!names.contains("unused"));
+        if name == "pick" {
+            let reads: BTreeSet<_> = result["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|i| i["node"]["name"] == "flag" && i["node"]["kind"] == "read")
+                .map(|i| i["node"]["id"].as_str().unwrap())
+                .collect();
+            assert!(
+                result["edges"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|e| reads.contains(e["source"].as_str().unwrap())
+                        && e["relation"] == "control_dependency"),
+                "{result}"
+            );
+            assert!(
+                !result["edges"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|e| reads.contains(e["source"].as_str().unwrap())
+                        && e["relation"] == "expression_input"),
+                "the condition governs selection but is not an arm value: {result}"
+            );
+        }
+    }
+    let unrelated = query::query(&s, &q("unrelated"));
+    assert_eq!(unrelated["status"], "data_slice", "{unrelated}");
+    assert!(variables(&unrelated).is_empty(), "{unrelated}");
+}
+
+#[test]
+fn expression_truth_errors_route_to_handlers_without_guessing_selection() {
+    let s = graph(&[(
+        "p",
+        "/p/a.py",
+        "def conditional(flag, yes, no, recovery):\n    try:\n        return yes if flag else no\n    except:\n        return recovery\ndef boolean(left, right, recovery):\n    try:\n        return left and right\n    except:\n        return recovery\n",
+    )]);
+    for name in ["conditional", "boolean"] {
+        let result = query::query(&s, &q(name));
+        assert_eq!(result["status"], "data_slice", "{result}");
+        assert!(variables(&result).contains("recovery"), "{result}");
+        assert!(
+            result["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|i| i["node"]["kind"] == "exception_trigger_truth"),
+            "{result}"
+        );
+    }
+}
+
+#[test]
 fn python_value_slice_uses_latest_definitions_and_exact_unicode_spans() {
     let source =
         "def result(first, second):\n    café = first\n    café = second + 1\n    return café\n";
@@ -161,7 +461,7 @@ fn python_imported_functions_keep_project_boundaries_and_unresolved_guards() {
     );
     for body in [
         "def entry(x):\n    try:\n        return x\n    except build_type():\n        return 0\n",
-        "def entry(x=1):\n    return x\n",
+        "def entry(x=[]):\n    return x\n",
         "def entry(x):\n    y, z = x\n    return y\n",
         "def entry(x):\n    return unknown_global\n",
         "def entry(x):\n    f\"{mutate()}\"\n    return x\n",

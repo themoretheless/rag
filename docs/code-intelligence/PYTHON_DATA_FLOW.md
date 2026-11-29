@@ -3,7 +3,7 @@
 `data_slice` is a source-bound value-dependency query, separate from the existing
 structural call `slice`. The native backend captures plain Python module-level
 functions with sequential simple assignments, local reads, scalar literals,
-arithmetic/comparison expressions, direct positional calls, `if/elif/else`, `for/while` loops, explicit completions through `try/except/else/finally` and explicit returns.
+arithmetic/comparison expressions, direct positional/keyword calls, `if/elif/else`, `for/while` loops, explicit completions through `try/except/else/finally` and explicit returns.
 It records actual syntax occurrences and source identities rather than using
 function-call reachability as a substitute for value flow.
 
@@ -25,7 +25,7 @@ therefore overwrite the same local binding; variable selectors also match that
 normalized identity. Local bindings retain the latest preceding definition. A later overwrite does
 not make an earlier definition an input to subsequent reads. Edges distinguish
 `def_use`, `expression_input`, `assignment` and `return_value`. Captured uniquely
-bound functions with matching positional arity add `call_argument` and
+bound functions with a complete positional/keyword argument binding add `call_argument` and
 `return_to_call` edges. No generic argument-to-call-result shortcut is added:
 a literal constant return can therefore be independent of an unused parameter.
 Known module rebinding and unqualified source/header/module effects block those
@@ -65,6 +65,11 @@ iteration counts or a complete CFG.
 Finalizer completion routing and conservative protected expression-error prefixes
 are described in [the finalizer contract](PYTHON_FINALLY_FLOW.md).
 
+Extraction 90 additionally supports conditional expressions, operand-valued
+`and`/`or` and `not`, with conditional arm/right-operand dependencies and protected
+truth-test error candidates. See [the expression contract](PYTHON_EXPRESSION_FLOW.md).
+Short-circuit selection and concrete path feasibility remain unproved.
+
 Every call site, including its captured finalizer completion context, has a frame identity. Traversal pushes/pops matching frames when
 crossing argument/return boundaries, so values from one call do not escape
 through another call's result. A function selected as a root has an unbound
@@ -80,14 +85,14 @@ The returned edge union is not asserted to be one coherent path; each node
 witness is a separately matched traversal from a selected seed. Runtime paths remain
 unproven.
 
-Capture uses format 7 in extraction/index format 87; earlier value-fact formats 1/2/3/4/5/6
+Capture uses format 10 in extraction/index format 94; earlier value-fact formats 1/2/3/4/5/6/7/8/9
 and missing capability payloads require repair. The existing syntax-cache,
 source-sync and one-read-transaction freshness flow applies; missing capability
 facts trigger cache repair. Immutable revisions freeze captured value facts and
-provenance. `diff.data_flow_comparison` compares compatible format-5/6/7 frozen captures using
+provenance. `diff.data_flow_comparison` compares compatible format-5/6/7/8/9/10 frozen captures using
 normalization format 3. See [the diff contract](PYTHON_VALUE_DIFF.md). It reports
 node syntax-fingerprint changes, local/cyclic value links and uniquely qualified
-positional argument/return links independently of absolute source offsets.
+positional/keyword argument and return links independently of absolute source offsets.
 Unsupported/incomplete coverage and legacy formats remain explicit. Frozen
 candidate changes do not establish semantic behavior changes.
 
@@ -101,8 +106,7 @@ units per function, 256 parameters/arguments, expression/branch depth 32 and 64 
 make capture unavailable; they never authorize an absence claim.
 
 Current exclusions include exception type/filter evaluation proof, dynamic selectors/exception groups, nested/decorated/async
-functions, methods, closures, nonlocal/global value reads, typed/default/variadic
-parameters, keyword/spread arguments, mutation/heap aliases, containers, dynamic
+functions, methods, closures, nonlocal/global value reads, typed parameters, dynamic/mutable defaults and general dynamic spread shapes/producers, mutation/heap aliases, containers, dynamic
 calls and complete Python/operator/import/runtime semantics. Unknown function
 forms are reported rather than connected with guessed value edges.
 `qualified_subset_traversal_complete` describes only completion within the
@@ -123,3 +127,9 @@ coverage are not established by the focused stdio fixtures.
 [Loop qualification](qualification/python-loop-flow-2026-10-26/README.md).
 
 Handler/else routing and alias cleanup: [contract](PYTHON_EXCEPTION_FLOW.md).
+
+Extraction 92 adds source-ordered named argument capture, NFKC parameter lookup, mixed positional/keyword binding and malformed-binding guards. Frozen history validates names and argument spans against source before comparing call edges. See [keyword argument contract](PYTHON_KEYWORD_FLOW.md). Missing call-argument metadata requires cache repair.
+
+Extraction 93 / value capture 9 adds immutable definition defaults, aggregate variadic parameters, positional-only/keyword-only contracts and static literal spreads. See [contract](PYTHON_DEFAULTS_FLOW.md). Defaults bind only at matched omitted-argument call sites; dynamic packs, element/key selection and full CFG/CPG remain open.
+
+Extraction 94 / capture 10 adds aggregate dynamic local identifier transfers into known variadic slots, with explicit feasibility diagnostics and no guessed fixed/default bindings. See [contract](PYTHON_DYNAMIC_SPREADS.md). General shape specialization, dynamic producer expressions, projections and full CFG/CPG remain open.

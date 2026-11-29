@@ -1,0 +1,7 @@
+{
+  "command": "cargo test -p rag-code-intel data_flow --lib",
+  "passed": 61,
+  "failed": 1,
+  "failed_test": "conditional_expression_changes_preserve_frozen_value_evidence",
+  "reason": "Frozen AST kind validation excluded newly captured conditional-expression nodes; fixed expression and truth-trigger kind lists and strengthened completeness assertions."
+}

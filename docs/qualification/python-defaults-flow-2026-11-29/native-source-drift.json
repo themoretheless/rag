@@ -1,0 +1,7 @@
+{
+  "changed_since_native_start": [
+    "src/mcp/analysis.rs"
+  ],
+  "source_tree_frozen": false,
+  "note": "MCP tool description updated after native build started; data-flow implementation unchanged."
+}

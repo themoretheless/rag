@@ -1,0 +1,9 @@
+{
+  "changed_since_native_start": [
+    "crates/rag-code-intel/src/code_index/rust_compiler.rs"
+  ],
+  "additional_manifest_paths": [
+    "src/mcp/analysis.rs"
+  ],
+  "source_tree_frozen": false
+}

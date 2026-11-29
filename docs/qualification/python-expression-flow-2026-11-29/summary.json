@@ -1,0 +1,23 @@
+{
+  "native_tests": {
+    "passed": 698,
+    "failed": 0,
+    "ignored": 1
+  },
+  "build_exit_code": 0,
+  "strict_clippy_exit_code": 0,
+  "mcp_scenarios": 5,
+  "mcp_exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "mcp_named_checks": 102,
+  "binary_sha256": "0e9861ecbc5e377d9342c5e4432b3a4d7c8a07fb1e2bdb14f19e3c7e0f6e4d16",
+  "mcp_sources_unchanged": true,
+  "mcp_binary_unchanged": true,
+  "source_tree_frozen": false,
+  "full_cpg_available": false
+}

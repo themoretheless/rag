@@ -9,12 +9,15 @@ import time
 
 
 class McpClient:
-    def __init__(self, binary, root, source):
+    def __init__(self, binary, root, source, *, extra_ingest_roots=()):
         self.root = Path(root).resolve()
         self.sequence = 0
         self.incoming = queue.Queue()
         env = {k: v for k, v in os.environ.items() if not k.startswith("RAG_")}
-        env.update(RAG_DB_PATH=str(self.root / "test.duckdb"), RAG_INGEST_ROOTS=str(Path(source).resolve()),
+        roots = [str(Path(path).resolve()) for path in (source, *extra_ingest_roots)]
+        if any("," in path for path in roots):
+            raise ValueError("comma in ingest root")
+        env.update(RAG_DB_PATH=str(self.root / "test.duckdb"), RAG_INGEST_ROOTS=",".join(roots),
                    RAG_EMBEDDING_PROVIDER="mock", RAG_EMBEDDING_DIMS="16",
                    RAG_LLM_ENABLED="false", RAG_TOOLS="full")
         self.stderr = (self.root / "stderr.log").open("w")

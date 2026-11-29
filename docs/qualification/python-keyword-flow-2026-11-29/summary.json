@@ -1,0 +1,34 @@
+{
+  "native_tests": {
+    "passed": 703,
+    "failed": 0,
+    "ignored": 1
+  },
+  "build_exit_code": 0,
+  "strict_clippy_exit_code": 0,
+  "capture_format": 8,
+  "normalization_format": 3,
+  "index_versions": {
+    "index_format": 92,
+    "package": "0.1.0",
+    "store_schema": 25
+  },
+  "mcp_scenarios": 7,
+  "mcp_exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "mcp_named_checks": 123,
+  "binary_sha256": "111fb618f515499542d0d919036273b71656f1908cc591be9030c23f2920e5fa",
+  "legacy_binary_sha256": "7d5825276423e9df4762dd270102c4eae2fb4d16b7a3e80e7280feecef9893fc",
+  "legacy_refusal_reason": "incompatible_or_legacy_value_capture",
+  "mcp_sources_unchanged": true,
+  "mcp_binary_unchanged": true,
+  "source_tree_frozen": false,
+  "full_cpg_available": false
+}

@@ -172,7 +172,7 @@ fn caller_module_binding_guards_are_honored_at_value_boundaries() {
         (
             "p",
             "/p/a.py",
-            "from lib import identity\ndef unsafe(default=1):\n    return default\ndef entry(input):\n    return identity(input)\n",
+            "from lib import identity\ndef unsafe(default=build()):\n    return default\ndef entry(input):\n    return identity(input)\n",
         ),
     ]);
     let r = query::query(&s, &q("entry"));

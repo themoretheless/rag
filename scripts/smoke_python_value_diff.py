@@ -35,7 +35,7 @@ def main():
             def diff(before, after, limit=100):
                 outer = mcp.call('diff', dict(before=before, after=after, project='alpha', limit=limit))
                 value = outer['data_flow_comparison']
-                assert value['available'] and value['normalization_format'] == 3 and value['capture_format'] == 7, value
+                assert value['available'] and value['normalization_format'] == 3 and value['capture_format'] == 10, value
                 assert not value['source_semantic_change_proven'] and not value['runtime_path_proven'] and not value['absence_proven'] and not value['bodies_included'], value
                 assert value['normalization_work'] <= value['limits']['normalization_work'], value
                 for change in value['nodes_changed']:

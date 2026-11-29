@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/smoke_python_keyword_flow.py", line 101, in <module>
+    main()
+    ~~~~^^
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/smoke_python_keyword_flow.py", line 59, in main
+    validate(result)
+    ~~~~~~~~^^^^^^^^
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/smoke_python_keyword_flow.py", line 46, in validate
+    assert result["status"] == "data_slice", result
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'absence_proven': False, 'alias_analysis_complete': False, 'branch_control_dependencies': True, 'branch_path_feasibility_proven': False, 'conditional_expression_dependencies': True, 'control_flow_modeled': False, 'direction': 'back', 'edges': [], 'exception_filter_evaluation_proven': False, 'exception_handler_paths': True, 'exception_type_matching_proven': False, 'filesystem_freshness_checked': False, 'finally_completion_paths': True, 'full_exception_semantics': False, 'full_program_slice': False, 'index_rev': 2, 'items': [], 'limits': {'call_stack': 16, 'depth': 30, 'edges': 2000, 'nodes': 200, 'states': 65536, 'work': 50000}, 'loop_carried_dependencies': True, 'loop_iteration_feasibility_proven': False, 'parse_errors': [], 'protected_expression_error_prefixes': True, 'reason': 'nonpositional_call_unverified', 'runtime_path_proven': False, 'seeds': [], 'selector_total': 1, 'selectors': [{'content_hash': '5d9d84062fc4b899f30b11a75f3bb6c9e3c43840a64d9752b616c3c4a0aa384f', 'document_id': '9c404991-ffa9-42bb-91bd-cce6d4d46fc2', 'documentation_examined': True, 'end_byte': 109, 'end_line': 3, 'id': '9c404991-ffa9-42bb-91bd-cce6d4d46fc2:32:configured', 'kind': 'function_definition', 'name': 'configured', 'path': '/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-keyword-flow-w9smsy18/sources/alpha/app.py', 'qualified_name': 'configured', 'revision': 1, 'signature': 'def configured(wanted, ignored):', 'start_byte': 32, 'start_line': 2}], 'semantics': 'python_branching_loop_value_dependency_candidates', 'short_circuit_operand_candidates': True, 'short_circuit_selection_proven': False, 'stale_documents': [], 'status': 'unsupported_function', 'structural_call_slice': False, 'termination_proven': False, 'unindexed_documents': []}

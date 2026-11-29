@@ -37,7 +37,7 @@ def main():
             def flow(name,**kwargs):return mcp.call('data_slice',dict(symbol=items[name]['id'],project='alpha',**kwargs))
             def names(value):return {n['node']['name'] for n in value['items'] if n['node']['name'] is not None}
             def validate(value):
-                assert value['status']=='data_slice' and value['capture_format']==7 and value['exception_handler_paths'],value
+                assert value['status']=='data_slice' and value['capture_format']==10 and value['exception_handler_paths'],value
                 assert not value['exception_type_matching_proven'] and not value['exception_filter_evaluation_proven'] and not value['runtime_path_proven'] and not value['absence_proven'],value
                 ids={n['node']['id'] for n in value['items']};assert len(ids)==len(value['items']),value
                 for item in value['items']:

@@ -92,13 +92,177 @@ fn syntax(
     }
     Ok(spans)
 }
+fn validate_parameter_bindings(
+    root: Node,
+    source: &str,
+    function: &Function,
+    symbol: &Symbol,
+    format: u32,
+    budget: &mut Budget,
+) -> std::result::Result<(), String> {
+    let syntax = root
+        .descendant_for_byte_range(symbol.start_byte, symbol.end_byte)
+        .ok_or("invalid_parameter_syntax")?;
+    let header = syntax
+        .child_by_field_name("parameters")
+        .ok_or("invalid_parameter_syntax")?;
+    let parsed = arguments::parameters(header, source)?;
+    if parsed.len() != function.parameters.len() {
+        return Err("invalid_parameter_inventory".into());
+    }
+    if format < 9
+        && parsed
+            .iter()
+            .any(|p| p.default.is_some() || p.kind != ParameterKind::PositionalOrKeyword)
+    {
+        return Err("legacy_parameter_capture_unavailable".into());
+    }
+    let Some(contracts) = &function.parameter_bindings else {
+        return if format < 9 {
+            Ok(())
+        } else {
+            Err("missing_parameter_bindings".into())
+        };
+    };
+    if contracts.len() != parsed.len() {
+        return Err("invalid_parameter_inventory".into());
+    }
+    let mut nodes = BTreeMap::new();
+    for node in &function.nodes {
+        budget.spend().map_err(str::to_string)?;
+        nodes.insert(node.id.as_str(), node);
+    }
+    for ((p, expected), id) in contracts.iter().zip(parsed).zip(&function.parameters) {
+        budget.spend().map_err(str::to_string)?;
+        let node = nodes.get(id.as_str()).ok_or("missing_parameter_node")?;
+        if &p.parameter != id
+            || p.kind != expected.kind
+            || node.kind != "parameter"
+            || node.start_byte != expected.name.start_byte()
+            || node.end_byte != expected.name.end_byte()
+        {
+            return Err("invalid_parameter_binding".into());
+        }
+        match (&p.default, expected.default) {
+            (None, None) => {}
+            (Some(value), Some(syntax)) => {
+                let value = nodes.get(value.as_str()).ok_or("missing_default_node")?;
+                if !matches!(value.kind.as_str(), "literal" | "expression")
+                    || value.start_byte != syntax.start_byte()
+                    || value.end_byte != syntax.end_byte()
+                    || !value.flow_context.is_empty()
+                {
+                    return Err("invalid_default_source".into());
+                }
+            }
+            _ => return Err("invalid_default_binding".into()),
+        }
+        if matches!(p.kind, ParameterKind::VarArgs | ParameterKind::VarKwargs) {
+            let empty = nodes
+                .get(p.empty_pack.as_deref().ok_or("missing_empty_pack")?)
+                .ok_or("missing_empty_pack")?;
+            if empty.kind != "empty_variadic"
+                || empty.start_byte != node.start_byte
+                || empty.end_byte != node.end_byte
+                || !empty.flow_context.is_empty()
+            {
+                return Err("invalid_empty_pack".into());
+            }
+        } else if p.empty_pack.is_some() {
+            return Err("invalid_empty_pack".into());
+        }
+    }
+    Ok(())
+}
+fn validate_call_arguments(
+    root: Node,
+    source: &str,
+    function: &Function,
+    capture_format: u32,
+    budget: &mut Budget,
+) -> std::result::Result<(), String> {
+    let mut nodes = BTreeMap::new();
+    for node in &function.nodes {
+        budget.spend().map_err(str::to_string)?;
+        nodes.insert(node.id.as_str(), node);
+    }
+    for call in &function.calls {
+        budget.spend().map_err(str::to_string)?;
+        let result = nodes
+            .get(call.result.as_str())
+            .ok_or("missing_frozen_call_result")?;
+        if result.kind != "call_result" {
+            return Err("invalid_frozen_call_result".into());
+        }
+        let syntax = root
+            .descendant_for_byte_range(result.start_byte, result.end_byte)
+            .ok_or("invalid_frozen_call_syntax")?;
+        if syntax.kind() != "call"
+            || syntax.start_byte() != call.start_byte
+            || syntax.end_byte() != result.end_byte
+        {
+            return Err("invalid_frozen_call_syntax".into());
+        }
+        let target = syntax
+            .child_by_field_name("function")
+            .ok_or("invalid_frozen_call_target")?;
+        if target.kind() != "identifier" || text(target, source) != call.expression {
+            return Err("invalid_frozen_call_target".into());
+        }
+        let args = syntax
+            .child_by_field_name("arguments")
+            .ok_or("invalid_frozen_arguments")?;
+        let expanded = arguments::expand(args, source, || budget.spend().map_err(str::to_string))?;
+        if capture_format < 9 && expanded.spread {
+            return Err("legacy_spread_capture_unavailable".into());
+        }
+        if expanded.values.len() != call.arguments.len() {
+            return Err("invalid_frozen_arguments".into());
+        }
+        let mut names = Vec::new();
+        for ((value, name, _), id) in expanded.values.iter().zip(&call.arguments) {
+            budget.spend().map_err(str::to_string)?;
+            let captured = nodes.get(id.as_str()).ok_or("missing_frozen_argument")?;
+            if captured.start_byte != value.start_byte()
+                || captured.end_byte != value.end_byte()
+                || captured.flow_context != result.flow_context
+            {
+                return Err("invalid_frozen_argument_source".into());
+            }
+            names.push(name.clone());
+        }
+        let modes: Vec<_> = expanded.values.iter().map(|(_, _, m)| *m).collect();
+        if capture_format < 10 && modes.iter().any(|m| *m != ArgumentMode::Value) {
+            return Err("legacy_dynamic_spread_capture_unavailable".into());
+        }
+        if capture_format >= 10 && call.argument_modes.as_deref() != Some(modes.as_slice()) {
+            return Err("invalid_frozen_argument_modes".into());
+        }
+        if capture_format < 8 && names.iter().any(Option::is_some) {
+            return Err("legacy_keyword_binding_unavailable".into());
+        }
+        if capture_format >= 8 && call.argument_names.is_none() {
+            return Err("missing_frozen_argument_names".into());
+        }
+        if names.iter().all(Option::is_none) {
+            names.clear();
+        }
+        if call.argument_names.as_deref().unwrap_or(&[]) != names {
+            return Err("invalid_frozen_keyword_binding".into());
+        }
+    }
+    Ok(())
+}
 fn ast_kinds(kind: &str) -> &[&str] {
     match kind {
-        "parameter" | "definition" | "read" | "iteration_item" => {
+        "parameter" | "definition" | "read" | "iteration_item" | "empty_variadic" => {
             &["identifier", "as_pattern_target"]
         }
         "literal" => &["integer", "float", "true", "false", "none", "string"],
         "expression" => &[
+            "conditional_expression",
+            "boolean_operator",
+            "not_operator",
             "binary_operator",
             "unary_operator",
             "comparison_operator",
@@ -117,6 +281,9 @@ fn ast_kinds(kind: &str) -> &[&str] {
             &["binary_operator", "unary_operator", "comparison_operator"]
         }
         "exception_trigger_truth" => &[
+            "conditional_expression",
+            "boolean_operator",
+            "not_operator",
             "identifier",
             "integer",
             "float",
@@ -329,7 +496,31 @@ fn model(
                     }
                     out.nodes.insert(node_key,Record{owners:vec![owner.clone()],value:json!({"identity":identity,"syntax_hash":syntax_hash}),evidence:json!({"source":source(file),"function_id":symbol.id,"function_name":symbol.qualified_name,"start_byte":node.start_byte,"end_byte":node.end_byte,"kind":node.kind,"name":node.name})});
                 }
-                valid_functions.push((file, function.clone(), owner));
+                validate_parameter_bindings(
+                    tree.root_node(),
+                    &file.source,
+                    function,
+                    symbol,
+                    captured.facts.format,
+                    budget,
+                )?;
+                validate_call_arguments(
+                    tree.root_node(),
+                    &file.source,
+                    function,
+                    captured.facts.format,
+                    budget,
+                )?;
+                let mut normalized = function.clone();
+                if captured.facts.format < 9 {
+                    normalized.parameter_bindings = None;
+                }
+                if captured.facts.format < 10 {
+                    for call in &mut normalized.calls {
+                        call.argument_modes = None;
+                    }
+                }
+                valid_functions.push((file, normalized, owner));
             }
             Ok(())
         })();
@@ -413,11 +604,24 @@ fn model(
                     && call.binding_qualified
                     && !t.returns.is_empty()
                     && t.target_binding_qualified
-                    && t.parameters.len() == call.arguments.len()
             }) else {
                 out.boundaries += 1;
                 continue;
             };
+            for _ in 0..argument_binding_work(call, target) {
+                budget.spend()?;
+            }
+            let Some(arguments) = bind_arguments(call, target) else {
+                out.boundaries += 1;
+                continue;
+            };
+            if call
+                .argument_modes
+                .as_ref()
+                .is_some_and(|m| m.iter().any(|m| *m != ArgumentMode::Value))
+            {
+                out.boundaries += 1;
+            }
             let result = physical_nodes
                 .get(&call.result)
                 .ok_or("missing_frozen_call_result")?;
@@ -425,7 +629,7 @@ fn model(
                 return Err("invalid_call_result_owner");
             }
             let owners = vec![caller.clone(), (*callee).clone()];
-            for (argument, parameter) in call.arguments.iter().zip(&target.parameters) {
+            for (argument, parameter, relation) in arguments {
                 budget.spend()?;
                 let a = physical_nodes
                     .get(argument)
@@ -433,7 +637,14 @@ fn model(
                 let p = physical_nodes
                     .get(parameter)
                     .ok_or("missing_frozen_parameter")?;
-                if out.nodes[a].owners != vec![caller.clone()]
+                if out.nodes[a].owners
+                    != vec![
+                        if matches!(relation, "default_argument" | "empty_variadic_argument") {
+                            (*callee).clone()
+                        } else {
+                            caller.clone()
+                        },
+                    ]
                     || out.nodes[p].owners != vec![(*callee).clone()]
                 {
                     return Err("invalid_frozen_argument_or_parameter_owner");
@@ -442,7 +653,7 @@ fn model(
                     &mut out,
                     a,
                     p,
-                    "call_argument",
+                    relation,
                     Some(result),
                     owners.clone(),
                     json!({"caller":source(file),"callee":source(target_file),"call_start_byte":call.start_byte}),
@@ -478,9 +689,9 @@ pub(in crate::code_index) fn compare(
     after_files: &[File],
     limit: usize,
 ) -> Value {
-    let mut report = json!({"available":false,"normalization_format":3,"capture_format":7,"supported_capture_formats":[5,6,7],"before_capture_format":before["data_flow_format"],"after_capture_format":after["data_flow_format"],"before_capture_available":before["data_flow_format"].as_u64().is_some_and(|v|v>=1),"after_capture_available":after["data_flow_format"].as_u64().is_some_and(|v|v>=1),"source_semantic_change_proven":false,"runtime_path_proven":false,"absence_proven":false,"bodies_included":false,"scope":"frozen_python_syntax_value_and_unique_positional_call_candidates","truncated":false,"limits":{"items_per_collection":limit,"normalization_work":BUDGET}});
-    if !matches!(before["data_flow_format"].as_u64(), Some(5..=7))
-        || !matches!(after["data_flow_format"].as_u64(), Some(5..=7))
+    let mut report = json!({"available":false,"normalization_format":3,"capture_format":10,"supported_capture_formats":[5,6,7,8,9,10],"before_capture_format":before["data_flow_format"],"after_capture_format":after["data_flow_format"],"before_capture_available":before["data_flow_format"].as_u64().is_some_and(|v|v>=1),"after_capture_available":after["data_flow_format"].as_u64().is_some_and(|v|v>=1),"source_semantic_change_proven":false,"runtime_path_proven":false,"absence_proven":false,"bodies_included":false,"scope":"frozen_python_syntax_value_and_unique_positional_or_keyword_call_candidates","truncated":false,"limits":{"items_per_collection":limit,"normalization_work":BUDGET}});
+    if !matches!(before["data_flow_format"].as_u64(), Some(5..=10))
+        || !matches!(after["data_flow_format"].as_u64(), Some(5..=10))
     {
         report["reason"] = "incompatible_or_legacy_value_capture".into();
         return report;
@@ -534,7 +745,8 @@ pub(in crate::code_index) fn compare(
             .into_iter()
             .chain(new.owner_documents.get(owner))
             .any(|id| excluded_ids.contains(id.as_str()));
-        let changed_context_model = before["data_flow_format"] != after["data_flow_format"]
+        let changed_context_model = before["data_flow_format"].as_u64().map(|v| v.min(7))
+            != after["data_flow_format"].as_u64().map(|v| v.min(7))
             && (old.contextual.contains(owner) || new.contextual.contains(owner));
         if changed_context_model
             || old.functions.get(owner) == Some(&false)

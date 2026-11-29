@@ -34,6 +34,7 @@ struct Builder<'a> {
     work: usize,
     blocked: &'a HashSet<String>,
     module_calls_qualified: bool,
+    header_nodes: usize,
 }
 impl Builder<'_> {
     fn spend(&mut self) -> std::result::Result<(), String> {
@@ -129,6 +130,57 @@ impl Builder<'_> {
                 }
                 Ok(result)
             }
+            "not_operator" => {
+                let argument = n
+                    .child_by_field_name("argument")
+                    .ok_or("not_argument_missing")?;
+                let input = self.expr(argument, depth + 1)?;
+                self.exception(argument, "truth", std::slice::from_ref(&input))?;
+                let result = self.node(n, "expression", None)?;
+                self.edge(input, &result, "expression_input");
+                Ok(result)
+            }
+            "conditional_expression" => {
+                // Python evaluates the middle (condition) expression first.
+                let parts: Vec<_> = children(n)
+                    .into_iter()
+                    .filter(|n| n.kind() != "comment")
+                    .collect();
+                let [consequence, condition, alternative] = parts.as_slice() else {
+                    return Err("conditional_expression_shape_unverified".into());
+                };
+                let predicate = self.expr(*condition, depth + 1)?;
+                self.exception(*condition, "truth", std::slice::from_ref(&predicate))?;
+                let result = self.node(n, "expression", None)?;
+                self.edge(predicate.clone(), &result, "control_dependency");
+                let outer = self.controls.clone();
+                self.controls.push(predicate);
+                for arm in [consequence, alternative] {
+                    let input = self.expr(*arm, depth + 1)?;
+                    self.edge(input, &result, "expression_input");
+                }
+                self.controls = outer;
+                Ok(result)
+            }
+            "boolean_operator" => {
+                let left = n
+                    .child_by_field_name("left")
+                    .ok_or("boolean_left_missing")?;
+                let right = n
+                    .child_by_field_name("right")
+                    .ok_or("boolean_right_missing")?;
+                let first = self.expr(left, depth + 1)?;
+                self.exception(left, "truth", std::slice::from_ref(&first))?;
+                let result = self.node(n, "expression", None)?;
+                // and/or return an operand, rather than a fabricated boolean.
+                self.edge(first.clone(), &result, "expression_input");
+                let outer = self.controls.clone();
+                self.controls.push(first);
+                let second = self.expr(right, depth + 1)?;
+                self.controls = outer;
+                self.edge(second, &result, "expression_input");
+                Ok(result)
+            }
             "call" => {
                 let target = n
                     .child_by_field_name("function")
@@ -145,20 +197,14 @@ impl Builder<'_> {
                     .ok_or("arguments_missing")?;
                 let result = self.node(n, "call_result", None)?;
                 let mut arguments = Vec::new();
-                for arg in children(args).into_iter().filter(|n| n.kind() != "comment") {
-                    if arguments.len() >= 256 {
-                        return Err("argument_budget_exhausted".into());
-                    }
-                    if matches!(
-                        arg.kind(),
-                        "keyword_argument"
-                            | "list_splat"
-                            | "dictionary_splat"
-                            | "generator_expression"
-                    ) {
-                        return Err("nonpositional_call_unverified".into());
-                    }
-                    arguments.push(self.expr(arg, depth + 1)?);
+                let mut argument_names = Vec::new();
+                let mut argument_modes = Vec::new();
+                let source = self.source;
+                let expanded = arguments::expand(args, source, || self.spend())?;
+                for (value, name, mode) in expanded.values {
+                    argument_modes.push(mode);
+                    argument_names.push(name);
+                    arguments.push(self.expr(value, depth + 1)?);
                 }
                 self.exception(n, "call", &arguments)?;
                 self.function.calls.push(Call {
@@ -169,6 +215,12 @@ impl Builder<'_> {
                     start_byte: n.start_byte(),
                     expression: text(target, self.source).into(),
                     arguments,
+                    argument_names: Some(if argument_names.iter().all(Option::is_none) {
+                        vec![]
+                    } else {
+                        argument_names
+                    }),
+                    argument_modes: Some(argument_modes),
                     result: result.clone(),
                 });
                 Ok(result)
@@ -498,7 +550,7 @@ impl Builder<'_> {
                         self.edge(input, &definition, "assignment");
                         self.locals.insert(binding_name(&name), definition);
                     } else if expression.kind() == "string"
-                        && self.function.nodes.len() == self.function.parameters.len()
+                        && self.function.nodes.len() == self.header_nodes
                         && !children(expression)
                             .iter()
                             .any(|n| n.kind() == "interpolation")
@@ -570,24 +622,30 @@ impl Builder<'_> {
         let params = node
             .child_by_field_name("parameters")
             .ok_or("parameters_missing")?;
-        for p in children(params)
-            .into_iter()
-            .filter(|n| n.kind() != "comment")
-        {
-            if self.function.parameters.len() >= 256 {
-                return Err("parameter_budget_exhausted".into());
-            }
-            if p.kind() != "identifier" {
-                return Err("nonplain_parameters_unverified".into());
-            }
-            let name = text(p, self.source).to_string();
-            if self.locals.contains_key(&binding_name(&name)) {
-                return Err("duplicate_parameter".into());
-            }
-            let id = self.node(p, "parameter", Some(name.clone()))?;
+        for p in arguments::parameters(params, self.source)? {
+            let name = text(p.name, self.source).to_string();
+            let id = self.node(p.name, "parameter", Some(name.clone()))?;
+            let default = p.default.map(|n| self.expr(n, 0)).transpose()?;
+            let empty_pack = if matches!(p.kind, ParameterKind::VarArgs | ParameterKind::VarKwargs)
+            {
+                Some(self.node(p.name, "empty_variadic", None)?)
+            } else {
+                None
+            };
             self.locals.insert(binding_name(&name), id.clone());
-            self.function.parameters.push(id);
+            self.function.parameters.push(id.clone());
+            self.function
+                .parameter_bindings
+                .as_mut()
+                .unwrap()
+                .push(ParameterBinding {
+                    parameter: id,
+                    kind: p.kind,
+                    default,
+                    empty_pack,
+                });
         }
+        self.header_nodes = self.function.nodes.len();
         let body = node.child_by_field_name("body").ok_or("body_missing")?;
         let returned = self.block(body, 0)?;
         if !returned {
@@ -608,11 +666,9 @@ pub(super) fn capture(root: Node, source: &str, id: &str, symbols: &[Symbol]) ->
         match statement.kind() {
             "function_definition" => {
                 if statement.child_by_field_name("return_type").is_some()
-                    || statement.child_by_field_name("parameters").is_none_or(|p| {
-                        children(p)
-                            .iter()
-                            .any(|n| n.kind() != "identifier" && n.kind() != "comment")
-                    })
+                    || statement
+                        .child_by_field_name("parameters")
+                        .is_none_or(|p| arguments::parameters(p, source).is_err())
                 {
                     module_calls_qualified = false;
                 }
@@ -667,7 +723,7 @@ pub(super) fn capture(root: Node, source: &str, id: &str, symbols: &[Symbol]) ->
         }
     }
     let mut facts = Facts {
-        format: 7,
+        format: 10,
         complete: true,
         functions: Vec::new(),
     };
@@ -693,6 +749,7 @@ pub(super) fn capture(root: Node, source: &str, id: &str, symbols: &[Symbol]) ->
                     qualified: true,
                     reason: None,
                     parameters: vec![],
+                    parameter_bindings: Some(vec![]),
                     returns: vec![],
                     nodes: vec![],
                     edges: vec![],
@@ -713,6 +770,7 @@ pub(super) fn capture(root: Node, source: &str, id: &str, symbols: &[Symbol]) ->
                     work: 16384,
                     blocked: &blocked,
                     module_calls_qualified,
+                    header_nodes: 0,
                 };
                 let result = builder.body(node).and_then(|()| {
                     if builder.function.edges.len() > 8192 {
@@ -738,6 +796,7 @@ pub(super) fn capture(root: Node, source: &str, id: &str, symbols: &[Symbol]) ->
                     builder.function.edges.clear();
                     builder.function.calls.clear();
                     builder.function.parameters.clear();
+                    builder.function.parameter_bindings = Some(vec![]);
                     builder.function.returns.clear();
                 }
                 total_nodes += builder.function.nodes.len();
