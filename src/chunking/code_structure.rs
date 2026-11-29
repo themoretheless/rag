@@ -634,14 +634,24 @@ fn python_items(chars: &[char]) -> Vec<Item> {
             starts.push(i);
         }
     }
+    // First line of the unbroken `@` run ending at each line, computed once so
+    // a long decorator run is not re-walked from every line inside it.
+    let mut decorator_run_start: Vec<Option<usize>> = Vec::with_capacity(line_texts.len());
+    for (i, text) in line_texts.iter().enumerate() {
+        let run = text.trim_start().starts_with('@').then(|| {
+            i.checked_sub(1)
+                .and_then(|prev| decorator_run_start[prev])
+                .unwrap_or(i)
+        });
+        decorator_run_start.push(run);
+    }
     let extended: Vec<usize> = starts
         .iter()
         .map(|&start| {
-            let mut start = start;
-            while start > 0 && line_texts[start - 1].trim_start().starts_with('@') {
-                start -= 1;
-            }
             start
+                .checked_sub(1)
+                .and_then(|prev| decorator_run_start[prev])
+                .unwrap_or(start)
         })
         .collect();
 
@@ -676,6 +686,22 @@ fn python_items(chars: &[char]) -> Vec<Item> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn python_decorator_runs_attach_to_the_definition_in_one_pass() {
+        let mut src = "import os\n".to_string();
+        src.push_str(&"@decorate\n".repeat(50_000));
+        src.push_str("def target():\n    return 1\n");
+        let chars: Vec<char> = src.chars().collect();
+        let items = python_items(&chars);
+        let target = items
+            .iter()
+            .find(|item| item.symbol.as_deref() == Some("target"))
+            .expect("decorated function");
+        let text: String = chars[target.start..target.end].iter().collect();
+        assert!(text.starts_with("@decorate\n"));
+        assert_eq!(text.matches("@decorate").count(), 50_000);
+    }
 
     fn chunk_symbols(chunks: &[StructuralChunk]) -> Vec<(Option<String>, Option<&'static str>)> {
         chunks
