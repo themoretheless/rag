@@ -247,6 +247,8 @@ fn non_admin_http_role(method: &Method, path: &str) -> Option<AccessRole> {
                 | "/v1/rooms"
                 | "/v1/llm-status"
                 | "/v1/embedding-manifest"
+                | "/v1/reembed-status"
+                | "/v1/resources"
                 | "/v1/diary"
                 | "/v1/kg"
                 | "/v1/kg/timeline"
@@ -298,7 +300,9 @@ fn non_admin_http_role(method: &Method, path: &str) -> Option<AccessRole> {
             | "/v1/eval/prompts",
         ) => AccessRole::Write,
         ("PUT", path) if path.starts_with("/v1/eval/labels/") => AccessRole::Write,
-        ("PUT", "/v1/knowledge") | ("POST", "/v1/knowledge/views") => AccessRole::Write,
+        ("PUT", "/v1/knowledge") | ("POST", "/v1/knowledge/views" | "/v1/ingest/url") => {
+            AccessRole::Write
+        }
         _ => return None,
     })
 }
@@ -648,6 +652,110 @@ mod tests {
             unclassified.is_empty(),
             "classify these routes in http_api/auth.rs: {unclassified:?}"
         );
+    }
+
+    /// Every `.route("path", get(..).post(..))` in the HTTP API sources, as
+    /// `(METHOD, path)`. The catalog in `ops::PRODUCT_ROUTES` is written by
+    /// hand and has missed routes; the declarations cannot.
+    fn declared_routes() -> Vec<(String, String)> {
+        fn sources(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+            for entry in std::fs::read_dir(dir).expect("read http_api sources") {
+                let path = entry.expect("source entry").path();
+                if path.is_dir() {
+                    sources(&path, out);
+                } else if path.extension().is_some_and(|ext| ext == "rs") {
+                    out.push(path);
+                }
+            }
+        }
+        let mut files = Vec::new();
+        sources(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/http_api"),
+            &mut files,
+        );
+        let mut routes = Vec::new();
+        for file in files {
+            let text = std::fs::read_to_string(&file).expect("read source");
+            let mut rest = text.as_str();
+            while let Some(at) = rest.find(".route(") {
+                rest = &rest[at + ".route(".len()..];
+                let Some(path) = rest
+                    .trim_start()
+                    .strip_prefix('"')
+                    .and_then(|tail| tail.split_once('"'))
+                    .map(|(path, _)| path)
+                    // Not a route: this function's own string literals.
+                    .filter(|path| path.starts_with('/') && !path.contains(char::is_whitespace))
+                else {
+                    continue;
+                };
+                // The call's argument list ends at its matching parenthesis.
+                let mut depth = 1usize;
+                let end = rest
+                    .char_indices()
+                    .find(|(_, c)| {
+                        match c {
+                            '(' => depth += 1,
+                            ')' => depth -= 1,
+                            _ => {}
+                        }
+                        depth == 0
+                    })
+                    .map_or(rest.len(), |(index, _)| index);
+                let handlers = &rest[..end];
+                for method in ["get", "post", "put", "delete", "patch"] {
+                    let called = |prefix: &str| handlers.contains(&format!("{prefix}{method}("));
+                    if called(" ") || called(".") || called("::") || called("\n") {
+                        routes.push((method.to_uppercase(), path.to_string()));
+                    }
+                }
+            }
+        }
+        routes.sort();
+        routes.dedup();
+        routes
+    }
+
+    #[test]
+    fn every_declared_route_has_an_explicit_role() {
+        let routes = declared_routes();
+        // The walk must see the real API, not an empty directory.
+        assert!(routes.len() > 80, "{} routes found", routes.len());
+        for known in [
+            ("GET", "/health"),
+            ("PUT", "/v1/wiki"),
+            ("DELETE", "/v1/jobs/{id}"),
+        ] {
+            assert!(
+                routes.contains(&(known.0.to_string(), known.1.to_string())),
+                "{known:?} not found by the source walk"
+            );
+        }
+        let unclassified: Vec<String> = routes
+            .iter()
+            .filter_map(|(method, pattern)| {
+                let parsed = Method::from_bytes(method.as_bytes()).unwrap();
+                let path = pattern.replace("{id}", "x");
+                classified_http_role(&parsed, &path)
+                    .is_none()
+                    .then(|| format!("{method} {pattern}"))
+            })
+            .collect();
+        assert!(
+            unclassified.is_empty(),
+            "classify these routes in http_api/auth.rs: {unclassified:?}"
+        );
+    }
+
+    #[test]
+    fn ingest_url_resources_and_reembed_status_do_not_need_admin() {
+        assert_eq!(
+            required_http_role(&Method::POST, "/v1/ingest/url"),
+            AccessRole::Write
+        );
+        for path in ["/v1/resources", "/v1/reembed-status"] {
+            assert_eq!(required_http_role(&Method::GET, path), AccessRole::Read);
+        }
     }
 
     #[test]
