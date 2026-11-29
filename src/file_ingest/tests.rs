@@ -415,3 +415,58 @@ fn oversized_file_is_refused_before_reading() {
         "{error}"
     );
 }
+
+#[test]
+fn deeply_nested_html_does_not_overflow_the_stack() {
+    let html = format!(
+        "<html><body>{}deep text</body></html>",
+        "<span>".repeat(200_000)
+    );
+    let text = super::html_to_text(&html);
+    assert!(text.contains("deep text"), "{}", text.len());
+}
+
+#[cfg(unix)]
+#[test]
+fn capped_subprocess_is_killed_on_timeout_and_on_oversized_output() {
+    use std::process::{Command, Stdio};
+    let shell = |script: &str| {
+        let mut command = Command::new("sh");
+        command
+            .arg("-c")
+            .arg(script)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        command
+    };
+    let path = std::path::Path::new("probe.pdf");
+    let started = std::time::Instant::now();
+    let error = super::run_capped(
+        shell("exec sleep 30"),
+        std::time::Duration::from_millis(200),
+        1024,
+        path,
+    )
+    .expect_err("a stalled extractor must time out");
+    assert!(error.to_string().contains("timed out"), "{error}");
+    assert!(started.elapsed() < std::time::Duration::from_secs(10));
+
+    let error = super::run_capped(
+        shell("exec yes"),
+        std::time::Duration::from_secs(20),
+        1024,
+        path,
+    )
+    .expect_err("unbounded output must be refused");
+    assert!(error.to_string().contains("limit"), "{error}");
+
+    let text = super::run_capped(
+        shell("printf hello"),
+        std::time::Duration::from_secs(20),
+        1024,
+        path,
+    )
+    .unwrap();
+    assert_eq!(text, "hello");
+}

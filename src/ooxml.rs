@@ -457,7 +457,7 @@ fn xlsx_sheets(path: &Path, workbook_xml: &str, rels_xml: &str) -> Vec<(String, 
     sheets
 }
 
-fn xlsx_sheet_rows(xml: &str, shared: &[String]) -> Vec<String> {
+fn xlsx_sheet_rows(xml: &str, shared: &[String], budget: &mut u64) -> Option<Vec<String>> {
     #[derive(Default)]
     struct Cell {
         kind: String,
@@ -523,7 +523,11 @@ fn xlsx_sheet_rows(xml: &str, shared: &[String]) -> Vec<String> {
                             "inlineStr" => finished.inline,
                             _ => finished.value,
                         };
-                        current_row.push(text.trim().to_string());
+                        let text = text.trim().to_string();
+                        // Shared strings are copied per referencing cell, so the output
+                        // can dwarf every input part: enforce a total budget.
+                        *budget = budget.checked_sub(text.len() as u64 + 3)?;
+                        current_row.push(text);
                     }
                 }
                 "row" => {
@@ -540,8 +544,11 @@ fn xlsx_sheet_rows(xml: &str, shared: &[String]) -> Vec<String> {
             _ => {}
         }
     }
-    rows
+    Some(rows)
 }
+
+/// Total extracted text allowed for one workbook.
+const MAX_XLSX_TEXT_BYTES: u64 = crate::file_ingest::MAX_INGEST_FILE_BYTES;
 
 /// Extract text from a .xlsx file: one `## Sheet: name` section per sheet,
 /// rows as `cell | cell` lines.
@@ -563,7 +570,13 @@ pub fn extract_xlsx(path: &Path) -> Result<String, FileIngestError> {
     }
 
     let mut lines: Vec<String> = Vec::new();
+    let mut budget = MAX_XLSX_TEXT_BYTES;
+    let mut seen_parts = std::collections::HashSet::new();
     for (name, part) in sheets {
+        // Many sheet entries may point at one part; extract each part once.
+        if !seen_parts.insert(part.clone()) {
+            continue;
+        }
         let xml = match read_part(&mut archive, path, "xlsx", &part) {
             Ok(xml) => xml,
             Err(error) => {
@@ -575,7 +588,14 @@ pub fn extract_xlsx(path: &Path) -> Result<String, FileIngestError> {
             lines.push(String::new());
         }
         lines.push(format!("## Sheet: {name}"));
-        lines.extend(xlsx_sheet_rows(&xml, &shared));
+        let rows = xlsx_sheet_rows(&xml, &shared, &mut budget).ok_or_else(|| {
+            office_error(
+                path,
+                "xlsx",
+                format!("extracted text exceeds the {MAX_XLSX_TEXT_BYTES}-byte limit"),
+            )
+        })?;
+        lines.extend(rows);
     }
     Ok(lines.join("\n"))
 }
@@ -750,5 +770,25 @@ mod tests {
         assert!(text.contains("## Sheet: Budget"), "sheet heading: {text}");
         assert!(text.contains("Item | Cost"), "header row: {text}");
         assert!(text.contains("Widget & Gadget | 99.5"), "data row: {text}");
+    }
+
+    #[test]
+    fn shared_string_amplification_is_refused() {
+        let shared = format!(
+            r#"<?xml version="1.0"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>{}</t></si></sst>"#,
+            "x".repeat(1024 * 1024)
+        );
+        let cells = r#"<c t="s"><v>0</v></c>"#.repeat(100);
+        let sheet = format!(
+            r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1">{cells}</row></sheetData></worksheet>"#
+        );
+        let file = write_zip(&[
+            ("xl/workbook.xml", XLSX_WORKBOOK),
+            ("xl/_rels/workbook.xml.rels", XLSX_RELS),
+            ("xl/sharedStrings.xml", &shared),
+            ("xl/worksheets/sheet1.xml", &sheet),
+        ]);
+        let error = extract_xlsx(file.path()).expect_err("amplified output must be refused");
+        assert!(error.to_string().contains("limit"), "{error}");
     }
 }

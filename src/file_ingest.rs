@@ -367,12 +367,45 @@ pub(crate) fn decoding_metadata_current(
         })
 }
 
+/// Wall-clock budget for one `pdftotext` run; a PDF that stalls Poppler must not pin
+/// a blocking thread forever.
+const PDFTOTEXT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(120);
+/// Extracted PDF text beyond this is refused instead of buffered (a small PDF can
+/// expand to gigabytes of text).
+const PDFTOTEXT_MAX_OUTPUT_BYTES: u64 = MAX_INGEST_FILE_BYTES;
+const PDFTOTEXT_MAX_STDERR_BYTES: u64 = 64 * 1024;
+
 fn run_pdftotext(path: &Path, layout: bool) -> Result<String, FileIngestError> {
     let mut command = Command::new("pdftotext");
     if layout {
         command.arg("-layout");
     }
-    let output = command.arg(path).arg("-").output().map_err(|error| {
+    command
+        .arg(path)
+        .arg("-")
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
+    run_capped(command, PDFTOTEXT_TIMEOUT, PDFTOTEXT_MAX_OUTPUT_BYTES, path)
+}
+
+/// Run `command` to completion with a deadline and a stdout cap; the child is killed
+/// when either is exceeded.
+fn run_capped(
+    mut command: Command,
+    timeout: std::time::Duration,
+    max_stdout: u64,
+    path: &Path,
+) -> Result<String, FileIngestError> {
+    use std::io::Read;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    let extract_error = |message: String| FileIngestError::PdfExtract {
+        path: path.display().to_string(),
+        message,
+    };
+    let mut child = command.spawn().map_err(|error| {
         if error.kind() == std::io::ErrorKind::NotFound {
             FileIngestError::PdfToolMissing {
                 path: path.display().to_string(),
@@ -384,13 +417,65 @@ fn run_pdftotext(path: &Path, layout: bool) -> Result<String, FileIngestError> {
             }
         }
     })?;
-    if !output.status.success() {
-        return Err(FileIngestError::PdfExtract {
-            path: path.display().to_string(),
-            message: String::from_utf8_lossy(&output.stderr).trim().to_string(),
-        });
+    let overflow = Arc::new(AtomicBool::new(false));
+    let stdout = child.stdout.take().expect("stdout is piped");
+    let stdout_overflow = Arc::clone(&overflow);
+    let stdout_reader = std::thread::spawn(move || {
+        let mut bytes = Vec::new();
+        let _ = stdout.take(max_stdout + 1).read_to_end(&mut bytes);
+        if bytes.len() as u64 > max_stdout {
+            stdout_overflow.store(true, Ordering::SeqCst);
+        }
+        bytes
+    });
+    let mut stderr = child.stderr.take().expect("stderr is piped");
+    let stderr_reader = std::thread::spawn(move || {
+        let mut bytes = Vec::new();
+        let _ = (&mut stderr)
+            .take(PDFTOTEXT_MAX_STDERR_BYTES)
+            .read_to_end(&mut bytes);
+        // Keep draining so a chatty child never blocks on a full pipe.
+        let _ = std::io::copy(&mut stderr, &mut std::io::sink());
+        bytes
+    });
+
+    let deadline = std::time::Instant::now() + timeout;
+    let mut failure = None;
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break Some(status),
+            Ok(None) => {}
+            Err(error) => {
+                failure = Some(format!("cannot wait for the extractor: {error}"));
+            }
+        }
+        if failure.is_none() && overflow.load(Ordering::SeqCst) {
+            failure = Some(format!("output exceeds the {max_stdout}-byte limit"));
+        }
+        if failure.is_none() && std::time::Instant::now() >= deadline {
+            failure = Some(format!("timed out after {}s", timeout.as_secs()));
+        }
+        if failure.is_some() {
+            let _ = child.kill();
+            let _ = child.wait();
+            break None;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    };
+    let stdout = stdout_reader.join().unwrap_or_default();
+    let stderr = stderr_reader.join().unwrap_or_default();
+    if failure.is_none() && overflow.load(Ordering::SeqCst) {
+        failure = Some(format!("output exceeds the {max_stdout}-byte limit"));
     }
-    String::from_utf8(output.stdout).map_err(|source| FileIngestError::Utf8 {
+    if let Some(message) = failure {
+        return Err(extract_error(message));
+    }
+    if !status.is_some_and(|status| status.success()) {
+        return Err(extract_error(
+            String::from_utf8_lossy(&stderr).trim().to_string(),
+        ));
+    }
+    String::from_utf8(stdout).map_err(|source| FileIngestError::Utf8 {
         path: path.display().to_string(),
         source,
     })
@@ -451,14 +536,46 @@ fn append_html_text(current: &mut String, text: &str) {
     current.push_str(&piece);
 }
 
+enum HtmlStep<'a> {
+    Enter(dom_query::NodeRef<'a>),
+    FlushLine,
+}
+
+/// Depth-first render with an explicit stack: nesting depth comes from the document,
+/// so recursion here would let one deeply nested page overflow the thread stack.
 fn render_html_node(node: &dom_query::NodeRef<'_>, lines: &mut Vec<String>, current: &mut String) {
-    if node.is_text() {
-        append_html_text(current, &node.text());
-        return;
+    let mut stack = vec![HtmlStep::Enter(*node)];
+    while let Some(step) = stack.pop() {
+        let node = match step {
+            HtmlStep::FlushLine => {
+                flush_html_line(lines, current);
+                continue;
+            }
+            HtmlStep::Enter(node) => node,
+        };
+        if node.is_text() {
+            append_html_text(current, &node.text());
+            continue;
+        }
+        let Some(name) = node.node_name() else {
+            continue;
+        };
+        let name = name.to_ascii_lowercase();
+        render_html_element(&node, name.as_str(), lines, current, &mut stack);
     }
-    let Some(name) = node.node_name() else { return };
-    let name = name.to_ascii_lowercase();
-    match name.as_str() {
+}
+
+fn render_html_element<'a>(
+    node: &dom_query::NodeRef<'a>,
+    name: &str,
+    lines: &mut Vec<String>,
+    current: &mut String,
+    stack: &mut Vec<HtmlStep<'a>>,
+) {
+    let push_children = |stack: &mut Vec<HtmlStep<'a>>| {
+        stack.extend(node.children().into_iter().rev().map(HtmlStep::Enter));
+    };
+    match name {
         "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
             flush_html_line(lines, current);
             let level = name[1..].parse::<usize>().unwrap_or(1);
@@ -486,26 +603,18 @@ fn render_html_node(node: &dom_query::NodeRef<'_>, lines: &mut Vec<String>, curr
         "li" => {
             flush_html_line(lines, current);
             current.push('-');
-            for child in node.children() {
-                render_html_node(&child, lines, current);
-            }
-            flush_html_line(lines, current);
+            stack.push(HtmlStep::FlushLine);
+            push_children(stack);
         }
         "br" => flush_html_line(lines, current),
         // Block-level containers: hard line boundary before and after.
         "p" | "div" | "section" | "article" | "main" | "ul" | "ol" | "table" | "thead"
         | "tbody" | "blockquote" | "pre" | "figure" | "figcaption" | "dl" | "dt" | "dd" | "hr" => {
             flush_html_line(lines, current);
-            for child in node.children() {
-                render_html_node(&child, lines, current);
-            }
-            flush_html_line(lines, current);
+            stack.push(HtmlStep::FlushLine);
+            push_children(stack);
         }
         // Inline and unknown elements: recurse so text flows into the current line.
-        _ => {
-            for child in node.children() {
-                render_html_node(&child, lines, current);
-            }
-        }
+        _ => push_children(stack),
     }
 }
