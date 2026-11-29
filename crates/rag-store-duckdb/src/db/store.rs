@@ -240,9 +240,20 @@ impl Store {
         let backend = Arc::new(RwLock::new(backend));
         {
             let mut w = write_lock(&backend)?;
-            let already_migrated = w.disk_v2().is_some()
-                && schema::current_schema_version(&w).ok().flatten()
-                    == Some(schema::SCHEMA_VERSION);
+            // Read the stored version before any DDL: a store written by a newer
+            // build must not be touched by this one.
+            let stored_version = schema::current_schema_version(&w)?;
+            if let Some(version) = stored_version
+                && version > schema::SCHEMA_VERSION
+            {
+                return Err(AppError::config(format!(
+                    "lin database '{}' has schema version {version}, newer than the {} this build supports; open it with a newer rag-mcp",
+                    path.display(),
+                    schema::SCHEMA_VERSION
+                )));
+            }
+            let already_migrated =
+                w.disk_v2().is_some() && stored_version == Some(schema::SCHEMA_VERSION);
             schema::migrate(&mut w)?;
             if !already_migrated {
                 // Flush initial catalog/manifest so concurrent `Store::open_read_only`

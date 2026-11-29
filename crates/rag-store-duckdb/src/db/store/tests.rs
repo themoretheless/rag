@@ -307,6 +307,46 @@ fn read_only_open_rejects_old_schema_without_migrating_it() {
 }
 
 #[test]
+fn writable_open_refuses_a_newer_schema_before_any_ddl() {
+    let root = tempfile::tempdir().expect("tempdir");
+    let path = root.path().join("newer.lin");
+    let newer = i64::from(schema::SCHEMA_VERSION + 1);
+    {
+        let store = Store::open(&path).expect("create current DB");
+        let mut w = store.write().expect("write");
+        w.insert_one(
+            "schema_version",
+            RecBuilder::new()
+                .id(format!("v{newer}"))
+                .i64("version", newer)
+                .str("applied_at", format_ts(Utc::now()))
+                .str("note", "written by a newer build")
+                .build(),
+        )
+        .expect("record newer version");
+        // A collection this build declares; a newer build may have dropped it.
+        w.disk_v2_mut()
+            .expect("disk store")
+            .drop_table("kg_facts")
+            .expect("drop table");
+        w.checkpoint().expect("checkpoint");
+    }
+
+    let error = match Store::open(&path) {
+        Ok(_) => panic!("a newer schema must be refused"),
+        Err(error) => error,
+    };
+    assert!(matches!(error, AppError::Config(_)), "{error}");
+    assert!(error.to_string().contains("newer than"), "{error}");
+
+    // No DDL ran: the dropped collection was not re-created.
+    let backend = crate::db::lin_engine::LinBackend::open_read_only(&path).expect("raw open");
+    let backend = std::sync::RwLock::new(backend);
+    let r = crate::db::lin_engine::read_lock(&backend).expect("read");
+    assert!(!r.has_collection("kg_facts"));
+}
+
+#[test]
 fn upsert_get_find_list_delete_and_stats() {
     let store = open_temp();
     let doc = sample_doc("d1", "file://a.md");
