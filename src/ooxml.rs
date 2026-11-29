@@ -23,6 +23,9 @@ fn office_error(path: &Path, format: &'static str, message: impl Into<String>) -
     }
 }
 
+/// Maximum decompressed size of one OOXML part (document.xml, sharedStrings.xml, sheets).
+const MAX_PART_BYTES: u64 = 128 * 1024 * 1024;
+
 fn read_part(
     archive: &mut ZipArchive<std::io::Cursor<Vec<u8>>>,
     path: &Path,
@@ -32,9 +35,31 @@ fn read_part(
     let mut part = archive
         .by_name(name)
         .map_err(|error| office_error(path, format, format!("missing {name}: {error}")))?;
+    // A zip entry can decompress far beyond the archive size (zip bomb): refuse by
+    // declared size, then cap the actual read in case the header lies.
+    let limit = MAX_PART_BYTES;
+    if part.size() > limit {
+        return Err(office_error(
+            path,
+            format,
+            format!(
+                "{name} expands to {} bytes, over the {limit}-byte limit",
+                part.size()
+            ),
+        ));
+    }
     let mut bytes = Vec::new();
-    part.read_to_end(&mut bytes)
+    (&mut part)
+        .take(limit + 1)
+        .read_to_end(&mut bytes)
         .map_err(|error| office_error(path, format, format!("cannot read {name}: {error}")))?;
+    if bytes.len() as u64 > limit {
+        return Err(office_error(
+            path,
+            format,
+            format!("{name} expands beyond the {limit}-byte limit"),
+        ));
+    }
     Ok(String::from_utf8_lossy(&bytes).into_owned())
 }
 
@@ -589,6 +614,28 @@ mod tests {
         }
         writer.finish().expect("finish zip");
         file
+    }
+
+    #[test]
+    fn oversized_part_is_refused_instead_of_buffered() {
+        use std::io::Write;
+        let file = tempfile::NamedTempFile::new().expect("temp zip file");
+        let mut writer =
+            zip::ZipWriter::new(std::fs::File::create(file.path()).expect("create zip"));
+        writer
+            .start_file(
+                "word/document.xml",
+                zip::write::SimpleFileOptions::default(),
+            )
+            .expect("start zip entry");
+        let chunk = vec![b' '; 1024 * 1024];
+        for _ in 0..=(MAX_PART_BYTES / chunk.len() as u64) {
+            writer.write_all(&chunk).expect("write zip entry");
+        }
+        writer.finish().expect("finish zip");
+        assert!(std::fs::metadata(file.path()).unwrap().len() < MAX_PART_BYTES / 100);
+        let error = extract_docx(file.path()).expect_err("zip bomb must be refused");
+        assert!(error.to_string().contains("limit"), "{error}");
     }
 
     const DOCX_STYLES: &str = r#"<?xml version="1.0"?>
