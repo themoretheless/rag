@@ -768,7 +768,11 @@ snapshot, Library pagination reuses only applied filters, and Wiki backlinks are
 project-scoped with transport/database errors shown distinctly from a successful
 empty result. Verified backups have a dedicated 30-minute client timeout.
 Snapshot mode is topology-only; `--db` is an exclusive read-only Wiki/Connections
-inspection mode and must not run beside the gateway. All native Wiki writes go
+inspection mode and must not run beside the gateway. Before opening, `--db`
+asks `http://127.0.0.1:7432/health` (or the address in `RAG_HTTP_BIND`) and
+refuses when a server answers, unless that server reports a different database.
+The read-only open never renames files; a directory that still has legacy file
+names must be opened once by the server. All native Wiki writes go
 through the one-writer HTTP gateway.
 
 Short usage: [`docs/EGUI_USAGE.md`](docs/EGUI_USAGE.md). Design: [`docs/EGUI_GRAPH_VIEW.md`](docs/EGUI_GRAPH_VIEW.md).

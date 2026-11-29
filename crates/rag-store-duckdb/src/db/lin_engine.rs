@@ -229,6 +229,11 @@ pub fn is_legacy_lin_v1_dir(path: &Path) -> bool {
             || path.join("log").is_file())
 }
 
+/// True when `dir` holds a DiskV2 manifest under its pre-rename file name only.
+fn has_legacy_disk_v2_filenames(dir: &Path) -> bool {
+    dir.join("manifest.v2.json").is_file() && !dir.join(lin::disk::MANIFEST_FILE).exists()
+}
+
 fn upgrade_legacy_disk_v2_filenames_if_needed(dir: &Path) {
     if !dir.is_dir() {
         return;
@@ -511,7 +516,14 @@ impl LinBackend {
                 path.display()
             )));
         }
-        upgrade_legacy_disk_v2_filenames_if_needed(&clean);
+        // A read-only open never renames: another process may own the directory.
+        if has_legacy_disk_v2_filenames(&clean) {
+            return Err(AppError::db(format!(
+                "'{}' still uses legacy file names (manifest.v2.json); a read-only open does \
+                 not rename files. Open it once with the server (writable) to upgrade it",
+                path.display()
+            )));
+        }
         if is_disk_v2_dir(&clean) {
             let bridge = BridgeEmbedder::new("nomic-embed-text/768");
             let engine =

@@ -212,6 +212,44 @@ fn read_only_open_requires_an_existing_file_and_never_creates_parents() {
 }
 
 #[test]
+fn read_only_open_never_renames_legacy_file_names() {
+    let root = tempfile::tempdir().expect("tempdir");
+    let path = root.path().join("legacy.duckdb");
+    let writer = Store::open(&path).expect("create store");
+    writer
+        .upsert_document(&sample_doc("kept", "recovery://kept"))
+        .expect("seed");
+    writer.maintenance().checkpoint().expect("checkpoint");
+    drop(writer);
+    // What a directory written before the file names changed looks like.
+    let manifest = path.join(lin::disk::MANIFEST_FILE);
+    let legacy = path.join("manifest.v2.json");
+    assert!(manifest.is_file(), "fixture must be a DiskV2 directory");
+    std::fs::rename(&manifest, &legacy).expect("legacy name");
+    let listing = |dir: &Path| {
+        let mut names: Vec<_> = std::fs::read_dir(dir)
+            .expect("read dir")
+            .map(|entry| entry.expect("entry").file_name())
+            .collect();
+        names.sort();
+        names
+    };
+    let before = listing(&path);
+
+    let error = match Store::open_read_only(&path) {
+        Ok(_) => panic!("a read-only open must not upgrade the directory"),
+        Err(error) => error,
+    };
+    assert!(error.to_string().contains("legacy file names"), "{error}");
+    assert_eq!(listing(&path), before);
+
+    // The writable open is the one that upgrades; then read-only works.
+    drop(Store::open(&path).expect("writable open upgrades"));
+    assert!(manifest.is_file() && !legacy.exists());
+    Store::open_read_only(&path).expect("read-only after upgrade");
+}
+
+#[test]
 fn read_only_open_supports_queries_rejects_writes_and_preserves_backup_bytes() {
     let root = tempfile::tempdir().expect("tempdir");
     let source = root.path().join("source.duckdb");
