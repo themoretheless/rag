@@ -518,7 +518,7 @@ pub struct Stats {
     pub db_path: String,
 }
 
-/// Result of `vacuum_store`: DuckDB `CHECKPOINT` plus optional main-file size stats.
+/// Result of `vacuum_store`: segment compaction plus optional store size stats.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct VacuumStoreReport {
     pub db_path: String,

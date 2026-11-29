@@ -107,7 +107,7 @@ pub struct Config {
     pub max_context_tokens: usize,
     /// Max chunks retained per document when applying diversity collapse.
     pub max_chunks_per_doc: usize,
-    /// DuckDB FTS stemmer name (`porter`, language names, or `none` for CJK/code).
+    /// FTS stemmer name (`porter`, language names, or `none` for CJK/code).
     pub fts_stemmer: String,
     /// Default `search` mode when the tool omits `mode`.
     pub default_search_mode: SearchMode,
@@ -232,7 +232,7 @@ pub struct Config {
     pub sync_primary_url: Option<String>,
     /// Bearer token sent to the primary. Env: `RAG_PRIMARY_TOKEN`.
     pub sync_primary_token: Option<Secret>,
-    /// Run DuckDB `CHECKPOINT` at start-up. Env: `RAG_CHECKPOINT_ON_START` (default true).
+    /// Checkpoint the store at start-up. Env: `RAG_CHECKPOINT_ON_START` (default true).
     pub checkpoint_on_start: bool,
     /// Serve only HTTP (no stdio MCP). Env: `RAG_HTTP_ONLY` (default false).
     pub http_only: bool,

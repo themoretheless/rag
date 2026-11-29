@@ -173,7 +173,8 @@ const ENGLISH_STOPWORDS: &[&str] = &[
 /// Which lexical backend is active after [`ensure_fts`] / [`reindex`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FtsBackend {
-    /// Okapi BM25 lexical index (`lin_bm25`; `DuckDbBm25` name retained for public API compat).
+    /// Okapi BM25 lexical index over `lin` (`lin_bm25` on the wire and in `meta`). The
+    /// variant keeps its pre-`lin` name because it is public API.
     DuckDbBm25,
     /// Rust term-frequency fallback.
     TermFrequency,
@@ -674,11 +675,6 @@ pub fn fts_index_present(r: &impl LinReader) -> bool {
 /// Best-effort probe that the FTS index is ready.
 pub fn probe_ready(r: &impl LinReader) -> bool {
     fts_index_present(r)
-}
-
-/// Compatibility shim: `lin` has built-in lexical indexing without external dynamic extensions.
-pub fn load_fts_extension(_r: &impl LinReader) -> bool {
-    true
 }
 
 // ============================================================================

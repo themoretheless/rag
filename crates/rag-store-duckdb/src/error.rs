@@ -18,7 +18,7 @@ pub enum AppError {
     #[error("timeout: {0}")]
     Timeout(String),
 
-    /// DuckDB / storage failures.
+    /// Storage (`lin`) failures.
     #[error("database error: {0}")]
     Db(String),
 
@@ -42,7 +42,7 @@ pub enum AppError {
     #[error("not found: {0}")]
     NotFound(String),
 
-    /// Full-text search / BM25 (DuckDB FTS or Rust fallback) failures.
+    /// Full-text search / BM25 (or Rust term-frequency fallback) failures.
     #[error("FTS error: {0}")]
     Fts(String),
 

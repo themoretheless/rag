@@ -1,7 +1,7 @@
 //! Vector, lexical, and hybrid (RRF) search over stored chunks.
 //!
 //! - **vec**: cosine similarity over embeddings (Rust-side full scan).
-//! - **lex**: DuckDB FTS BM25 when the extension is available; otherwise simple
+//! - **lex**: Okapi BM25 over the `lin` store (`db::fts`); otherwise simple
 //!   term-frequency ranking in Rust (same public API).
 //! - **hybrid**: reciprocal rank fusion of lex + vec lists.
 //!
@@ -128,7 +128,7 @@ pub struct SearchQuery {
     pub rrf_k: f32,
     /// Max characters for [`SearchHit::snippet`]. `0` disables snippets.
     pub snippet_max_chars: usize,
-    /// DuckDB FTS stemmer (`porter`, language name, or `none`). Default `porter`.
+    /// FTS stemmer (`porter`, language name, or `none`). Default `porter`.
     pub fts_stemmer: String,
     /// Injectable clock for deterministic freshness tests.
     pub now: Option<chrono::DateTime<chrono::Utc>>,
@@ -399,7 +399,7 @@ fn run_lex(
         .query_text
         .as_deref()
         .ok_or_else(|| AppError::fts("lex search requires query_text"))?;
-    // Prefer fts module (DuckDB BM25 or TF fallback) with scope filters.
+    // Prefer fts module (BM25 or TF fallback) with scope filters.
     match fts::search_bm25_with_stemmer(
         store,
         text,
@@ -2099,7 +2099,7 @@ fn hydrate_vector_hits(
 }
 
 // ---------------------------------------------------------------------------
-// Lexical search (delegates to db::fts: DuckDB BM25 or TF fallback)
+// Lexical search (delegates to db::fts: BM25 or TF fallback)
 // ---------------------------------------------------------------------------
 
 fn search_lex(

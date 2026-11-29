@@ -455,6 +455,56 @@ fn revision_history_is_unlimited_by_default_and_trimmed_when_configured() {
 }
 
 #[test]
+fn re_embedding_stores_only_the_binary_vector() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let path = dir.path().join("reembed.lin");
+    {
+        let store = Store::open(&path).expect("open");
+        let doc = sample_doc("d-vec", "file://vec.md");
+        store.upsert_document(&doc).unwrap();
+        store
+            .insert_chunks(&[Chunk {
+                id: "c-vec".into(),
+                document_id: doc.id.clone(),
+                chunk_index: 0,
+                content: "vector text".into(),
+                embedding: vec![1.0, 0.0],
+                char_start: 0,
+                char_end: 11,
+                metadata_json: "{}".into(),
+            }])
+            .unwrap();
+        let document = store.get_document("d-vec").unwrap().unwrap();
+        let chunks = store.list_chunks_for_document("d-vec").unwrap();
+        store
+            .update_chunk_embeddings_atomic(
+                "d-vec",
+                document.revision,
+                &chunks,
+                &[vec![0.0, 1.0]],
+                None,
+            )
+            .unwrap();
+        let r = store.read().unwrap();
+        let row = r.get_by_id("chunks", "c-vec").unwrap().unwrap();
+        assert_eq!(
+            crate::db::lin_engine::cell_str(&row, "embedding_json"),
+            None
+        );
+    }
+
+    let reopened = Store::open(&path).expect("reopen");
+    let chunks = reopened.list_chunks_for_document("d-vec").unwrap();
+    assert_eq!(chunks.len(), 1);
+    let embedding = &chunks[0].embedding;
+    assert_eq!(embedding.len(), 2);
+    assert!(
+        embedding[0].abs() < 0.05 && (embedding[1] - 1.0).abs() < 0.05,
+        "{embedding:?}"
+    );
+}
+
+#[test]
 fn upsert_get_find_list_delete_and_stats() {
     let store = open_temp();
     let doc = sample_doc("d1", "file://a.md");
