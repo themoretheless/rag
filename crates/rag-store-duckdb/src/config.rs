@@ -237,6 +237,9 @@ pub struct Config {
     pub sync_node_id: Option<String>,
     /// Primary to replicate from; `None` makes this node the primary. Env: `RAG_PRIMARY_URL`.
     pub sync_primary_url: Option<String>,
+    /// Accept a plain `http://` primary that is not on loopback (the admin
+    /// token then travels unencrypted). Env: `RAG_PRIMARY_ALLOW_HTTP` (default false).
+    pub sync_primary_allow_http: bool,
     /// Bearer token sent to the primary. Env: `RAG_PRIMARY_TOKEN`.
     pub sync_primary_token: Option<Secret>,
     /// Checkpoint the store at start-up. Env: `RAG_CHECKPOINT_ON_START` (default true).
@@ -396,6 +399,7 @@ impl Default for Config {
             call_log_capacity: limits::DEFAULT_CAPACITY,
             sync_node_id: None,
             sync_primary_url: None,
+            sync_primary_allow_http: false,
             sync_primary_token: None,
             checkpoint_on_start: true,
             http_only: false,
@@ -625,6 +629,7 @@ impl Config {
         let call_log_capacity = positive_usize("RAG_CALL_LOG_CAPACITY", limits::DEFAULT_CAPACITY);
         let sync_node_id = env::var("RAG_NODE_ID").ok();
         let sync_primary_url = env::var("RAG_PRIMARY_URL").ok();
+        let sync_primary_allow_http = parse_bool_env("RAG_PRIMARY_ALLOW_HTTP", false)?;
         let sync_primary_token = env::var("RAG_PRIMARY_TOKEN").ok().map(Secret::from);
         // Lenient flags: an unparseable value keeps the default, as before.
         let lenient_flag = |name: &str, default: bool| {
@@ -777,6 +782,7 @@ impl Config {
             call_log_capacity,
             sync_node_id,
             sync_primary_url,
+            sync_primary_allow_http,
             sync_primary_token,
             checkpoint_on_start,
             http_only,
@@ -909,6 +915,17 @@ impl Config {
             }
         }
 
+        if let Some(primary) = self.sync_primary_url.as_deref()
+            && !self.sync_primary_allow_http
+            && !primary_url_is_encrypted_or_loopback(primary)
+        {
+            return Err(AppError::config(
+                "RAG_PRIMARY_URL must use https:// unless the primary is on loopback: the \
+                 replica sends the primary's admin token with every request. Put TLS in front \
+                 of the primary, or set RAG_PRIMARY_ALLOW_HTTP=true on a trusted network",
+            ));
+        }
+
         for pattern in &self.ingest_url_allow {
             let pattern = pattern.trim();
             if pattern.is_empty()
@@ -1021,6 +1038,34 @@ pub fn parse_env_truthy(raw: &str) -> Option<bool> {
 }
 
 /// Read a bool env var. Unset → `default`. Known tokens → value. Other → error.
+/// True for an `https://` URL, or an `http://` URL whose host is loopback.
+fn primary_url_is_encrypted_or_loopback(url: &str) -> bool {
+    let url = url.trim();
+    let scheme_is = |scheme: &str| {
+        url.get(..scheme.len())
+            .is_some_and(|head| head.eq_ignore_ascii_case(scheme))
+    };
+    if scheme_is("https://") {
+        return true;
+    }
+    if !scheme_is("http://") {
+        return false;
+    }
+    let authority = url["http://".len()..]
+        .split(['/', '?', '#'])
+        .next()
+        .unwrap_or_default();
+    let host_port = authority.rsplit('@').next().unwrap_or_default();
+    let host = match host_port.strip_prefix('[') {
+        Some(bracketed) => bracketed.split(']').next().unwrap_or_default(),
+        None => host_port.split(':').next().unwrap_or_default(),
+    };
+    host.eq_ignore_ascii_case("localhost")
+        || host
+            .parse::<std::net::IpAddr>()
+            .is_ok_and(|address| address.is_loopback())
+}
+
 fn parse_bool_env(var: &str, default: bool) -> Result<bool, AppError> {
     match env::var(var) {
         Err(_) => Ok(default),
@@ -1126,6 +1171,43 @@ mod tests {
             ]
         );
         assert!(crate::util::parse_ingest_roots(OsStr::new("")).is_empty());
+    }
+
+    #[test]
+    fn primary_url_needs_https_unless_loopback_or_opted_out() {
+        let with_primary = |url: &str, allow_http: bool| Config {
+            sync_primary_url: Some(url.into()),
+            sync_primary_allow_http: allow_http,
+            ..sample_config()
+        };
+        for accepted in [
+            "https://main.example:7432",
+            "HTTPS://main.example",
+            "http://127.0.0.1:7432",
+            "http://localhost:7432/",
+            "http://[::1]:7432",
+        ] {
+            assert!(
+                with_primary(accepted, false).validate().is_ok(),
+                "{accepted}"
+            );
+        }
+        for refused in [
+            "http://main.example:7432",
+            "http://192.168.1.10:7432",
+            "http://localhost.evil.example:7432",
+            "http://127.0.0.1@main.example:7432",
+            "main.example:7432",
+            "ftp://main.example",
+        ] {
+            let error = with_primary(refused, false).validate().expect_err(refused);
+            assert!(
+                error.to_string().contains("RAG_PRIMARY_ALLOW_HTTP"),
+                "{error}"
+            );
+            assert!(with_primary(refused, true).validate().is_ok(), "{refused}");
+        }
+        assert!(sample_config().validate().is_ok());
     }
 
     #[test]

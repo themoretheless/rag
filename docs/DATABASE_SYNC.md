@@ -6,9 +6,16 @@ Each `rag-mcp` process owns its own DuckDB file. A process without
 ```bash
 export RAG_NODE_ID=m4
 export RAG_NODE_NAME=m4.local
-export RAG_PRIMARY_URL=http://MAIN_HOST:7432
+export RAG_PRIMARY_URL=https://MAIN_HOST
 export RAG_SYNC_INTERVAL_SECS=5
 ```
+
+`RAG_PRIMARY_URL` must be `https://` unless the primary is on loopback
+(`http://127.0.0.1:7432`, an SSH tunnel): the gateway does not terminate TLS, so
+put a reverse proxy in front of the primary. A replica refuses to start with a
+plain `http://` primary on another host unless `RAG_PRIMARY_ALLOW_HTTP=true`
+is set, which sends the admin token unencrypted and belongs only on a trusted
+network.
 
 For an authenticated primary, provision `RAG_PRIMARY_TOKEN` in the replica's
 private service environment with the primary's **Admin** credential. The worker
