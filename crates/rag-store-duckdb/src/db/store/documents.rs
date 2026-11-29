@@ -908,11 +908,17 @@ impl Store {
             return Ok(None);
         };
         let expected_revision = applied.document.revision;
+        // The document's graph node carries the title as its label.
+        let derived = if applied.title_changed {
+            DocumentDerivedWrite::RefreshGraphLabel
+        } else {
+            DocumentDerivedWrite::Preserve
+        };
         applied.document.revision = self
             .write_document_atomic_with_manifest(
                 &applied.document,
                 Some(expected_revision),
-                DocumentDerivedWrite::Preserve,
+                derived,
                 None,
                 identity,
             )?

@@ -347,6 +347,31 @@ fn writable_open_refuses_a_newer_schema_before_any_ddl() {
 }
 
 #[test]
+fn update_document_meta_refreshes_the_graph_label_on_a_title_change() {
+    let store = open_temp();
+    let doc = sample_doc("d-title", "file://title.md");
+    store
+        .write_document_atomic(&doc, None, DocumentDerivedWrite::ReplaceChunksAndGraph(&[]))
+        .unwrap();
+    let node = store.find_node_by_document_id("d-title").unwrap().unwrap();
+    assert_eq!(node.label, doc.title);
+
+    store
+        .update_document_meta(
+            "d-title",
+            &DocumentMetaUpdate {
+                title: Some("Renamed Title".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap()
+        .unwrap();
+
+    let node = store.find_node_by_document_id("d-title").unwrap().unwrap();
+    assert_eq!(node.label, "Renamed Title");
+}
+
+#[test]
 fn upsert_get_find_list_delete_and_stats() {
     let store = open_temp();
     let doc = sample_doc("d1", "file://a.md");
