@@ -402,3 +402,16 @@ fn xlsx_capture_and_original_source_error_paths() {
     assert!(error.contains(&path.display().to_string()));
     assert!(!error.contains("rag-source-capture-"));
 }
+
+#[test]
+fn oversized_file_is_refused_before_reading() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("huge.txt");
+    let file = std::fs::File::create(&path).unwrap();
+    file.set_len(super::MAX_INGEST_FILE_BYTES + 1).unwrap();
+    let error = super::extract_file(&path).expect_err("oversized file must be refused");
+    assert!(
+        matches!(error, super::FileIngestError::TooLarge { .. }),
+        "{error}"
+    );
+}

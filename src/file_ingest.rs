@@ -25,6 +25,8 @@ pub enum FileIngestError {
     },
     #[error("cannot decode {path}: {message}")]
     Encoding { path: String, message: String },
+    #[error("refusing to ingest {path}: {size} bytes exceeds the {limit}-byte file limit")]
+    TooLarge { path: String, size: u64, limit: u64 },
     #[error("refusing to ingest binary-looking file {0}")]
     Binary(String),
     #[error("cannot extract PDF {path}: pdftotext was not found; install Poppler")]
@@ -76,8 +78,25 @@ pub fn is_supported_source(path: &Path) -> bool {
         })
 }
 
+/// Upper bound for a single file handed to `extract_file`; larger files are refused
+/// before any read so one oversized input cannot exhaust memory.
+pub const MAX_INGEST_FILE_BYTES: u64 = 64 * 1024 * 1024;
+
 /// Read a file and extract its text and format-specific metadata.
 pub fn extract_file(path: &Path) -> Result<ExtractedFile, FileIngestError> {
+    let size = std::fs::metadata(path)
+        .map_err(|source| FileIngestError::Read {
+            path: path.display().to_string(),
+            source,
+        })?
+        .len();
+    if size > MAX_INGEST_FILE_BYTES {
+        return Err(FileIngestError::TooLarge {
+            path: path.display().to_string(),
+            size,
+            limit: MAX_INGEST_FILE_BYTES,
+        });
+    }
     let extension = path
         .extension()
         .and_then(|ext| ext.to_str())
