@@ -2335,7 +2335,11 @@ async fn export_graph_snapshot_stays_inside_allowed_roots_and_out_of_the_live_da
 
     // `<root>/missing/../../x`: the parent does not exist yet, so nothing can
     // canonicalize it; the raw path must not pass the root check.
-    let escape = allowed.join("missing").join("..").join("..").join("escaped.json");
+    let escape = allowed
+        .join("missing")
+        .join("..")
+        .join("..")
+        .join("escaped.json");
     assert!(export(Some(escape.display().to_string())).await.is_err());
     assert!(!dir.path().join("escaped.json").exists());
     assert!(!allowed.join("missing").exists());
@@ -2351,6 +2355,8 @@ async fn export_graph_snapshot_stays_inside_allowed_roots_and_out_of_the_live_da
         .await
         .expect("export under an ingest root");
     assert!(allowed.join("graph.json").is_file());
-    export(None).await.expect("default export next to the database");
+    export(None)
+        .await
+        .expect("default export next to the database");
     assert!(db_dir.join("graph.json").is_file());
 }
