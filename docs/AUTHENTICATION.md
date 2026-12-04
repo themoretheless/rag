@@ -27,7 +27,8 @@ HTTP API и `/mcp` используют общую проверку `Authorizati
 |---|---|
 | `RAG_HTTP_READ_TOKEN` | Чтение |
 | `RAG_HTTP_WRITE_TOKEN` | Чтение и редактирование |
-| `RAG_HTTP_ADMIN_TOKEN` | Чтение, редактирование и административные операции |
+| `RAG_HTTP_SYNC_TOKEN` | Только репликация (`/v1/sync/*`); не даёт чтения, записи, операций или `/mcp` |
+| `RAG_HTTP_ADMIN_TOKEN` | Чтение, редактирование, репликация и административные операции |
 
 Каждый токен должен содержать 32–4096 символов случайного Bearer-токена без
 пробелов. Поддерживаются `A-Z`, `a-z`, `0-9`, `-`, `.`, `_`, `~`, `+`, `/` и
@@ -45,7 +46,8 @@ HTTP API и `/mcp` используют общую проверку `Authorizati
 |---|---|---|
 | Read | Каталоги, документы, граф, диагностика, история и статусы jobs/sync; `POST /v1/search`, `/v1/pack-context`, `/v1/multi-get` | `search`, `get_document`, `get_wiki_page`, `query_with_index`, `get_neighbors`, `doctor` |
 | Write | `POST /v1/wiki` (только создание), `PUT /v1/wiki`, `POST /v1/revisions/restore` | ingest, wiki/schema/diary/log edits, связи графа, metadata/lifecycle edits |
-| Admin | Запуск/отмена sync jobs, checkpoint, backup; sync register/push/pull/ack | `sync_sources`, `delete_by_source`, `doctor_repair`, `reembed_document`, `rebuild_index`, `maintain_*`, `refresh_stale_wiki`, backup/import/export |
+| Sync | `GET /v1/sync/status`, `POST /v1/sync/register`, `POST /v1/sync/push`, `GET /v1/sync/pull`, `POST /v1/sync/ack` | Нет (роль `Sync` не допускается ни к одному MCP-инструменту/ресурсу) |
+| Admin | Запуск/отмена sync jobs, checkpoint, backup; включает также все права Read, Write и Sync | `sync_sources`, `delete_by_source`, `doctor_repair`, `reembed_document`, `rebuild_index`, `maintain_*`, `refresh_stale_wiki`, backup/import/export |
 
 `get_schema` требует Write: по умолчанию он создаёт schema document, если его
 ещё нет. `analyze_corpus` и `plan_maintenance` тоже требуют Write, поскольку
@@ -73,9 +75,10 @@ DuckDB read-only.
   секретов/окружения. Заголовок нужен на каждом HTTP-запросе, включая initialize;
   отдельного входа в серверную MCP-сессию нет. Клиент должен поддерживать
   пользовательский Bearer-заголовок; OAuth-only connector с этой схемой не работает.
-- **Реплика:** `RAG_PRIMARY_TOKEN` содержит административный токен primary.
-  Worker отправляет его при register/push/pull/ack. Собственные входящие
-  `RAG_HTTP_*_TOKEN` реплики настраиваются независимо.
+- **Реплика:** `RAG_PRIMARY_TOKEN` должен содержать выделенный sync-токен primary
+  (`RAG_HTTP_SYNC_TOKEN`) или его Admin-токен. Worker отправляет его при
+  register/push/pull/ack. Собственные входящие `RAG_HTTP_*_TOKEN` реплики
+  настраиваются независимо.
 
 Native и web клиенты отправляют секрет только в Authorization и не следуют
 redirects API. Ссылки браузера сами этот заголовок не добавляют: скачивание

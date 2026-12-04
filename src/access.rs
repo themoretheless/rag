@@ -39,10 +39,34 @@ mod tests {
     fn unknown_or_similarly_named_tools_are_never_authorized() {
         for name in ["", "get_secrets", "search_and_delete", "Search", "search "] {
             assert_eq!(required_tool_role(name), None, "{name}");
-            for role in [AccessRole::Read, AccessRole::Write, AccessRole::Admin] {
+            for role in [
+                AccessRole::Read,
+                AccessRole::Write,
+                AccessRole::Sync,
+                AccessRole::Admin,
+            ] {
                 assert!(!role.allows_tool(name), "{role:?}: {name}");
             }
         }
+    }
+
+    #[test]
+    fn sync_role_is_isolated_from_mcp_tools_and_other_roles() {
+        for name in [
+            "search",
+            "wake_up",
+            "write_wiki_page",
+            "sync_sources",
+            "backup_db",
+        ] {
+            assert!(!AccessRole::Sync.allows_tool(name), "{name}");
+        }
+        assert!(AccessRole::Sync.satisfies(AccessRole::Sync));
+        assert!(AccessRole::Admin.satisfies(AccessRole::Sync));
+        assert!(!AccessRole::Sync.satisfies(AccessRole::Read));
+        assert!(!AccessRole::Sync.satisfies(AccessRole::Write));
+        assert!(!AccessRole::Read.satisfies(AccessRole::Sync));
+        assert!(!AccessRole::Write.satisfies(AccessRole::Sync));
     }
 
     #[test]

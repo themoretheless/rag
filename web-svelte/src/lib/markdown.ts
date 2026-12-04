@@ -17,15 +17,17 @@ function linkResolved(key: string, titles: Set<string>, slugs: Set<string>): boo
   return false
 }
 
+const TOKEN_SENTINEL = '\uE000'
+
 function inlineFormat(text: string, titles: Set<string>, slugs: Set<string>): string {
   const tokens: string[] = []
   const stash = (html: string): string => {
     const idx = tokens.length
     tokens.push(html)
-    return `\0TOK${idx}\0`
+    return `${TOKEN_SENTINEL}TOK${idx}${TOKEN_SENTINEL}`
   }
 
-  let s = text.replace(/\0/g, '')
+  let s = text.replaceAll(TOKEN_SENTINEL, '')
   // Protect inline `code` spans before any wikilink / tag / emphasis parsing.
   s = s.replace(/`([^`]+)`/g, (_m, code: string) => stash(`<code>${escapeHtml(code)}</code>`))
   // Protect [[target|label]] / [[target]] using unescaped target keys and labels.
@@ -47,7 +49,7 @@ function inlineFormat(text: string, titles: Set<string>, slugs: Set<string>): st
   s = s.replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1<em>$2</em>')
   // #tags (only outside code and wikilink attributes)
   s = s.replace(/(^|\s)#([A-Za-z0-9_/-]+)/g, '$1<span class="tag">#$2</span>')
-  return s.replace(/\0TOK(\d+)\0/g, (_m, idx: string) => tokens[Number(idx)] ?? '')
+  return s.replace(/\uE000TOK(\d+)\uE000/g, (_m, idx: string) => tokens[Number(idx)] ?? '')
 }
 
 /**

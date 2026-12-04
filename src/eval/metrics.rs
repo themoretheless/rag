@@ -7,6 +7,8 @@ use std::collections::{HashMap, HashSet};
 pub struct RankedTitle {
     pub rank: usize,
     pub document_title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub document_uri: Option<String>,
     pub score: f32,
 }
 
@@ -46,11 +48,24 @@ pub fn score_ranked_titles(
         .iter()
         .take(top_k)
         .map(|hit| {
-            let relevance = if seen.insert(hit.document_title.clone()) {
-                label_map
-                    .get(hit.document_title.as_str())
-                    .copied()
-                    .unwrap_or(0)
+            let stripped_uri = hit.document_uri.as_deref().and_then(|uri| {
+                uri.strip_prefix("eval://")
+                    .or_else(|| uri.strip_prefix("file://"))
+            });
+            let matched = hit
+                .document_uri
+                .as_deref()
+                .into_iter()
+                .chain(stripped_uri)
+                .chain(std::iter::once(hit.document_title.as_str()))
+                .find_map(|key| label_map.get(key).map(|&rel| (key, rel)));
+            let dedupe_key = matched
+                .map(|(k, _)| k)
+                .or(hit.document_uri.as_deref())
+                .unwrap_or(hit.document_title.as_str())
+                .to_string();
+            let relevance = if seen.insert(dedupe_key) {
+                matched.map(|(_, rel)| rel).unwrap_or(0)
             } else {
                 0
             };
@@ -140,6 +155,7 @@ mod tests {
             &[RankedTitle {
                 rank: 1,
                 document_title: "a.md".into(),
+                document_uri: None,
                 score: 1.0,
             }],
             5,
@@ -159,11 +175,35 @@ mod tests {
         let hits = vec![RankedTitle {
             rank: 0, // ignored in favor of 1-based slice position
             document_title: "a.md".into(),
+            document_uri: None,
             score: 1.0,
         }];
         let scored = score_ranked_titles("q2", &labels, &hits, 5);
         assert_eq!(scored.recall_at_k, 1.0);
         assert_eq!(scored.reciprocal_rank, 1.0);
         assert!(scored.ndcg_at_k.is_finite() && (scored.ndcg_at_k - 1.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn uri_and_path_labels_disambiguate_same_basename_documents() {
+        let labels = vec![("src/a/mod.rs".into(), 3), ("src/b/mod.rs".into(), 2)];
+        let hits = vec![
+            RankedTitle {
+                rank: 1,
+                document_title: "mod.rs".into(),
+                document_uri: Some("eval://src/a/mod.rs".into()),
+                score: 0.9,
+            },
+            RankedTitle {
+                rank: 2,
+                document_title: "mod.rs".into(),
+                document_uri: Some("eval://src/b/mod.rs".into()),
+                score: 0.8,
+            },
+        ];
+        let scored = score_ranked_titles("q-paths", &labels, &hits, 5);
+        assert_eq!(scored.recall_at_k, 1.0);
+        assert_eq!(scored.results[0].relevance, 3);
+        assert_eq!(scored.results[1].relevance, 2);
     }
 }

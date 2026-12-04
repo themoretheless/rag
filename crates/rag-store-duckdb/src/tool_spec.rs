@@ -7,11 +7,12 @@
 //! spec and every spec names a registered tool. A new tool is reviewed by
 //! adding its row here (unknown tools are forbidden even to an administrator).
 
-/// Minimum role a caller needs (ordered: `Read < Write < Admin`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+/// Caller role (`Read < Write < Admin`, plus isolated `Sync` satisfied only by `Sync` or `Admin`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AccessRole {
     Read,
     Write,
+    Sync,
     Admin,
 }
 
@@ -23,15 +24,27 @@ impl AccessRole {
         match self {
             Self::Read => "RAG_HTTP_READ_TOKEN",
             Self::Write => "RAG_HTTP_WRITE_TOKEN",
+            Self::Sync => "RAG_HTTP_SYNC_TOKEN",
             Self::Admin => "RAG_HTTP_ADMIN_TOKEN",
         }
+    }
+
+    /// Explicit privilege check (non-linear because `Sync` is disjoint from `Read`/`Write`).
+    pub const fn satisfies(self, required: Self) -> bool {
+        matches!(
+            (self, required),
+            (Self::Admin, _)
+                | (Self::Write, Self::Read | Self::Write)
+                | (Self::Read, Self::Read)
+                | (Self::Sync, Self::Sync)
+        )
     }
 
     /// Unknown tools are forbidden even to an administrator.
     pub fn allows_tool(self, name: &str) -> bool {
         tool_spec(name)
             .map(|spec| spec.role)
-            .is_some_and(|required| self >= required)
+            .is_some_and(|required| self.satisfies(required))
     }
 }
 

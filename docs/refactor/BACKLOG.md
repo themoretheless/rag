@@ -10,7 +10,7 @@ original finding is in [INVENTORY.md](INVENTORY.md); measurements in
 | item | why it is not done | size | trigger |
 |---|---|---|---|
 | rmcp 1.4 → 3.x (RUSTSEC-2026-0462, ignored in `deny.toml`) | Two-major SDK migration; `rmcp = "=1.4.0"` is pinned because macro and runtime must match. The advisory is in the Streamable HTTP *client* transports, which are not compiled (`server`, `transport-io`, `transport-streamable-http-server` only). Touches every `#[tool]` router, `mcp::http` and the facade. | L | Before enabling any rmcp client feature, or when 1.x stops receiving fixes. |
-| DuckDB 2.0 crates (`duckdb` / `libduckdb-sys` 1.20000.x) | Storage-engine major upgrade; needed to drop `zip 6.0.0` (build-dependency of `libduckdb-sys 1.10505.0`, RUSTSEC-2026-0367/0368/0369/0429, all in `ZipArchive::extract`, used only to unpack DuckDB's own bundled archive). `duckdb = "1"` accepts 1.20000.x, so an unqualified `cargo update` performs the upgrade silently: pin or review before updating. Needs a compat test that opens an existing v26 database and a recovery round trip. | M | Next storage change; never through a blanket `cargo update`. |
+| DuckDB 2.0 crates (`duckdb` / `libduckdb-sys` 1.20000.x) | Legacy-only: moved behind opt-in `--features legacy-duckdb` (`A-55j`, used only by `migrate_to_lin` and `bench_duckdb_vs_lin`); default `rag-mcp` builds on `lin` no longer compile C++ DuckDB. Still keep `zip 6.0.0` / C++ archive handling reviewed before upgrading `duckdb` for migration tools. | S–M | Before upgrading legacy migration tools. |
 
 ## Store and performance
 
@@ -50,6 +50,5 @@ see BASELINE.md).
 
 | item | why it is not done | size |
 |---|---|---|
-| Stage 6 (egui): `GatewayApi`, `DocumentSource` trait, `GraphApp` per-workspace state, graph render speed | Not part of this branch. | L |
-| Stage 7 (web): typed endpoints, shared resources, lazy routes, `GraphCanvas` keyed join, delete `Minimap.svelte`, bundle size | Not part of this branch. | L |
+| Stage 6 (egui) & Stage 7 (web) refactors | Landed on `main` (`GatewayApi`, `DocumentSource`, per-workspace egui state, lazy routes, keyed `GraphCanvas`, removed `Minimap.svelte`). Further Forma consolidation tracked in `FORMA_MIGRATION.md`. | Done |
 | Web bundle size and MCP `tools/call` end-to-end overhead | Never measured (planned in Stage 0). | S |

@@ -18,16 +18,18 @@ is set, which sends the admin token unencrypted and belongs only on a trusted
 network.
 
 For an authenticated primary, provision `RAG_PRIMARY_TOKEN` in the replica's
-private service environment with the primary's **Admin** credential. The worker
+private service environment with the primary's **Sync** credential
+(`RAG_HTTP_SYNC_TOKEN`, recommended) or **Admin** credential. The worker
 sends it as `Authorization: Bearer ...` for register, push, pull and ack. A Read
-or Write token is insufficient for replication. Do not put the raw value in
+or Write token is insufficient for replication, and a `Sync` token grants
+no read, write, admin or `/mcp` access. Do not put the raw value in
 `RAG_PRIMARY_URL`, repository config, logs or commits.
 
 The primary's incoming role tokens (`RAG_HTTP_READ_TOKEN`,
-`RAG_HTTP_WRITE_TOKEN`, `RAG_HTTP_ADMIN_TOKEN`) and the replica's own incoming
+`RAG_HTTP_WRITE_TOKEN`, `RAG_HTTP_SYNC_TOKEN`, `RAG_HTTP_ADMIN_TOKEN`) and the replica's own incoming
 credentials are independent of this outgoing credential. A primary listening
 outside loopback must have `RAG_HTTP_ALLOW_REMOTE=true` and at least one valid
-role token; in practice replication requires its Admin token. Configure the
+role token; in practice replication requires its `Sync` (or `Admin`) token. Configure the
 primary and all replicas **before restarting an existing remote deployment**.
 Without tokens, the new binary refuses non-loopback startup before opening the
 Store. Use HTTPS or a protected tunnel for remote traffic; see
@@ -95,14 +97,14 @@ an entry through an explicit operator repair before retrying the queue.
 
 Operational endpoints:
 
-- `GET /v1/sync/status` — Read
-- `POST /v1/sync/register` — Admin
-- `POST /v1/sync/push` — Admin
-- `GET /v1/sync/pull?node_id=...&after=...&limit=...` — Admin
-- `POST /v1/sync/ack` — Admin
+- `GET /v1/sync/status` — Read or Sync
+- `POST /v1/sync/register` — Sync (or Admin)
+- `POST /v1/sync/push` — Sync (or Admin)
+- `GET /v1/sync/pull?node_id=...&after=...&limit=...` — Sync (or Admin)
+- `POST /v1/sync/ack` — Sync (or Admin)
 
 The sync UI reads the status endpoint and distinguishes registered database
 nodes from clients merely observed in request logs. `node_id` is replication
-identity, not authentication; the Admin Bearer credential authorizes these
+identity, not authentication; the `Sync` (or `Admin`) Bearer credential authorizes these
 operations. Token rotation on the primary requires updating `RAG_PRIMARY_TOKEN`
 on its replicas and restarting the affected processes.

@@ -373,6 +373,11 @@ impl Store {
         w.export_backup(destination)
     }
 
+    /// Export a portable `LIN\x04` snapshot file using only a read-only `Store` handle.
+    pub fn export_portable_backup_read_only(&self, destination: &Path) -> Result<()> {
+        self.read()?.export_backup_read_only(destination)
+    }
+
     /// Toggle full hardware barrier (`F_FULLFSYNC` / `fsync`) vs OS WAL buffer flush (`SyncMode::Normal`).
     /// Production defaults to `true` (`SyncMode::Full`); benchmarks or bulk pipelines can test `false` (`SyncMode::Normal`).
     pub fn set_sync_full(&self, sync_full: bool) -> Result<()> {

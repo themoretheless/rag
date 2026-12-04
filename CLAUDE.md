@@ -1,8 +1,8 @@
 # rag-mcp project rules
 
-## Knowledge store (DuckDB)
+## Knowledge store (`lin`)
 
-- One writer: `rag-mcp` with `RAG_HTTP_BIND` / MCP. Do not open `rag.duckdb` twice (not from UI, CLI, or a second MCP process).
+- One writer: `rag-mcp` with `RAG_HTTP_BIND` / MCP. Do not open `rag.lin` (or legacy `rag.duckdb`) twice (not from UI, CLI, or a second MCP process).
 - **Re-ingest:** after editing files on disk, call `ingest_file` with the same absolute path (upsert by `file://` URI). Path must sit under `RAG_INGEST_ROOTS`.
 - **Wing / room (optional on `ingest_file`):** pass `wing` and `room` for project shelf placement (MemPalace-style). Example for this repo: `wing=rag`, `room=src` or `room=docs`. Prefer stable names so `search` / `list_documents` filters stay useful. `ingest_text` has no wing/room params; use `ingest_file`, `ingest_raw`, or `add_drawer` when placement matters. `add_drawer` requires both wing and room.
 - **Wiki is compiled, not live:** `ingest_file` does **not** update wiki pages or wiki index. After meaningful doc/runbook/architecture changes: `get_wiki_page` then `update_wiki_page` / `write_wiki_page` (with CAS, below). Optional later: `rebuild_index` if the wiki catalog is stale.

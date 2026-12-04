@@ -2045,6 +2045,24 @@ impl<'a> LinReadGuard<'a> {
             LinBackend::ReadOnlyDir { .. } => Ok(()),
         }
     }
+
+    /// Export a portable single-file `LIN\x04` snapshot using only the read guard on DiskEngineV2.
+    pub fn export_backup_read_only(&self, dst: &Path) -> Result<()> {
+        let clean = normalize_lin_path(dst);
+        match &*self.guard {
+            LinBackend::DiskV2 { engine, bridge, .. } => {
+                bridge.ensure_writable()?;
+                engine.export_portable_backup_file(&clean)?;
+                Ok(())
+            }
+            LinBackend::Primary { .. } => Err(AppError::config(
+                "read-only portable export requires DiskEngineV2; run `migrate_to_lin` first",
+            )),
+            LinBackend::ReadOnlyDir { .. } => Err(AppError::config(
+                "read-only portable export requires DiskEngineV2; run `migrate_to_lin` first",
+            )),
+        }
+    }
 }
 
 impl LinReader for LinReadGuard<'_> {

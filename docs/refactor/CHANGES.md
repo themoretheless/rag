@@ -222,3 +222,37 @@ For code that links the crate rather than talking to the server:
   trait (import it).
 - `Store` methods moved to repository accessors (`store.documents()`,
   `store.chunks()`, …); open stores with `storage::open_store`.
+
+## Audit & follow-up hardening (2026-12-04)
+
+- **`/v1/source-file` & ingest provenance (A-32, A-37, A-60):** responses carry
+  RFC 5987 `Content-Disposition` filenames, `Content-Security-Policy: sandbox`,
+  and `X-Content-Type-Options: nosniff`; files are streamed with an explicit
+  `take(MAX_SOURCE_FILE_BYTES + 1)` bound. `ingest_raw`, `add_drawer`, and
+  `update_document_meta` refuse arbitrary disk `source_file` paths unless
+  validated against an ingested file under `RAG_INGEST_ROOTS`.
+- **Concurrency during `source_sync` (A-38, A-39):** `source_sync` uses its own
+  `source_sync_lane` alongside `try_embedding_write_guard` so `search` and
+  wiki writes continue concurrently while conflicting embedding writes still
+  return `STORE_BUSY`.
+- **Legacy DuckDB/SQLite utilities (A-55j):** `duckdb` and `rusqlite` are
+  optional behind `--features legacy-duckdb` (`migrate_to_lin`,
+  `bench_duckdb_vs_lin`). Default builds skip compiling C++ DuckDB/SQLite.
+- **HTTP security & sync-only replica role (A-30, A-58):** duplicate `Host` /
+  `Origin` headers, non-UTF-8 `Origin`, `Host` with `@`/empty host, and
+  scheme-mismatched or path/query-carrying `Origin` values are rejected.
+  Added `RAG_HTTP_SYNC_TOKEN` (`AccessRole::Sync`) for `/v1/sync/{status,register,push,pull,ack}`
+  so replicas do not require an `Admin` token.
+- **Recovery & CLI tooling (A-61, `db_repair`):** `db_repair` now opens `--db`
+  read-only via `Store::open_read_only` + `export_portable_backup_read_only`
+  and stages/verifies the rebuilt store in a private `tempfile` workspace.
+  `migrate_to_lin --lin-v1-to-v2` builds and verifies in a staging directory
+  before replacing `--dst`.
+- **MCP resources & prompts (`RAGRAF_PARITY`):** `ServerHandler` advertises
+  `resources` (`rag://playbook`, `rag://status`, `rag://wiki/index`, `rag://tools`)
+  and `prompts` (`index_first_research`, `wiki_cas_update`, `code_impact_review`),
+  gated by `Read` role (`Sync` refused).
+- **Eval & calibration (`A-63`, `RAGRAF_PARITY`):** `eval --settings-a/-b`
+  executes through `retrieval::execute_search_with_llm_and_reranker` and matches
+  labels by URI/relative path as well as title; `calibrate` supports
+  `kind="tool_effect"` paired before/after effect summaries.

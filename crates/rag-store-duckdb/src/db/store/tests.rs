@@ -3152,3 +3152,33 @@ fn writes_are_refused_after_a_failed_commit() {
     // Reads and the write lock itself stay available.
     assert!(store.read().is_ok());
 }
+
+#[test]
+fn read_only_portable_backup_exports_without_mutating_source_and_honors_commit_failed() {
+    use crate::db::lin_engine::{LinWriter, restore_portable_backup_to_dir};
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("src.lin");
+    {
+        let store = Store::open(&db).unwrap();
+        let doc = sample_doc("doc-ro-export", "file:///doc-ro-export.md");
+        store.upsert_document(&doc).unwrap();
+        store.checkpoint().unwrap();
+    }
+
+    let snap = dir.path().join("snap.linbak");
+    let ro = Store::open_read_only(&db).unwrap();
+    ro.export_portable_backup_read_only(&snap).unwrap();
+    drop(ro);
+
+    let restored_dir = dir.path().join("restored.lin");
+    restore_portable_backup_to_dir(&snap, &restored_dir).unwrap();
+    let restored = Store::open_read_only(&restored_dir).unwrap();
+    assert_eq!(restored.stats().unwrap().0, 1);
+
+    let rw = Store::open(&db).unwrap();
+    rw.write().unwrap().bridge_embedder().mark_commit_failed();
+    let err = rw
+        .export_portable_backup_read_only(&dir.path().join("blocked.linbak"))
+        .unwrap_err();
+    assert!(err.to_string().contains("failed commit"), "{err}");
+}

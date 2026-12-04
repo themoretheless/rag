@@ -14,8 +14,11 @@ use std::sync::Arc;
 
 use rmcp::handler::server::tool::{ToolCallContext, ToolRouter};
 use rmcp::model::{
-    CallToolRequestParams, CallToolResult, Content, Implementation, ListToolsResult,
-    PaginatedRequestParams, ServerCapabilities, ServerInfo,
+    AnnotateAble, CallToolRequestParams, CallToolResult, Content, GetPromptRequestParams,
+    GetPromptResult, Implementation, ListPromptsResult, ListResourcesResult, ListToolsResult,
+    PaginatedRequestParams, Prompt, PromptArgument, PromptMessage, PromptMessageRole, RawResource,
+    ReadResourceRequestParams, ReadResourceResult, ResourceContents, ServerCapabilities,
+    ServerInfo,
 };
 use rmcp::service::RequestContext;
 use rmcp::{ErrorData as McpError, RoleServer, ServerHandler};
@@ -431,7 +434,7 @@ impl ServerHandler for RagServer {
     fn get_info(&self) -> ServerInfo {
         let surface = self.config.tool_surface;
         let mut instructions = String::from(
-            "rag-mcp: local compounding agent memory (DuckDB). \
+            "rag-mcp: local compounding agent memory (lin). \
              Raw is immutable; client agent compiles wiki; hybrid search is the escape hatch.\n\n",
         );
         instructions.push_str(INDEX_FIRST_PLAYBOOK);
@@ -458,12 +461,53 @@ impl ServerHandler for RagServer {
              Logs only on stderr. [[wikilinks]] and #tags extract to the object graph.\n",
         );
 
-        ServerInfo::new(ServerCapabilities::builder().enable_tools().build())
-            .with_instructions(instructions)
-            .with_server_info(
-                Implementation::new("rag-mcp", env!("CARGO_PKG_VERSION"))
-                    .with_title("RAG MCP Server"),
-            )
+        ServerInfo::new(
+            ServerCapabilities::builder()
+                .enable_tools()
+                .enable_resources()
+                .enable_prompts()
+                .build(),
+        )
+        .with_instructions(instructions)
+        .with_server_info(
+            Implementation::new("rag-mcp", env!("CARGO_PKG_VERSION")).with_title("RAG MCP Server"),
+        )
+    }
+
+    async fn list_resources(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<ListResourcesResult, McpError> {
+        let role = self.request_role(&context)?;
+        self.list_resources_for_role(role)
+    }
+
+    async fn read_resource(
+        &self,
+        request: ReadResourceRequestParams,
+        context: RequestContext<RoleServer>,
+    ) -> Result<ReadResourceResult, McpError> {
+        let role = self.request_role(&context)?;
+        self.read_resource_for_role(role, &request.uri).await
+    }
+
+    async fn list_prompts(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<ListPromptsResult, McpError> {
+        let role = self.request_role(&context)?;
+        self.list_prompts_for_role(role)
+    }
+
+    async fn get_prompt(
+        &self,
+        request: GetPromptRequestParams,
+        context: RequestContext<RoleServer>,
+    ) -> Result<GetPromptResult, McpError> {
+        let role = self.request_role(&context)?;
+        self.get_prompt_for_role(role, &request.name, request.arguments.as_ref())
     }
 
     async fn list_tools(
@@ -617,6 +661,247 @@ impl ServerHandler for RagServer {
             Err(_) => call.finish(false, Some("tool call failed".to_string()), None),
         }
         result
+    }
+}
+
+impl RagServer {
+    fn require_read_role(role: crate::access::AccessRole) -> Result<(), McpError> {
+        if !role.satisfies(crate::access::AccessRole::Read) {
+            return Err(McpError::invalid_params(
+                "credential does not permit reading MCP resources or prompts",
+                Some(serde_json::json!({"code": "FORBIDDEN"})),
+            ));
+        }
+        Ok(())
+    }
+
+    pub(super) fn list_resources_for_role(
+        &self,
+        role: crate::access::AccessRole,
+    ) -> Result<ListResourcesResult, McpError> {
+        Self::require_read_role(role)?;
+        let resources = vec![
+            RawResource::new("rag://playbook", "Index-first research playbook")
+                .with_description("Mandatory index-first cascade and wiki CAS compile loop.")
+                .with_mime_type("text/markdown")
+                .no_annotation(),
+            RawResource::new("rag://status", "Store diagnostics summary")
+                .with_description("Live corpus, FTS, vector, and embedding manifest diagnostics.")
+                .with_mime_type("application/json")
+                .no_annotation(),
+            RawResource::new("rag://wiki/index", "Compiled wiki catalog")
+                .with_description("Entries from the compiled wiki_index table.")
+                .with_mime_type("application/json")
+                .no_annotation(),
+            RawResource::new("rag://tools", "Permitted MCP tools")
+                .with_description("Tools exposed for the current role and RAG_TOOLS surface.")
+                .with_mime_type("application/json")
+                .no_annotation(),
+        ];
+        Ok(ListResourcesResult {
+            resources,
+            next_cursor: None,
+            meta: None,
+        })
+    }
+
+    pub(super) async fn read_resource_for_role(
+        &self,
+        role: crate::access::AccessRole,
+        uri: &str,
+    ) -> Result<ReadResourceResult, McpError> {
+        Self::require_read_role(role)?;
+        match uri {
+            "rag://playbook" => Ok(ReadResourceResult::new(vec![
+                ResourceContents::text(INDEX_FIRST_PLAYBOOK, uri).with_mime_type("text/markdown"),
+            ])),
+            "rag://status" => {
+                let store = self.store.clone();
+                let config = self.config.clone();
+                let status = crate::util::run_blocking("resource status", move || {
+                    crate::diagnostics::DiagnosticsService::new(&store, &config).status()
+                })
+                .await
+                .map_err(Self::map_err)?;
+                let body = serde_json::to_string_pretty(&status)
+                    .map_err(|e| McpError::internal_error(e.to_string(), None))?;
+                Ok(ReadResourceResult::new(vec![
+                    ResourceContents::text(body, uri).with_mime_type("application/json"),
+                ]))
+            }
+            "rag://wiki/index" => {
+                let store = self.store.clone();
+                let entries = crate::util::run_blocking("resource wiki_index", move || {
+                    store.wiki_index().list_wiki_index()
+                })
+                .await
+                .map_err(Self::map_err)?;
+                let body = serde_json::to_string_pretty(&entries)
+                    .map_err(|e| McpError::internal_error(e.to_string(), None))?;
+                Ok(ReadResourceResult::new(vec![
+                    ResourceContents::text(body, uri).with_mime_type("application/json"),
+                ]))
+            }
+            "rag://tools" => {
+                let tools: Vec<serde_json::Value> = crate::tool_spec::TOOL_SPECS
+                    .iter()
+                    .filter(|s| surface::tool_allowed(self.config.tool_surface, s.name))
+                    .filter(|s| role.allows_tool(s.name))
+                    .map(|s| {
+                        serde_json::json!({
+                            "name": s.name,
+                            "role": format!("{:?}", s.role),
+                            "group": s.group,
+                            "spine": s.spine,
+                            "index_evidence": s.index_evidence,
+                        })
+                    })
+                    .collect();
+                let body = serde_json::to_string_pretty(&serde_json::json!({
+                    "tool_surface": self.config.tool_surface.as_str(),
+                    "count": tools.len(),
+                    "tools": tools,
+                }))
+                .map_err(|e| McpError::internal_error(e.to_string(), None))?;
+                Ok(ReadResourceResult::new(vec![
+                    ResourceContents::text(body, uri).with_mime_type("application/json"),
+                ]))
+            }
+            _ => Err(McpError::invalid_params(
+                format!("unknown resource uri: {uri}"),
+                None,
+            )),
+        }
+    }
+
+    pub(super) fn list_prompts_for_role(
+        &self,
+        role: crate::access::AccessRole,
+    ) -> Result<ListPromptsResult, McpError> {
+        Self::require_read_role(role)?;
+        let arg = |name: &str, description: &str, required: bool| {
+            PromptArgument::new(name)
+                .with_description(description)
+                .with_required(required)
+        };
+        let prompts = vec![
+            Prompt::new(
+                "index_first_research",
+                Some(
+                    "Answer a codebase or knowledge question using the mandatory index-first cascade.",
+                ),
+                Some(vec![arg(
+                    "question",
+                    "Question or topic to investigate",
+                    true,
+                )]),
+            ),
+            Prompt::new(
+                "wiki_cas_update",
+                Some(
+                    "Safely update a compiled wiki page with optimistic CAS (`if_match_revision`).",
+                ),
+                Some(vec![
+                    arg("slug", "Target wiki page slug", true),
+                    arg("goal", "Summary of changes to incorporate", false),
+                ]),
+            ),
+            Prompt::new(
+                "code_impact_review",
+                Some("Trace callers, callees, and impact radius for a symbol before editing."),
+                Some(vec![
+                    arg("symbol", "Function, method, or type name", true),
+                    arg("path", "Optional file path filter", false),
+                ]),
+            ),
+        ];
+        Ok(ListPromptsResult {
+            prompts,
+            next_cursor: None,
+            meta: None,
+        })
+    }
+
+    pub(super) fn get_prompt_for_role(
+        &self,
+        role: crate::access::AccessRole,
+        name: &str,
+        args: Option<&serde_json::Map<String, serde_json::Value>>,
+    ) -> Result<GetPromptResult, McpError> {
+        Self::require_read_role(role)?;
+        let req_str = |key: &str| -> Result<String, McpError> {
+            args.and_then(|m| m.get(key))
+                .and_then(|v| v.as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .ok_or_else(|| {
+                    McpError::invalid_params(format!("missing prompt argument: {key}"), None)
+                })
+        };
+        let opt_str = |key: &str| -> Option<String> {
+            args.and_then(|m| m.get(key))
+                .and_then(|v| v.as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+        };
+        match name {
+            "index_first_research" => {
+                let question = req_str("question")?;
+                let text = format!(
+                    "Investigate `{question}` following rag-mcp's index-first order:\n\
+                     1. query_with_index(query={question:?})\n\
+                     2. search_wiki(query={question:?})\n\
+                     3. search(query={question:?}, mode=\"hybrid\") if wiki coverage is insufficient\n\
+                     4. get_neighbors / get_backlinks on promising nodes\n\
+                     5. get_document / get_source only for 1-2 verified IDs."
+                );
+                Ok(GetPromptResult::new(vec![PromptMessage::new_text(
+                    PromptMessageRole::User,
+                    text,
+                )])
+                .with_description("Index-first research workflow"))
+            }
+            "wiki_cas_update" => {
+                let slug = req_str("slug")?;
+                let goal = opt_str("goal").unwrap_or_else(|| "reflect latest source facts".into());
+                let text = format!(
+                    "Update wiki page `{slug}` ({goal}) without clobbering concurrent edits:\n\
+                     1. Call get_wiki_page(slug={slug:?}) to fetch `revision` and `etag`.\n\
+                     2. Merge changes concisely and cite document IDs / sources.\n\
+                     3. Call update_wiki_page(slug={slug:?}, if_match_revision=<revision>, ...).\n\
+                     4. If CONFLICT occurs, re-read, re-merge, and retry; optionally call rebuild_index."
+                );
+                Ok(GetPromptResult::new(vec![PromptMessage::new_text(
+                    PromptMessageRole::User,
+                    text,
+                )])
+                .with_description("Optimistic CAS wiki update workflow"))
+            }
+            "code_impact_review" => {
+                let symbol = req_str("symbol")?;
+                let path_hint = opt_str("path")
+                    .map(|p| format!(", path={p:?}"))
+                    .unwrap_or_default();
+                let text = format!(
+                    "Review static impact for `{symbol}`:\n\
+                     1. symbol(symbol={symbol:?}{path_hint}) to resolve unambiguous IDs\n\
+                     2. callers(symbol={symbol:?}{path_hint}) and callees(symbol={symbol:?}{path_hint})\n\
+                     3. impact(symbol={symbol:?}{path_hint}, depth=3) and affected_tests when tests exist\n\
+                     Note parse_errors or ambiguous targets before trusting completeness."
+                );
+                Ok(GetPromptResult::new(vec![PromptMessage::new_text(
+                    PromptMessageRole::User,
+                    text,
+                )])
+                .with_description("Code intelligence symbol impact review"))
+            }
+            _ => Err(McpError::invalid_params(
+                format!("unknown prompt: {name}"),
+                None,
+            )),
+        }
     }
 }
 
@@ -1179,5 +1464,75 @@ mod task_scope_tests {
         for name in ["notes", "task_stats"] {
             assert!(crate::access::AccessRole::Read.allows_tool(name));
         }
+    }
+
+    #[tokio::test]
+    async fn mcp_resources_and_prompts_enforce_read_role_and_serve_live_metadata() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = crate::testkit::open_test_store(&dir.path().join("res.lin")).unwrap();
+        let server = RagServer::from_context(crate::context::AppContext::new(
+            store,
+            Arc::new(MockEmbedder::new(8)),
+            Config {
+                embedding_dims: 8,
+                ..Config::for_tests()
+            },
+        ));
+        let info = server.get_info();
+        assert!(info.capabilities.resources.is_some());
+        assert!(info.capabilities.prompts.is_some());
+
+        let sync_role = crate::access::AccessRole::Sync;
+        assert!(server.list_resources_for_role(sync_role).is_err());
+        assert!(
+            server
+                .read_resource_for_role(sync_role, "rag://playbook")
+                .await
+                .is_err()
+        );
+        assert!(server.list_prompts_for_role(sync_role).is_err());
+        assert!(
+            server
+                .get_prompt_for_role(sync_role, "index_first_research", None)
+                .is_err()
+        );
+
+        let read_role = crate::access::AccessRole::Read;
+        let listed_res = server.list_resources_for_role(read_role).unwrap();
+        assert_eq!(listed_res.resources.len(), 4);
+        for uri in [
+            "rag://playbook",
+            "rag://status",
+            "rag://wiki/index",
+            "rag://tools",
+        ] {
+            let res = server.read_resource_for_role(read_role, uri).await.unwrap();
+            assert_eq!(res.contents.len(), 1, "{uri}");
+        }
+        assert!(
+            server
+                .read_resource_for_role(read_role, "rag://unknown")
+                .await
+                .is_err()
+        );
+
+        let listed_prompts = server.list_prompts_for_role(read_role).unwrap();
+        assert_eq!(listed_prompts.prompts.len(), 3);
+        let mut args = serde_json::Map::new();
+        args.insert("question".into(), serde_json::json!("how does fts work?"));
+        let p = server
+            .get_prompt_for_role(read_role, "index_first_research", Some(&args))
+            .unwrap();
+        assert_eq!(p.messages.len(), 1);
+        assert!(
+            server
+                .get_prompt_for_role(read_role, "index_first_research", None)
+                .is_err()
+        );
+        assert!(
+            server
+                .get_prompt_for_role(read_role, "nonexistent", None)
+                .is_err()
+        );
     }
 }

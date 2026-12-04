@@ -248,9 +248,10 @@ pub struct Config {
     pub http_only: bool,
     /// Mount streamable MCP at `/mcp` when HTTP is bound. Env: `RAG_MCP_HTTP` (default true).
     pub mcp_http: bool,
-    /// Bearer tokens per HTTP role. Env: `RAG_HTTP_{READ,WRITE,ADMIN}_TOKEN`.
+    /// Bearer tokens per HTTP role. Env: `RAG_HTTP_{READ,WRITE,SYNC,ADMIN}_TOKEN`.
     pub http_read_token: Option<Secret>,
     pub http_write_token: Option<Secret>,
+    pub http_sync_token: Option<Secret>,
     pub http_admin_token: Option<Secret>,
     /// Default `gate` tool mode when the call sets none. Env: `RAG_GATE_MODE`
     /// (unset: `warn`).
@@ -412,6 +413,7 @@ impl Default for Config {
             mcp_http: true,
             http_read_token: None,
             http_write_token: None,
+            http_sync_token: None,
             http_admin_token: None,
             gate_mode: None,
             watch_roots: None,
@@ -656,6 +658,7 @@ impl Config {
         };
         let http_read_token = token("RAG_HTTP_READ_TOKEN")?;
         let http_write_token = token("RAG_HTTP_WRITE_TOKEN")?;
+        let http_sync_token = token("RAG_HTTP_SYNC_TOKEN")?;
         let http_admin_token = token("RAG_HTTP_ADMIN_TOKEN")?;
 
         // Rerank stage (opt-in): RAG_RERANK_PROVIDER, RAG_RERANK_MODEL,
@@ -795,6 +798,7 @@ impl Config {
             mcp_http,
             http_read_token,
             http_write_token,
+            http_sync_token,
             http_admin_token,
             gate_mode: env::var("RAG_GATE_MODE").ok(),
             watch_roots: env::var("RAG_WATCH_ROOTS").ok(),

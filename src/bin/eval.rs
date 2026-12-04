@@ -1,7 +1,7 @@
 //! Versioned retrieval evaluation for the existing lex / vec / hybrid paths.
 
 use anyhow::{Context, Result, bail};
-use rag_mcp::db::search::{SearchQuery, search};
+use rag_mcp::db::search::SearchQuery;
 use rag_mcp::embeddings::EmbeddingProvider;
 use rag_mcp::eval::{
     Checkpoint, QueryErrorLabel, QuerySideMetrics, SearchSettingsProfile, TriadModeInput,
@@ -852,6 +852,37 @@ fn mock_rewrite_variants(query: &str) -> Vec<String> {
     ]
 }
 
+struct MockRewriteCompleter;
+
+#[async_trait::async_trait]
+impl rag_mcp::llm::ChatCompleter for MockRewriteCompleter {
+    fn model(&self) -> &str {
+        "eval/mock-rewrite"
+    }
+
+    async fn complete(
+        &self,
+        messages: &[rag_mcp::llm::ChatMessage],
+    ) -> rag_mcp::error::Result<String> {
+        let user = messages
+            .iter()
+            .rev()
+            .find(|m| m.role == "user")
+            .map(|m| m.content.as_str())
+            .unwrap_or_default();
+        let query = user.rsplit("Query:").next().unwrap_or(user).trim();
+        Ok(mock_rewrite_variants(query).join("\n"))
+    }
+
+    async fn complete_with_max_tokens(
+        &self,
+        messages: &[rag_mcp::llm::ChatMessage],
+        _max_tokens: u32,
+    ) -> rag_mcp::error::Result<String> {
+        self.complete(messages).await
+    }
+}
+
 async fn eval_query_with_settings(
     store: &Store,
     embedder: &Arc<dyn EmbeddingProvider>,
@@ -860,26 +891,14 @@ async fn eval_query_with_settings(
     profile: &SearchSettingsProfile,
     default_top_k: usize,
 ) -> Result<QueryReport> {
-    let mode = profile
-        .mode
-        .as_deref()
-        .map(SearchMode::parse)
-        .transpose()
-        .map_err(anyhow::Error::msg)?
-        .unwrap_or(SearchMode::Lex);
-    let top_k = profile.top_k.unwrap_or(default_top_k);
-    let embedding_started = Instant::now();
-    let query_embedding = if mode.needs_embedding() {
-        let mut vectors = embedder.embed(std::slice::from_ref(&query.query)).await?;
-        if vectors.is_empty() {
-            return Err(anyhow::anyhow!("embedder returned no vector for query"));
-        }
-        Some(vectors.remove(0))
+    let validated =
+        apply_settings_profile(SearchQuery::default(), profile).map_err(anyhow::Error::msg)?;
+    let mode = if profile.mode.is_some() {
+        validated.mode
     } else {
-        None
+        SearchMode::Lex
     };
-    let mut embedding_ms = ms(embedding_started);
-    let search_started = Instant::now();
+    let top_k = profile.top_k.unwrap_or(default_top_k);
     let rewrite_mock = profile
         .rewrite
         .as_deref()
@@ -912,83 +931,54 @@ async fn eval_query_with_settings(
         })
         .transpose()?
         .is_some();
-    let mut search_query = apply_settings_profile(
-        SearchQuery {
-            mode,
-            top_k,
-            query_text: Some(query.query.clone()),
-            query_embedding,
-            fts_stemmer: config.fts_stemmer.clone(),
-            ..SearchQuery::default()
-        },
-        profile,
+    let mut eval_config = config.clone();
+    if rerank_mock {
+        // Mirror production: expand the candidate pool to at least 50 before reranking.
+        eval_config.rerank_top_n = eval_config.rerank_top_n.max(50);
+    }
+    let command = rag_mcp::retrieval::SearchRequest {
+        query: query.query.clone(),
+        mode: Some(mode.as_str().into()),
+        top_k: Some(top_k),
+        wing: profile.wing.clone(),
+        room: profile.room.clone(),
+        layer: profile.layer.clone(),
+        min_score: profile.min_score,
+        diversity: profile.diversity.clone(),
+        max_chunks_per_document: profile.max_chunks_per_document,
+        rrf_k: profile.rrf_k,
+        recency_half_life_days: profile.recency_half_life_days,
+        rewrite: rewrite_mock.then_some(true),
+        rerank: rerank_mock.then_some(true),
+        timeout_ms: Some(30_000),
+        ..Default::default()
+    }
+    .into_command(&eval_config);
+
+    let mock_llm = MockRewriteCompleter;
+    let transform_llm: Option<&dyn rag_mcp::llm::ChatCompleter> =
+        rewrite_mock.then_some(&mock_llm as &dyn rag_mcp::llm::ChatCompleter);
+    let reranker_override = rerank_mock.then(|| {
+        Arc::new(rag_mcp::rerank::MockReranker) as Arc<dyn rag_mcp::rerank::RerankProvider>
+    });
+    let started = Instant::now();
+    let hits = rag_mcp::retrieval::execute_search_with_llm_and_reranker(
+        store,
+        embedder.as_ref(),
+        &eval_config,
+        command,
+        transform_llm,
+        reranker_override,
     )
-    .map_err(|e| anyhow::anyhow!(e))?;
-    if rerank_mock {
-        // Mirror production: expand the candidate pool, rerank, cut back.
-        search_query.top_k = top_k.clamp(50, rag_mcp::db::search::MAX_TOP_K);
-        // Post-processing a 50-candidate pool (snippets, context metadata)
-        // needs more headroom than the default 5s top-5 budget.
-        search_query.timeout_ms = Some(30_000);
-    }
-    let mut variant_embed_ms = 0.0;
-    let mut hits = if rewrite_mock {
-        // Mirror production `rewrite=true`: deterministic stub variants, one
-        // search per variant plus the original, fused with RRF. Plumbing
-        // validation only — no claim about real LLM rewrite quality.
-        let variants = mock_rewrite_variants(&query.query);
-        let mut lists = Vec::with_capacity(1 + variants.len());
-        lists.push(search(store, &search_query)?);
-        // All variant vectors in one embedder request, as production does.
-        let mut vectors = if mode.needs_embedding() && !variants.is_empty() {
-            let var_embed_started = Instant::now();
-            let v = embedder.embed(&variants).await?;
-            variant_embed_ms = ms(var_embed_started);
-            v
-        } else {
-            Vec::new()
-        }
-        .into_iter();
-        for variant in variants {
-            let mut leg = search_query.clone();
-            leg.query_text = Some(variant);
-            leg.embed_ms = None;
-            if mode.needs_embedding() {
-                leg.query_embedding = Some(vectors.next().ok_or_else(|| {
-                    rag_mcp::error::AppError::embeddings("embedder returned no vector")
-                })?);
-            }
-            lists.push(search(store, &leg)?);
-        }
-        let fused = rag_mcp::db::search::fuse_rrf_many(
-            &lists,
-            search_query.rrf_k,
-            rag_mcp::db::search::MAX_TOP_K,
-        );
-        let mut fused = match rag_mcp::db::search::document_cap(&search_query) {
-            Some(cap) => rag_mcp::db::search::collapse_by_document(fused, cap),
-            None => fused,
-        };
-        fused.truncate(search_query.top_k);
-        fused
-    } else {
-        search(store, &search_query)?
-    };
-    embedding_ms += variant_embed_ms;
-    let search_ms = (ms(search_started) - variant_embed_ms).max(0.0);
-    if rerank_mock {
-        use rag_mcp::rerank::RerankProvider;
-        let documents: Vec<String> = hits
-            .iter()
-            .map(|hit| rag_mcp::rerank::truncate_candidate(&hit.content))
-            .collect();
-        let scores = rag_mcp::rerank::MockReranker
-            .rerank(&query.query, &documents)
-            .await
-            .map_err(|e| anyhow::anyhow!(e))?;
-        rag_mcp::rerank::apply_rerank_scores(&mut hits, &scores).map_err(|e| anyhow::anyhow!(e))?;
-        hits.truncate(top_k);
-    }
+    .await?;
+    let total_ms = ms(started);
+    let embedding_ms = hits
+        .first()
+        .and_then(|hit| hit.explanation.as_ref())
+        .and_then(|explanation| explanation.embed_ms)
+        .unwrap_or(0.0)
+        .min(total_ms);
+    let search_ms = (total_ms - embedding_ms).max(0.0);
     Ok(score(query, hits, embedding_ms, search_ms, top_k))
 }
 
@@ -1006,24 +996,36 @@ fn load_dataset(path: &Path) -> Result<Dataset> {
     if data.corpus.is_empty() || data.queries.is_empty() {
         bail!("dataset corpus and queries must not be empty");
     }
-    let titles: HashSet<_> = data
-        .corpus
-        .iter()
-        .filter_map(|path| Path::new(path).file_name().and_then(|name| name.to_str()))
-        .collect();
-    if titles.len() != data.corpus.len() {
-        bail!("corpus filenames must be unique: evaluation labels identify documents by filename");
+    let rel_paths: HashSet<&str> = data.corpus.iter().map(String::as_str).collect();
+    if rel_paths.len() != data.corpus.len() {
+        bail!("corpus paths must be unique");
+    }
+    let eval_uris: HashSet<String> = data.corpus.iter().map(|p| format!("eval://{p}")).collect();
+    let mut basename_counts: HashMap<&str, usize> = HashMap::new();
+    for path in &data.corpus {
+        if let Some(name) = Path::new(path).file_name().and_then(|n| n.to_str()) {
+            *basename_counts.entry(name).or_insert(0) += 1;
+        }
     }
     let mut query_ids = HashSet::new();
     for q in &data.queries {
         if !query_ids.insert(q.id.as_str()) {
             bail!("duplicate query id '{}'", q.id);
         }
-        if q.relevant
-            .iter()
-            .any(|label| !titles.contains(label.document_title.as_str()))
-        {
-            bail!("query '{}' references a document outside the corpus", q.id);
+        for label in &q.relevant {
+            let key = label.document_title.as_str();
+            if rel_paths.contains(key) || eval_uris.contains(key) {
+                continue;
+            }
+            match basename_counts.get(key).copied().unwrap_or(0) {
+                1 => {}
+                0 => bail!("query '{}' references a document outside the corpus", q.id),
+                _ => bail!(
+                    "query '{}' label '{}' matches multiple corpus files; use the relative corpus path or eval:// URI",
+                    q.id,
+                    label.document_title
+                ),
+            }
         }
         if q.id.trim().is_empty() || q.query.trim().is_empty() || q.relevant.is_empty() {
             bail!("each query needs a non-empty id, query, and relevant labels");
@@ -1173,6 +1175,7 @@ fn score(
         .map(|(i, h)| rag_mcp::eval::RankedTitle {
             rank: i + 1,
             document_title: h.document_title,
+            document_uri: Some(h.document_uri),
             score: h.score,
         })
         .collect();
@@ -1566,5 +1569,88 @@ mod tests {
             linux_rss_mib("Name:\teval\nVmRSS:\t1024 kB\nVmHWM:\t2048 kB\n"),
             Some(2.0)
         );
+    }
+
+    #[test]
+    fn duplicate_basenames_validate_by_path_and_reject_ambiguous_bare_titles() {
+        let dir = tempfile::tempdir().unwrap();
+        let make_json = |label: &str| {
+            serde_json::json!({
+                "version": 1,
+                "name": "dup-names",
+                "corpus": ["src/a/mod.rs", "src/b/mod.rs"],
+                "queries": [{
+                    "id": "q1",
+                    "query": "alpha",
+                    "relevant": [{ "document_title": label, "relevance": 3 }]
+                }]
+            })
+            .to_string()
+        };
+        let valid_path = dir.path().join("valid.json");
+        std::fs::write(&valid_path, make_json("src/b/mod.rs")).unwrap();
+        assert!(load_dataset(&valid_path).is_ok());
+
+        let ambig_path = dir.path().join("ambig.json");
+        std::fs::write(&ambig_path, make_json("mod.rs")).unwrap();
+        let err = load_dataset(&ambig_path).err().unwrap().to_string();
+        assert!(err.contains("matches multiple corpus files"), "{err}");
+    }
+
+    #[tokio::test]
+    async fn settings_profile_runs_through_production_retrieval_with_mocks() {
+        let dir = tempfile::tempdir().unwrap();
+        let runtime = rag_mcp::bootstrap::open_offline(dir.path().join("eval-settings.lin"))
+            .expect("open offline");
+        for (idx, body) in [
+            "Harbor tides peak twice daily in coastal charts.",
+            "Sourdough rye fermentation schedules need hydration tracking.",
+        ]
+        .iter()
+        .enumerate()
+        {
+            wiki::ingest_raw(
+                &runtime.store,
+                &runtime.embedder,
+                &runtime.config,
+                wiki::RawIngest {
+                    text: (*body).into(),
+                    title: Some(format!("doc-{idx}.md")),
+                    uri: Some(format!("eval://docs/doc-{idx}.md")),
+                    wing: None,
+                    room: None,
+                    source_file: None,
+                },
+            )
+            .await
+            .unwrap();
+        }
+        let query = LabeledQuery {
+            id: "q-harbor".into(),
+            query: "harbor tides".into(),
+            relevant: vec![Label {
+                document_title: "docs/doc-0.md".into(),
+                relevance: 3,
+            }],
+        };
+        let profile = SearchSettingsProfile {
+            mode: Some("hybrid".into()),
+            top_k: Some(5),
+            rewrite: Some("mock".into()),
+            rerank: Some("mock".into()),
+            ..Default::default()
+        };
+        let report = eval_query_with_settings(
+            &runtime.store,
+            &runtime.embedder,
+            &runtime.config,
+            &query,
+            &profile,
+            5,
+        )
+        .await
+        .unwrap();
+        assert_eq!(report.recall_at_k, 1.0);
+        assert_eq!(report.reciprocal_rank, 1.0);
     }
 }

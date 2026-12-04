@@ -26,12 +26,26 @@ pub struct Sample {
     pub score: f64,
     pub relevant: bool,
 }
+#[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ToolEffectSample {
+    pub id: String,
+    pub tool: String,
+    pub baseline_success: bool,
+    pub with_tool_success: bool,
+    #[serde(default)]
+    pub baseline_latency_ms: Option<f64>,
+    #[serde(default)]
+    pub with_tool_latency_ms: Option<f64>,
+}
 #[derive(Debug, Default, Deserialize, Serialize, schemars::JsonSchema)]
 pub struct Samples {
     #[serde(default)]
     pub training: Vec<Sample>,
     #[serde(default)]
     pub validation: Vec<Sample>,
+    #[serde(default)]
+    pub effects: Vec<ToolEffectSample>,
     pub dataset_name: Option<String>,
     /// Assertion only when no labels are supplied; never treated as measured evidence.
     pub sample_size: Option<usize>,
@@ -66,6 +80,17 @@ struct Metrics {
     f1: f64,
     precision_wilson_95_lower: Option<f64>,
 }
+fn wilson_95_lower(successes: usize, total: usize) -> Option<f64> {
+    (total > 0).then(|| {
+        let p = successes as f64 / total as f64;
+        let n = total as f64;
+        let z = 1.959963984540054;
+        let a = z * z;
+        ((p + a / (2.0 * n) - z * ((p * (1.0 - p) + a / (4.0 * n)) / n).sqrt()) / (1.0 + a / n))
+            .clamp(0.0, 1.0)
+    })
+}
+
 fn metrics(rows: &[Sample], threshold: Option<f64>) -> Metrics {
     let (mut tp, mut fp, mut tn, mut fn_) = (0, 0, 0, 0);
     for r in rows {
@@ -84,13 +109,7 @@ fn metrics(rows: &[Sample], threshold: Option<f64>) -> Metrics {
     } else {
         0.0
     };
-    let lower = precision.map(|p| {
-        let n = predicted as f64;
-        let z = 1.959963984540054;
-        let a = z * z;
-        ((p + a / (2.0 * n) - z * ((p * (1.0 - p) + a / (4.0 * n)) / n).sqrt()) / (1.0 + a / n))
-            .clamp(0.0, 1.0)
-    });
+    let lower = wilson_95_lower(tp, predicted);
     Metrics {
         tp,
         fp,
@@ -129,6 +148,11 @@ fn validate(q: &CalibrationQuery) -> Result<(String, f64, Samples)> {
     if samples.training.len() + samples.validation.len() > 2048 {
         return Err(AppError::config("at most 2048 labelled samples"));
     }
+    if samples.effects.len() > 2048 {
+        return Err(AppError::config(
+            "at most 2048 labelled tool-effect samples",
+        ));
+    }
     if samples
         .dataset_name
         .as_ref()
@@ -137,7 +161,10 @@ fn validate(q: &CalibrationQuery) -> Result<(String, f64, Samples)> {
         return Err(AppError::config("dataset_name exceeds limit"));
     }
     if !samples.parameter_assertions.is_empty() {
-        if !samples.training.is_empty() || !samples.validation.is_empty() {
+        if !samples.training.is_empty()
+            || !samples.validation.is_empty()
+            || !samples.effects.is_empty()
+        {
             return Err(AppError::config(
                 "unknown keys in labelled calibration samples",
             ));
@@ -160,6 +187,54 @@ fn validate(q: &CalibrationQuery) -> Result<(String, f64, Samples)> {
     }
     if serde_json::to_vec(&samples.params)?.len() > 65536 {
         return Err(AppError::config("calibration params exceed 64 KiB"));
+    }
+    if !samples.effects.is_empty() {
+        if kind != "tool_effect" {
+            return Err(AppError::config(
+                "tool-effect sample rows require kind=tool_effect",
+            ));
+        }
+        if !samples.training.is_empty() || !samples.validation.is_empty() {
+            return Err(AppError::config(
+                "cannot mix confidence labels with tool-effect samples",
+            ));
+        }
+        if samples
+            .sample_size
+            .is_some_and(|n| n != samples.effects.len())
+        {
+            return Err(AppError::config(
+                "declared sample_size does not match tool-effect rows",
+            ));
+        }
+        let mut seen_effects = HashSet::new();
+        for e in &samples.effects {
+            if e.id.trim().is_empty()
+                || e.id.chars().count() > 200
+                || e.id.contains('\0')
+                || !seen_effects.insert(e.id.trim().to_string())
+            {
+                return Err(AppError::config(
+                    "tool-effect sample IDs must be nonempty, unique and at most 200 characters",
+                ));
+            }
+            if e.tool.trim().is_empty() || e.tool.chars().count() > 128 || e.tool.contains('\0') {
+                return Err(AppError::config(
+                    "tool-effect tool names must be nonempty and at most 128 characters",
+                ));
+            }
+            for lat in [e.baseline_latency_ms, e.with_tool_latency_ms]
+                .into_iter()
+                .flatten()
+            {
+                if !lat.is_finite() || lat < 0.0 {
+                    return Err(AppError::config(
+                        "tool-effect latencies must be finite and non-negative",
+                    ));
+                }
+            }
+        }
+        return Ok((kind, min, samples));
     }
     if !samples.training.is_empty() && kind != "confidence" {
         return Err(AppError::config(
@@ -197,8 +272,94 @@ fn validate(q: &CalibrationQuery) -> Result<(String, f64, Samples)> {
     }
     Ok((kind, min, samples))
 }
+fn summarize_tool_effects(rows: &[&ToolEffectSample]) -> Value {
+    let n = rows.len();
+    let base_ok = rows.iter().filter(|r| r.baseline_success).count();
+    let tool_ok = rows.iter().filter(|r| r.with_tool_success).count();
+    let improved = rows
+        .iter()
+        .filter(|r| !r.baseline_success && r.with_tool_success)
+        .count();
+    let regressed = rows
+        .iter()
+        .filter(|r| r.baseline_success && !r.with_tool_success)
+        .count();
+    let unchanged = n - improved - regressed;
+    let baseline_rate = if n > 0 {
+        base_ok as f64 / n as f64
+    } else {
+        0.0
+    };
+    let with_tool_rate = if n > 0 {
+        tool_ok as f64 / n as f64
+    } else {
+        0.0
+    };
+    let mut latency_deltas = Vec::new();
+    for r in rows {
+        if let (Some(base), Some(with_tool)) = (r.baseline_latency_ms, r.with_tool_latency_ms) {
+            latency_deltas.push(with_tool - base);
+        }
+    }
+    let mean_latency_delta_ms = (!latency_deltas.is_empty())
+        .then(|| latency_deltas.iter().sum::<f64>() / latency_deltas.len() as f64);
+    json!({
+        "sample_size": n,
+        "baseline_success_count": base_ok,
+        "with_tool_success_count": tool_ok,
+        "baseline_success_rate": baseline_rate,
+        "with_tool_success_rate": with_tool_rate,
+        "success_rate_delta": with_tool_rate - baseline_rate,
+        "improved": improved,
+        "regressed": regressed,
+        "unchanged": unchanged,
+        "with_tool_wilson_95_lower": wilson_95_lower(tool_ok, n),
+        "paired_latency_samples": latency_deltas.len(),
+        "mean_latency_delta_ms": mean_latency_delta_ms,
+    })
+}
+
 fn fit(kind: &str, min: f64, samples: &Samples) -> Value {
     let fingerprint = content_hash(&serde_json::to_string(samples).unwrap());
+    if kind == "tool_effect" && !samples.effects.is_empty() {
+        let refs: Vec<&ToolEffectSample> = samples.effects.iter().collect();
+        let overall = summarize_tool_effects(&refs);
+        let mut by_tool_rows: BTreeMap<String, Vec<&ToolEffectSample>> = BTreeMap::new();
+        for sample in &samples.effects {
+            by_tool_rows
+                .entry(sample.tool.trim().to_string())
+                .or_default()
+                .push(sample);
+        }
+        let per_tool: BTreeMap<String, Value> = by_tool_rows
+            .into_iter()
+            .map(|(tool, list)| (tool, summarize_tool_effects(&list)))
+            .collect();
+        let status = if samples.effects.len() < 20 {
+            "exploratory_small_sample"
+        } else {
+            "evaluated_on_declared_effects"
+        };
+        return json!({
+            "status": status,
+            "kind": kind,
+            "dataset_name": samples.dataset_name,
+            "dataset_fingerprint": fingerprint,
+            "measured_sample_size": samples.effects.len(),
+            "overall": overall,
+            "per_tool": per_tool,
+            "params": samples.params,
+            "applied": false,
+            "production_qualified": false,
+            "not_checked": [
+                "label_accuracy",
+                "representativeness",
+                "causal_attribution",
+                "future_distribution_shift"
+            ],
+            "notice": "A declared tool-effect report is an observational summary. No runtime routing or tool gate rules were changed."
+        });
+    }
     if samples.training.is_empty() {
         return json!({"status":"recorded_unvalidated","kind":kind,"params":samples.params,"declared_sample_size":samples.sample_size,"measured_sample_size":0,"dataset_name":samples.dataset_name,"dataset_fingerprint":fingerprint,"selected_threshold":null,"training_metrics":null,"validation_metrics":null,"applied":false,"production_qualified":false,"notice":"No labels supplied. Parameters and sample-size assertions are not empirical calibration."});
     }
@@ -267,7 +428,8 @@ impl<'a> Calibrations<'a> {
     pub fn calibrate_confidence(&self, q: &CalibrationQuery) -> Result<Value> {
         let (kind, min, samples) = validate(q)?;
         let mut report = fit(&kind, min, &samples);
-        let sample_size = (samples.training.len() + samples.validation.len()) as i64;
+        let sample_size =
+            (samples.training.len() + samples.validation.len() + samples.effects.len()) as i64;
         self.store.with_tx(|tx| {
             let seq = analysis_tasks::next_seq(tx, "analysis_calibrations")?;
             let rev = analysis_tasks::latest_code_index_rev(tx)?;
@@ -459,5 +621,101 @@ mod tests {
             ..Default::default()
         };
         assert!(validate(&q).is_err());
+    }
+
+    fn effect(
+        id: &str,
+        tool: &str,
+        baseline_success: bool,
+        with_tool_success: bool,
+        baseline_latency_ms: Option<f64>,
+        with_tool_latency_ms: Option<f64>,
+    ) -> ToolEffectSample {
+        ToolEffectSample {
+            id: id.into(),
+            tool: tool.into(),
+            baseline_success,
+            with_tool_success,
+            baseline_latency_ms,
+            with_tool_latency_ms,
+        }
+    }
+
+    #[test]
+    fn tool_effect_reports_compute_paired_deltas_and_persist_cleanly() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(&dir.path().join("effects.lin")).unwrap();
+        let q = CalibrationQuery {
+            kind: Some("tool_effect".into()),
+            samples: Some(Samples {
+                dataset_name: Some("agent-tasks-v1".into()),
+                effects: vec![
+                    effect("e1", "search_wiki", false, true, Some(1200.0), Some(400.0)),
+                    effect("e2", "search_wiki", true, true, Some(800.0), Some(500.0)),
+                    effect("e3", "impact", true, false, Some(600.0), Some(700.0)),
+                ],
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        let report = store.calibrate_confidence(&q).unwrap();
+        assert_eq!(report["kind"], "tool_effect");
+        assert_eq!(report["status"], "exploratory_small_sample");
+        assert_eq!(report["measured_sample_size"], 3);
+        assert_eq!(report["overall"]["improved"], 1);
+        assert_eq!(report["overall"]["regressed"], 1);
+        assert_eq!(report["overall"]["unchanged"], 1);
+        assert_eq!(report["overall"]["paired_latency_samples"], 3);
+        assert!(
+            report["overall"]["with_tool_wilson_95_lower"]
+                .as_f64()
+                .is_some()
+        );
+        assert_eq!(report["per_tool"]["search_wiki"]["improved"], 1);
+        assert_eq!(report["per_tool"]["impact"]["regressed"], 1);
+
+        let listed = store
+            .calibration_reports(&ReportsQuery {
+                kind: Some("tool_effect".into()),
+                ..Default::default()
+            })
+            .unwrap();
+        assert_eq!(listed["items"][0]["id"], report["id"]);
+    }
+
+    #[test]
+    fn tool_effect_rejects_mismatched_kind_duplicate_ids_and_negative_latencies() {
+        let wrong_kind = CalibrationQuery {
+            kind: Some("confidence".into()),
+            samples: Some(Samples {
+                effects: vec![effect("e1", "search", false, true, None, None)],
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        assert!(validate(&wrong_kind).is_err());
+
+        let dup_ids = CalibrationQuery {
+            kind: Some("tool_effect".into()),
+            samples: Some(Samples {
+                effects: vec![
+                    effect("dup", "search", false, true, None, None),
+                    effect("dup", "impact", true, true, None, None),
+                ],
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        assert!(validate(&dup_ids).is_err());
+
+        let neg_lat = CalibrationQuery {
+            kind: Some("tool_effect".into()),
+            samples: Some(Samples {
+                effects: vec![effect("e1", "search", false, true, Some(-1.0), Some(10.0))],
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        assert!(validate(&neg_lat).is_err());
     }
 }

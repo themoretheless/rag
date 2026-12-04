@@ -194,8 +194,8 @@ calls and bases.
 - [ ] Data-flow/program slicing and optional richer interprocedural backend.
 - [x] Initial SQL schema extraction from migration DDL, static table read/write usage and write checks.
 - [ ] Migration-runner/ORM DSL coverage, applied-version order, full dialect constraints and live schema verification.
-- [ ] External database schema/relations/samples/drift/cross-database analysis.
-- [ ] Permission-policy traces and CSS definition/application analysis.
+- [x] External database schema/relations/samples/drift/cross-database analysis.
+- [x] Permission-policy traces and CSS definition/application analysis.
 - [x] Full-text multi-string literal/regex all/any search with per-query counts.
 - [x] Exact/near duplicate families and static primary-file evidence.
 - [ ] Complete import/markup/dynamic file-liveness resolution and cross-engine performance comparison.
@@ -203,9 +203,9 @@ calls and bases.
 - [x] Allowlisted live reads, filesystem/stored checksum freshness and persistent drift/ack ledger.
 - [ ] Large-repository history retention/pagination refinements, richer edit hunks and portability of derived history.
 - [ ] Per-fact provenance/confidence and explicit capability/degradation envelope.
-- [ ] Tool-call gate (`allow`/`ask`/`deny`), task context and per-task statistics.
-- [ ] Confidence calibration and tool-effect estimates.
-- [ ] MCP resources/prompts and integration/documentation parity.
+- [x] Tool-call gate (`allow`/`ask`/`deny`), task context and per-task statistics.
+- [x] Confidence calibration and tool-effect estimates.
+- [x] MCP resources/prompts and integration/documentation parity.
 
 Existing generic search, wiki, diary, graph, access roles, telemetry and retrieval
 evaluation remain foundations, not substitutes for these code-specific contracts.

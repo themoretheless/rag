@@ -47,10 +47,8 @@ fn main() -> Result<()> {
 
     eprintln!("export {} -> {}", db.display(), snap_file.display());
     {
-        // Note: `export_portable_backup` requires a writable `Store` lock (`Store::open_read_only`
-        // refuses `export_backup` per A-35 fail-closed read-only invariant).
-        let src = Store::open(&db).context("open source db")?;
-        src.export_portable_backup(&snap_file)
+        let src = Store::open_read_only(&db).context("open source db read-only")?;
+        src.export_portable_backup_read_only(&snap_file)
             .context("export portable snapshot")?;
     }
 

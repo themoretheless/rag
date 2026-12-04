@@ -40,12 +40,13 @@ pub(crate) struct AuthPosture {
 impl HttpAuth {
     #[cfg(test)]
     pub(super) fn local_for_tests() -> Self {
-        Self::from_tokens(None, None, None).expect("no tokens is always a valid auth config")
+        Self::from_tokens(None, None, None, None).expect("no tokens is always a valid auth config")
     }
     pub(crate) fn from_config(config: &crate::config::Config) -> Result<Self, AppError> {
         Ok(Self::from_tokens(
             config.http_read_token.as_ref().map(|t| t.expose()),
             config.http_write_token.as_ref().map(|t| t.expose()),
+            config.http_sync_token.as_ref().map(|t| t.expose()),
             config.http_admin_token.as_ref().map(|t| t.expose()),
         )?
         .with_allowed_origins(config.http_allowed_origins.as_deref()))
@@ -75,6 +76,7 @@ impl HttpAuth {
     fn from_tokens(
         read: Option<&str>,
         write: Option<&str>,
+        sync: Option<&str>,
         admin: Option<&str>,
     ) -> Result<Self, AppError> {
         let key = hmac::Key::new(hmac::HMAC_SHA256, b"rag-mcp HTTP credential fingerprint v1");
@@ -82,6 +84,7 @@ impl HttpAuth {
         for (role, token) in [
             (AccessRole::Read, read),
             (AccessRole::Write, write),
+            (AccessRole::Sync, sync),
             (AccessRole::Admin, admin),
         ] {
             let name = role.env_name();
@@ -120,7 +123,7 @@ impl HttpAuth {
         if !bind.ip().is_loopback() && self.credentials.is_empty() {
             return Err(AppError::config(
                 "non-loopback HTTP/MCP requires RAG_HTTP_READ_TOKEN, \
-            RAG_HTTP_WRITE_TOKEN or RAG_HTTP_ADMIN_TOKEN; configure credentials before remote \
+            RAG_HTTP_WRITE_TOKEN, RAG_HTTP_SYNC_TOKEN or RAG_HTTP_ADMIN_TOKEN; configure credentials before remote \
             startup",
             ));
         }
@@ -160,13 +163,17 @@ impl HttpAuth {
     }
 }
 
-/// Routes that require admin on purpose (operations, sync transport, jobs).
-/// Listed so the route-catalog test can tell them from unclassified routes.
-const ADMIN_HTTP_ROUTES: &[(&str, &str)] = &[
+/// Replication endpoints dedicated to replicas (and admins).
+const SYNC_HTTP_ROUTES: &[(&str, &str)] = &[
     ("POST", "/v1/sync/register"),
     ("POST", "/v1/sync/push"),
     ("GET", "/v1/sync/pull"),
     ("POST", "/v1/sync/ack"),
+];
+
+/// Routes that require admin on purpose (operations, jobs).
+/// Listed so the route-catalog test can tell them from unclassified routes.
+const ADMIN_HTTP_ROUTES: &[(&str, &str)] = &[
     ("POST", "/v1/jobs/sync"),
     ("DELETE", "/v1/jobs/{id}"),
     ("POST", "/v1/jobs/{id}/requeue"),
@@ -179,8 +186,21 @@ fn required_http_role(method: &Method, path: &str) -> AccessRole {
     classified_http_role(method, path).unwrap_or(AccessRole::Admin)
 }
 
+fn route_allows(role: AccessRole, method: &Method, path: &str) -> bool {
+    if matches!(*method, Method::GET | Method::HEAD) && path == "/v1/sync/status" {
+        return role.satisfies(AccessRole::Read) || role == AccessRole::Sync;
+    }
+    role.satisfies(required_http_role(method, path))
+}
+
 /// Role for a route that is explicitly classified; `None` means "unknown".
 fn classified_http_role(method: &Method, path: &str) -> Option<AccessRole> {
+    if SYNC_HTTP_ROUTES
+        .iter()
+        .any(|(m, pattern)| *m == method.as_str() && route_matches(pattern, path))
+    {
+        return Some(AccessRole::Sync);
+    }
     if ADMIN_HTTP_ROUTES
         .iter()
         .any(|(m, pattern)| *m == method.as_str() && route_matches(pattern, path))
@@ -378,7 +398,7 @@ pub(super) async fn enforce_auth(
         );
         return with_cors(response, cors_origin.as_deref());
     };
-    if role < required_http_role(request.method(), request.uri().path()) {
+    if !route_allows(role, request.method(), request.uri().path()) {
         let response = denied(
             &request,
             StatusCode::FORBIDDEN,
@@ -542,7 +562,7 @@ mod tests {
 
     #[tokio::test]
     async fn token_mode_keeps_loopback_cors_behind_bearer() {
-        let auth = HttpAuth::from_tokens(Some(READ), None, None).unwrap();
+        let auth = HttpAuth::from_tokens(Some(READ), None, None, None).unwrap();
         let app = Router::new()
             .route("/v1/wiki", get(|| async { "read" }))
             .layer(axum::middleware::from_fn_with_state(auth, enforce_auth));
@@ -574,7 +594,7 @@ mod tests {
                 .route("/v1/wiki", get(|| async { "read" }))
                 .layer(axum::middleware::from_fn_with_state(auth, enforce_auth))
         };
-        let token = || HttpAuth::from_tokens(Some(READ), None, None).unwrap();
+        let token = || HttpAuth::from_tokens(Some(READ), None, None, None).unwrap();
         let status = async |app: Router, origin: &str, bearer: bool| {
             let mut builder = Request::builder()
                 .uri("/v1/wiki")
@@ -863,11 +883,12 @@ mod tests {
 
     const READ: &str = "read-credential-for-tests-000000000";
     const WRITE: &str = "write-credential-for-tests-00000000";
+    const SYNC: &str = "sync-credential-for-tests-000000000";
     const ADMIN: &str = "admin-credential-for-tests-00000000";
 
     #[test]
     fn remote_bind_requires_credentials_and_distinct_valid_secrets() {
-        let local = HttpAuth::from_tokens(None, None, None).unwrap();
+        let local = HttpAuth::from_tokens(None, None, None, None).unwrap();
         assert!(
             local
                 .validate_bind("127.0.0.1:7432".parse().unwrap())
@@ -879,31 +900,44 @@ mod tests {
                 .is_err()
         );
         assert!(
-            HttpAuth::from_tokens(Some(READ), None, None)
+            HttpAuth::from_tokens(Some(READ), None, None, None)
                 .unwrap()
                 .validate_bind("[::]:7432".parse().unwrap())
                 .is_ok()
         );
-        assert!(HttpAuth::from_tokens(Some(READ), Some(READ), None).is_err());
-        assert!(HttpAuth::from_tokens(None, None, Some("secret")).is_err());
+        assert!(
+            HttpAuth::from_tokens(None, None, Some(SYNC), None)
+                .unwrap()
+                .validate_bind("[::]:7432".parse().unwrap())
+                .is_ok()
+        );
+        assert!(HttpAuth::from_tokens(Some(READ), Some(READ), None, None).is_err());
+        assert!(HttpAuth::from_tokens(None, None, Some(READ), Some(READ)).is_err());
+        assert!(HttpAuth::from_tokens(None, None, None, Some("secret")).is_err());
     }
 
     #[test]
     fn posture_names_roles_without_revealing_credentials() {
-        let trusted = HttpAuth::from_tokens(None, None, None).unwrap().posture();
+        let trusted = HttpAuth::from_tokens(None, None, None, None)
+            .unwrap()
+            .posture();
         assert!(!trusted.tokens_required);
         assert!(trusted.roles_configured.is_empty());
 
-        let posture = HttpAuth::from_tokens(Some(READ), None, Some(ADMIN))
+        let posture = HttpAuth::from_tokens(Some(READ), None, Some(SYNC), Some(ADMIN))
             .unwrap()
             .posture();
         assert!(posture.tokens_required);
         assert_eq!(
             posture.roles_configured,
-            vec!["RAG_HTTP_READ_TOKEN", "RAG_HTTP_ADMIN_TOKEN"]
+            vec![
+                "RAG_HTTP_READ_TOKEN",
+                "RAG_HTTP_SYNC_TOKEN",
+                "RAG_HTTP_ADMIN_TOKEN",
+            ]
         );
         let rendered = serde_json::to_string(&posture).unwrap();
-        for secret in [READ, ADMIN] {
+        for secret in [READ, SYNC, ADMIN] {
             assert!(!rendered.contains(secret), "{rendered}");
         }
     }
@@ -965,7 +999,7 @@ mod tests {
 
     #[tokio::test]
     async fn authentication_and_roles_precede_handlers_and_never_echo_credentials() {
-        let auth = HttpAuth::from_tokens(Some(READ), Some(WRITE), Some(ADMIN)).unwrap();
+        let auth = HttpAuth::from_tokens(Some(READ), Some(WRITE), Some(SYNC), Some(ADMIN)).unwrap();
         let app = Router::new()
             .route(
                 "/v1/wiki",
@@ -973,10 +1007,23 @@ mod tests {
                     .put(|| async { "write" })
                     .post(|| async { "create" }),
             )
+            .route("/v1/search", axum::routing::post(|| async { "search" }))
+            .route("/v1/sync/status", get(|| async { "sync_status" }))
+            .route(
+                "/v1/sync/register",
+                axum::routing::post(|| async { "sync_register" }),
+            )
+            .route(
+                "/v1/sync/push",
+                axum::routing::post(|| async { "sync_push" }),
+            )
+            .route("/v1/sync/pull", get(|| async { "sync_pull" }))
+            .route("/v1/sync/ack", axum::routing::post(|| async { "sync_ack" }))
             .route(
                 "/v1/operations/checkpoint",
                 axum::routing::post(|| async { "admin" }),
             )
+            .route("/mcp", axum::routing::post(|| async { "mcp" }))
             .layer(axum::middleware::from_fn_with_state(auth, enforce_auth));
         for (method, path, token, expected) in [
             ("GET", "/v1/wiki", None, 401),
@@ -987,7 +1034,23 @@ mod tests {
             ("POST", "/v1/wiki", Some(READ), 403),
             ("POST", "/v1/wiki", Some(WRITE), 200),
             ("POST", "/v1/operations/checkpoint", Some(WRITE), 403),
+            ("POST", "/v1/operations/checkpoint", Some(SYNC), 403),
             ("POST", "/v1/operations/checkpoint", Some(ADMIN), 200),
+            ("GET", "/v1/sync/status", Some(READ), 200),
+            ("GET", "/v1/sync/status", Some(SYNC), 200),
+            ("POST", "/v1/sync/register", Some(WRITE), 403),
+            ("POST", "/v1/sync/register", Some(SYNC), 200),
+            ("POST", "/v1/sync/push", Some(WRITE), 403),
+            ("POST", "/v1/sync/push", Some(SYNC), 200),
+            ("GET", "/v1/sync/pull", Some(READ), 403),
+            ("GET", "/v1/sync/pull", Some(SYNC), 200),
+            ("GET", "/v1/sync/pull", Some(ADMIN), 200),
+            ("POST", "/v1/sync/ack", Some(WRITE), 403),
+            ("POST", "/v1/sync/ack", Some(SYNC), 200),
+            ("GET", "/v1/wiki", Some(SYNC), 403),
+            ("POST", "/v1/search", Some(SYNC), 403),
+            ("PUT", "/v1/wiki", Some(SYNC), 403),
+            ("POST", "/mcp", Some(SYNC), 403),
         ] {
             let mut builder = Request::builder().method(method).uri(path);
             if let Some(token) = token {
@@ -1001,7 +1064,7 @@ mod tests {
             assert_eq!(response.status().as_u16(), expected, "{method} {path}");
             let bytes = to_bytes(response.into_body(), 4096).await.unwrap();
             let body = String::from_utf8_lossy(&bytes);
-            for secret in [READ, WRITE, ADMIN, "bad-token"] {
+            for secret in [READ, WRITE, SYNC, ADMIN, "bad-token"] {
                 assert!(!body.contains(secret));
             }
         }
@@ -1030,7 +1093,7 @@ mod tests {
         let app = super::super::authenticated_gateway_layers(
             api.nest_service("/mcp", mcp),
             vec!["localhost".into()],
-            HttpAuth::from_tokens(Some(READ), Some(WRITE), Some(ADMIN)).unwrap(),
+            HttpAuth::from_tokens(Some(READ), Some(WRITE), Some(SYNC), Some(ADMIN)).unwrap(),
         );
         for (method, params, token, denied) in [
             (

@@ -659,6 +659,21 @@ pub async fn execute_search_with_llm(
     command: SearchCommand,
     transform_llm: Option<&dyn crate::llm::ChatCompleter>,
 ) -> Result<Vec<SearchHit>, AppError> {
+    execute_search_with_llm_and_reranker(store, embedder, config, command, transform_llm, None)
+        .await
+}
+
+/// Like [`execute_search_with_llm`], with an optional override reranker (used by
+/// offline eval `--settings-a/-b` profiles to exercise production fusion + rerank
+/// with `MockReranker`).
+pub async fn execute_search_with_llm_and_reranker(
+    store: &Store,
+    embedder: &dyn EmbeddingProvider,
+    config: &Config,
+    command: SearchCommand,
+    transform_llm: Option<&dyn crate::llm::ChatCompleter>,
+    reranker_override: Option<std::sync::Arc<dyn crate::rerank::RerankProvider>>,
+) -> Result<Vec<SearchHit>, AppError> {
     let started = std::time::Instant::now();
     let budget = std::time::Duration::from_millis(command.timeout_ms.unwrap_or(5_000).max(1));
     let mode = resolve_search_mode(command.mode.as_deref(), command.default_mode)?;
@@ -705,7 +720,10 @@ pub async fn execute_search_with_llm(
     // Rerank stage (opt-in): expand the returned candidate pool to
     // `rerank_top_n`, rerank after retrieval/finalization, then cut back to the
     // caller's `top_k`. Provider errors fall back to the un-reranked ranking.
-    let reranker = maybe_build_reranker(config, command_rerank_requested);
+    let reranker = match reranker_override {
+        Some(provider) if command_rerank_requested => Some(provider),
+        _ => maybe_build_reranker(config, command_rerank_requested),
+    };
     let has_multi_leg = !transforms.variants.is_empty() || transforms.hyde_passage.is_some();
     let requested_top_k = query.top_k;
     let max_context_tokens = query.max_context_tokens;
