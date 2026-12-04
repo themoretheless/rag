@@ -25,20 +25,25 @@ fn office_error(path: &Path, format: &'static str, message: impl Into<String>) -
 
 /// Maximum decompressed size of one OOXML part (document.xml, sharedStrings.xml, sheets).
 const MAX_PART_BYTES: u64 = 128 * 1024 * 1024;
+/// Maximum cumulative decompressed bytes across all read parts of one OOXML document.
+const MAX_ARCHIVE_BYTES: u64 = 256 * 1024 * 1024;
+/// Maximum worksheets processed in one `.xlsx` workbook.
+const MAX_XLSX_SHEETS: usize = 256;
 
 fn read_part(
     archive: &mut ZipArchive<std::io::Cursor<Vec<u8>>>,
     path: &Path,
     format: &'static str,
     name: &str,
+    remaining_archive_bytes: &mut u64,
 ) -> Result<String, FileIngestError> {
     let mut part = archive
         .by_name(name)
         .map_err(|error| office_error(path, format, format!("missing {name}: {error}")))?;
     // A zip entry can decompress far beyond the archive size (zip bomb): refuse by
     // declared size, then cap the actual read in case the header lies.
-    let limit = MAX_PART_BYTES;
-    if part.size() > limit {
+    let limit = MAX_PART_BYTES.min(*remaining_archive_bytes);
+    if limit == 0 || part.size() > limit {
         return Err(office_error(
             path,
             format,
@@ -60,6 +65,7 @@ fn read_part(
             format!("{name} expands beyond the {limit}-byte limit"),
         ));
     }
+    *remaining_archive_bytes = remaining_archive_bytes.saturating_sub(bytes.len() as u64);
     Ok(String::from_utf8_lossy(&bytes).into_owned())
 }
 
@@ -222,11 +228,24 @@ fn style_fallback_level(style_id: &str) -> Option<usize> {
 /// `cell | cell`, everything else as plain paragraphs.
 pub fn extract_docx(path: &Path) -> Result<(String, usize), FileIngestError> {
     let mut archive = open_archive(path, "docx")?;
-    let styles = match read_part(&mut archive, path, "docx", "word/styles.xml") {
+    let mut remaining_archive_bytes = MAX_ARCHIVE_BYTES;
+    let styles = match read_part(
+        &mut archive,
+        path,
+        "docx",
+        "word/styles.xml",
+        &mut remaining_archive_bytes,
+    ) {
         Ok(xml) => docx_heading_styles(path, &xml),
         Err(_) => HashMap::new(), // styles are optional; degrade to plain text
     };
-    let document = read_part(&mut archive, path, "docx", "word/document.xml")?;
+    let document = read_part(
+        &mut archive,
+        path,
+        "docx",
+        "word/document.xml",
+        &mut remaining_archive_bytes,
+    )?;
 
     let mut lines: Vec<String> = Vec::new();
     let mut heading_count = 0usize;
@@ -554,18 +573,48 @@ const MAX_XLSX_TEXT_BYTES: u64 = crate::file_ingest::MAX_INGEST_FILE_BYTES;
 /// rows as `cell | cell` lines.
 pub fn extract_xlsx(path: &Path) -> Result<String, FileIngestError> {
     let mut archive = open_archive(path, "xlsx")?;
-    let shared = match read_part(&mut archive, path, "xlsx", "xl/sharedStrings.xml") {
+    let mut remaining_archive_bytes = MAX_ARCHIVE_BYTES;
+    let shared = match read_part(
+        &mut archive,
+        path,
+        "xlsx",
+        "xl/sharedStrings.xml",
+        &mut remaining_archive_bytes,
+    ) {
         Ok(xml) => xlsx_shared_strings(path, &xml),
+        Err(error) if error.to_string().contains("limit") => return Err(error),
         Err(_) => Vec::new(), // shared strings are optional (inline/numbers only)
     };
-    let workbook = read_part(&mut archive, path, "xlsx", "xl/workbook.xml")?;
-    let rels = read_part(&mut archive, path, "xlsx", "xl/_rels/workbook.xml.rels")?;
+    let workbook = read_part(
+        &mut archive,
+        path,
+        "xlsx",
+        "xl/workbook.xml",
+        &mut remaining_archive_bytes,
+    )?;
+    let rels = read_part(
+        &mut archive,
+        path,
+        "xlsx",
+        "xl/_rels/workbook.xml.rels",
+        &mut remaining_archive_bytes,
+    )?;
     let sheets = xlsx_sheets(path, &workbook, &rels);
     if sheets.is_empty() {
         return Err(office_error(
             path,
             "xlsx",
             "no worksheets found in workbook",
+        ));
+    }
+    if sheets.len() > MAX_XLSX_SHEETS {
+        return Err(office_error(
+            path,
+            "xlsx",
+            format!(
+                "workbook declares {} worksheets, over the {MAX_XLSX_SHEETS}-sheet limit",
+                sheets.len()
+            ),
         ));
     }
 
@@ -577,8 +626,15 @@ pub fn extract_xlsx(path: &Path) -> Result<String, FileIngestError> {
         if !seen_parts.insert(part.clone()) {
             continue;
         }
-        let xml = match read_part(&mut archive, path, "xlsx", &part) {
+        let xml = match read_part(
+            &mut archive,
+            path,
+            "xlsx",
+            &part,
+            &mut remaining_archive_bytes,
+        ) {
             Ok(xml) => xml,
+            Err(error) if error.to_string().contains("limit") => return Err(error),
             Err(error) => {
                 tracing::warn!(path = %path.display(), sheet = %part, "skipping unreadable sheet: {error}");
                 continue;
@@ -790,5 +846,31 @@ mod tests {
         ]);
         let error = extract_xlsx(file.path()).expect_err("amplified output must be refused");
         assert!(error.to_string().contains("limit"), "{error}");
+    }
+
+    #[test]
+    fn too_many_worksheets_is_refused() {
+        let mut sheet_elems = String::new();
+        let mut rel_elems = String::new();
+        for idx in 1..=(MAX_XLSX_SHEETS + 1) {
+            sheet_elems.push_str(&format!(
+                r#"<sheet name="S{idx}" sheetId="{idx}" r:id="rId{idx}"/>"#
+            ));
+            rel_elems.push_str(&format!(
+                r#"<Relationship Id="rId{idx}" Type="worksheet" Target="worksheets/sheet{idx}.xml"/>"#
+            ));
+        }
+        let workbook = format!(
+            r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>{sheet_elems}</sheets></workbook>"#
+        );
+        let rels = format!(
+            r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{rel_elems}</Relationships>"#
+        );
+        let file = write_zip(&[
+            ("xl/workbook.xml", &workbook),
+            ("xl/_rels/workbook.xml.rels", &rels),
+        ]);
+        let error = extract_xlsx(file.path()).expect_err("excessive sheet count must be refused");
+        assert!(error.to_string().contains("sheet limit"), "{error}");
     }
 }

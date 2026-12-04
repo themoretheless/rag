@@ -873,6 +873,7 @@ impl Store {
     pub fn delete_chunks_for_document(&self, document_id: &str) -> Result<()> {
         self.with_tx(|tx| {
             super::fts::mark_chunks_changed_for(tx, &[document_id])?;
+            delete_quarantine_for_document(tx, document_id)?;
             tx.delete_where("chunks", lin::query::pred::eq("document_id", document_id))?;
             Ok(())
         })
@@ -1054,6 +1055,7 @@ fn write_document_locked(
         }
         (DocumentDerivedWrite::ReplaceChunksAndGraph(chunks), Some(embedding_json)) => {
             super::fts::mark_chunks_changed_for(w, &[doc.id.as_str()])?;
+            delete_quarantine_for_document(w, &doc.id)?;
             w.delete_where(
                 "chunks",
                 lin::query::pred::eq("document_id", doc.id.as_str()),
@@ -1193,12 +1195,39 @@ pub(crate) fn get_document_locked(r: &impl LinReader, id: &str) -> Result<Option
     r.with_by_id("documents", id, rows::document)
 }
 
+pub(crate) fn delete_quarantine_for_chunk(w: &mut impl LinWriter, chunk_id: &str) -> Result<()> {
+    if !w.has_collection("chunk_embedding_quarantine") {
+        return Ok(());
+    }
+    let _ = w.delete_by_id("chunk_embedding_quarantine", chunk_id)?;
+    let _ = w.delete_where(
+        "chunk_embedding_quarantine",
+        lin::query::pred::eq("chunk_id", chunk_id),
+    )?;
+    Ok(())
+}
+
+pub(crate) fn delete_quarantine_for_document(
+    w: &mut impl LinWriter,
+    document_id: &str,
+) -> Result<()> {
+    if !w.has_collection("chunk_embedding_quarantine") {
+        return Ok(());
+    }
+    let _ = w.delete_where(
+        "chunk_embedding_quarantine",
+        lin::query::pred::eq("document_id", document_id),
+    )?;
+    Ok(())
+}
+
 pub(super) fn delete_document_locked(w: &mut impl LinWriter, id: &str) -> Result<bool> {
     if !w.exists_by_id("documents", id)? {
         return Ok(false);
     }
     super::fts::mark_chunks_changed_for(w, &[id])?;
     super::graph::demote_graph_for_document_locked(w, id)?;
+    delete_quarantine_for_document(w, id)?;
     w.delete_where("chunks", lin::query::pred::eq("document_id", id))?;
 
     // Delete wiki_index entries matching document_id or page_id via secondary indexes

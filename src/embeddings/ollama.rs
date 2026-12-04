@@ -130,13 +130,7 @@ impl OllamaEmbedder {
 
         let mut vectors = Vec::with_capacity(parsed.embeddings.len());
         for emb in parsed.embeddings {
-            if emb.len() != self.dims {
-                return Err(AppError::embeddings(format!(
-                    "embedding dimension mismatch: expected {}, got {}",
-                    self.dims,
-                    emb.len()
-                )));
-            }
+            super::validate_embedding(&emb, self.dims)?;
             vectors.push(emb);
         }
         Ok(Some(vectors))
@@ -174,13 +168,7 @@ impl OllamaEmbedder {
             ))
         })?;
 
-        if parsed.embedding.len() != self.dims {
-            return Err(AppError::embeddings(format!(
-                "embedding dimension mismatch: expected {}, got {}",
-                self.dims,
-                parsed.embedding.len()
-            )));
-        }
+        super::validate_embedding(&parsed.embedding, self.dims)?;
         Ok(parsed.embedding)
     }
 

@@ -182,27 +182,12 @@ pub async fn maintain_organize(
     let max_docs = opts.max_docs.max(1);
     let min_confidence = opts.min_confidence.clamp(0.0, 1.0);
     let dry_run = opts.dry_run;
-    // Keep both the document snapshot and any slow LLM-derived decision under
-    // one corpus lease. Non-dry runs own the write side; previews own the read
-    // side so they cannot observe mixed embedding generations.
-    let _mutation_guard = if dry_run {
-        None
-    } else {
-        Some(
-            store
-                .corpus_lane()
-                .try_corpus_mutation_guard("maintenance organize")?,
-        )
-    };
-    let _search_guard = if dry_run {
-        Some(crate::db::search::acquire_corpus_search_guard(
-            store,
-            crate::models::SearchMode::Vec,
-        )?)
-    } else {
-        None
-    };
+    // Snapshot unscoped candidates under a short blocking read guard so no guard
+    // is held across slow LLM HTTP calls (A-50). If not dry-run, the exclusive
+    // corpus mutation guard is acquired only around apply_refiles below.
     let (taxonomy, (unscoped_total, considered)) = crate::util::blocking_section(|| {
+        let _search_guard =
+            crate::db::search::acquire_corpus_search_guard(store, crate::models::SearchMode::Vec)?;
         Ok::<_, AppError>((
             store.documents().get_taxonomy()?,
             store.documents().list_active_unscoped_documents(max_docs)?,
@@ -224,7 +209,18 @@ pub async fn maintain_organize(
 
     let actions = refile_actions(&suggestions, min_confidence, opts.rebuild_index)?;
 
-    let (applied, applied_ok, applied_failed) = apply_refiles(store, &actions, dry_run);
+    let (applied, applied_ok, applied_failed) = {
+        let _mutation_guard = if dry_run {
+            None
+        } else {
+            Some(
+                store
+                    .corpus_lane()
+                    .try_corpus_mutation_guard("maintenance organize")?,
+            )
+        };
+        apply_refiles(store, &actions, dry_run)
+    };
     let mut rebuild_index_entries = None;
 
     if opts.rebuild_index
@@ -535,15 +531,34 @@ fn apply_refiles(
             continue;
         }
 
+        enum RefileAttempt {
+            Applied,
+            NotFound,
+            AlreadyScoped,
+        }
+
         let update = DocumentMetaUpdate {
             wing: Some(wing.clone()),
             room: room.clone(),
             ..Default::default()
         };
         match crate::util::blocking_section(|| {
-            store.documents().update_document_meta(doc_id, &update)
+            let Some(existing) = store.documents().get_document(doc_id)? else {
+                return Ok::<_, AppError>(RefileAttempt::NotFound);
+            };
+            if existing
+                .wing
+                .as_deref()
+                .is_some_and(|w| !w.trim().is_empty())
+            {
+                return Ok(RefileAttempt::AlreadyScoped);
+            }
+            match store.documents().update_document_meta(doc_id, &update)? {
+                Some(_) => Ok(RefileAttempt::Applied),
+                None => Ok(RefileAttempt::NotFound),
+            }
         }) {
-            Ok(Some(_)) => {
+            Ok(RefileAttempt::Applied) => {
                 applied_ok += 1;
                 applied.push(RefileApplyResult {
                     document_id: doc_id.into(),
@@ -553,7 +568,11 @@ fn apply_refiles(
                     error: None,
                 });
             }
-            Ok(None) => {
+            Ok(RefileAttempt::AlreadyScoped) => {
+                // Skip documents concurrently assigned a wing while LLM ran.
+                continue;
+            }
+            Ok(RefileAttempt::NotFound) => {
                 applied_failed += 1;
                 applied.push(RefileApplyResult {
                     document_id: doc_id.into(),
@@ -636,6 +655,11 @@ fn suggest_heuristic(
     // incomplete migration disables this heuristic explicitly; deterministic
     // path/title rules remain available and cannot mislabel mixed vectors as a
     // trustworthy kNN result.
+    // Re-check embedding manifest under a short blocking read guard so no guard
+    // is held across slow LLM calls in hybrid/LLM mode.
+    let _search_guard = crate::util::blocking_section(|| {
+        crate::db::search::acquire_corpus_search_guard(store, crate::models::SearchMode::Vec)
+    })?;
     let embedding_heuristics_enabled = store
         .embedding_manifest()
         .embedding_manifest_matches_config(config)?;
@@ -943,7 +967,6 @@ fn match_known(seg: &str, known: &[String]) -> Option<String> {
 /// LLM JSON shape for organize suggestions.
 #[derive(Debug, Clone, Deserialize)]
 struct LlmOrganizePayload {
-    #[serde(default)]
     suggestions: Vec<LlmRefileItem>,
     #[serde(default)]
     notes: Option<String>,
@@ -1312,5 +1335,11 @@ mod tests {
         let p = parse_organize_json(raw).unwrap();
         assert_eq!(p.suggestions.len(), 1);
         assert_eq!(p.suggestions[0].wing, "research");
+    }
+
+    #[test]
+    fn parse_organize_json_rejects_error_object() {
+        let err = parse_organize_json(r#"{"error":"quota exceeded"}"#).unwrap_err();
+        assert!(err.to_string().contains("failed to parse"), "{err}");
     }
 }

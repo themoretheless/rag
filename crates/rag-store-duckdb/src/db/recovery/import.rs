@@ -68,6 +68,7 @@ impl Store {
 
         let disk_v2_view = {
             let r = self.read()?;
+            r.ensure_not_commit_failed()?;
             r.disk_v2().map(|eng| eng.snapshot_view())
         };
         let mut publication = BackupGroupPublication::new(artifacts, overwrite);
@@ -389,6 +390,7 @@ impl Store {
                 crate::db::fts::mark_fts_dirty(&mut tx)?;
                 fts_marked_dirty = true;
             }
+            crate::db::store::delete_quarantine_for_document(&mut tx, &item.document.id)?;
             if !item.chunks.is_empty() && !fts_full_rebuild_marked {
                 // Bundle chunk ids may equal ids already indexed with other
                 // text; an id-diff patch would miss that.

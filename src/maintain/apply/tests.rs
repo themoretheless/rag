@@ -499,8 +499,10 @@ fn drop_tombstones_clamps_cap_and_guards_raw_case_insensitively() {
         &DropTombstonesParams::parse(&json!({"max_docs": 99, "allow_raw_delete": true})).unwrap(),
         &config,
         false,
+        usize::MAX,
     )
     .unwrap();
+    assert_eq!(first.docs_delta, 1);
     assert_eq!(first.outcome.detail.as_ref().unwrap()["max_docs"], 1);
     let remaining_after_cap = ["wiki-a", "wiki-b", "raw"]
         .into_iter()
@@ -522,6 +524,7 @@ fn drop_tombstones_clamps_cap_and_guards_raw_case_insensitively() {
         &DropTombstonesParams::parse(&json!({"max_docs": 50, "allow_raw_delete": false})).unwrap(),
         &raw_config,
         false,
+        usize::MAX,
     )
     .unwrap();
     assert!(raw_store.documents().get_document("raw").unwrap().is_some());

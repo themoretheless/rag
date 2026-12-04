@@ -1331,3 +1331,57 @@ fn preflight_recovery_bundle_refuses_too_many_chunks() {
         "{error}"
     );
 }
+
+#[test]
+fn reembed_clears_chunk_embedding_quarantine_for_subsequent_recovery_bundle() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = Store::open(&dir.path().join("q-reembed.lin")).unwrap();
+    src.set_embedding_manifest(&recovery_manifest()).unwrap();
+
+    let now = Utc::now();
+    let bundle = RecoveryBundle {
+        format: "rag-recovery-bundle".into(),
+        version: BUNDLE_VERSION,
+        exported_at: now,
+        embedding_manifest: Some(recovery_manifest()),
+        documents: vec![BundleDocument {
+            document: recovery_document("qdoc", "file:///qdoc.md", "quarantined chunk body"),
+            chunks: vec![BundleChunk {
+                chunk: Chunk {
+                    id: "qchunk".into(),
+                    document_id: "qdoc".into(),
+                    chunk_index: 0,
+                    content: "quarantined chunk body".into(),
+                    embedding: Vec::new(),
+                    char_start: 0,
+                    char_end: 22,
+                    metadata_json: "{}".into(),
+                },
+                quarantine: Some(BundleChunkQuarantine {
+                    reason: "corrupt json".into(),
+                    raw_embedding_json: Some("[bad".into()),
+                    quarantined_at: Some(crate::util::format_db_timestamp(now)),
+                }),
+            }],
+        }],
+    };
+    src.import_recovery_bundle(
+        &bundle,
+        ConflictPolicy::Error,
+        false,
+        Path::new("q-bundle.json"),
+        "json",
+    )
+    .unwrap();
+
+    let chunk = src.list_chunks_for_document("qdoc").unwrap().pop().unwrap();
+    src.update_chunk_embeddings_atomic("qdoc", 1, &[chunk], &[vec![1.0, 0.0]], None)
+        .unwrap();
+
+    let exported = src.recovery_bundle().unwrap();
+    assert!(exported.documents[0].chunks[0].quarantine.is_none());
+    let backup_dir = dir.path().join("backup-after-reembed.lin");
+    let backup = src.backup_database(&backup_dir, false, false).unwrap();
+    assert!(backup.verification.as_ref().unwrap().ok);
+    assert_eq!(backup.verification.as_ref().unwrap().quarantined_chunks, 0);
+}

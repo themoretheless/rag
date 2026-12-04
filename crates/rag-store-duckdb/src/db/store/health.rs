@@ -435,11 +435,17 @@ impl Store {
 
     /// Rebuild the lexical index now; `None`/blank keeps the recorded stemmer.
     pub fn reindex_fts(&self, stemmer: Option<&str>) -> Result<crate::db::fts::FtsState> {
-        let mut w = self.write()?;
-        match stemmer.map(str::trim).filter(|s| !s.is_empty()) {
-            Some(stemmer) => crate::db::fts::reindex_with_stemmer(&mut w, stemmer),
-            None => crate::db::fts::reindex(&mut w),
+        let state = {
+            let mut w = self.write()?;
+            match stemmer.map(str::trim).filter(|s| !s.is_empty()) {
+                Some(stemmer) => crate::db::fts::reindex_with_stemmer(&mut w, stemmer)?,
+                None => crate::db::fts::reindex(&mut w)?,
+            }
+        };
+        if state.backend == crate::db::fts::FtsBackend::DuckDbBm25 {
+            crate::db::fts::rebuild_mmap_bm25_now(self, &state.stemmer, true)?;
         }
+        Ok(state)
     }
 
     /// Generation counter bumped by every chunk text/row mutation.
@@ -450,8 +456,14 @@ impl Store {
 
     /// Ensure lexical search is ready (BM25 or term-frequency fallback).
     pub fn ensure_fts(&self, stemmer: &str) -> Result<crate::db::fts::FtsState> {
-        let mut w = self.write()?;
-        crate::db::fts::ensure_fts_with_stemmer(&mut w, stemmer)
+        let state = {
+            let mut w = self.write()?;
+            crate::db::fts::ensure_fts_with_stemmer(&mut w, stemmer)?
+        };
+        if state.backend == crate::db::fts::FtsBackend::DuckDbBm25 {
+            crate::db::fts::rebuild_mmap_bm25_now(self, &state.stemmer, false)?;
+        }
+        Ok(state)
     }
 }
 

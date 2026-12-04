@@ -273,6 +273,7 @@ impl Store {
         let embedding_json = embedding_json(chunks)?;
         self.with_tx(|tx| {
             crate::db::fts::mark_chunks_changed_for(tx, &[document_id])?;
+            super::delete_quarantine_for_document(tx, document_id)?;
             tx.delete_where("chunks", lin::query::pred::eq("document_id", document_id))?;
             insert_chunks_locked(tx, chunks, &embedding_json)?;
             Ok(())
@@ -420,6 +421,7 @@ impl Store {
                     tx.delete_by_id("chunks", &chunk.id)?;
                     let has_vec = !new_vec.is_empty();
                     if has_vec {
+                        super::delete_quarantine_for_chunk(tx, &chunk.id)?;
                         bridge.stage(chunk.id.clone(), Arc::from(new_vec.as_slice()));
                     }
                     tx.insert_one(

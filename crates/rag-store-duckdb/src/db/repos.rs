@@ -1075,6 +1075,14 @@ impl SourceManifestRepo<'_> {
         self.store
             .mark_source_manifest_seen(canonical_root, canonical_paths)
     }
+    pub fn has_source_manifest_for_document(
+        &self,
+        canonical_path: &str,
+        document_id: &str,
+    ) -> Result<bool> {
+        self.store
+            .has_source_manifest_for_document(canonical_path, document_id)
+    }
     pub fn delete_source_manifest(&self, canonical_path: &str) -> Result<bool> {
         self.store.delete_source_manifest(canonical_path)
     }

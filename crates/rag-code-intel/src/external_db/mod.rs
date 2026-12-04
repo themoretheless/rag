@@ -519,9 +519,9 @@ impl<'a> ExternalDb<'a> {
             .map_err(|_| AppError::config("external database URL environment variable is unset"))?;
         // Store reads and the fsynced write below must not run on an async worker.
         let revision = crate::util::blocking_section(|| {
-            crate::code_index::CodeIndex::new(self.store).code_snapshot()
-        })?
-        .index_revision;
+            let r = self.store.read()?;
+            crate::analysis_tasks::latest_code_index_rev(&*r)
+        })?;
         let snapshot = tokio::time::timeout(
             Duration::from_secs(30),
             collect(&q.connection, target, &url, revision, q.include_samples),

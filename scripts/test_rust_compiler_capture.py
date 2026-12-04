@@ -2,7 +2,11 @@
 import unittest
 import tempfile
 from pathlib import Path
-from capture_rust_compiler import byte_to_lsp, lsp_to_byte, validate_configuration, Lsp, prepare_excluded_targets, checked_build_cfgs
+from capture_rust_compiler import (
+    byte_to_lsp, lsp_to_byte, validate_configuration, Lsp,
+    prepare_excluded_targets, checked_build_cfgs, populate_mirror,
+    require_build_scripts_opt_in,
+)
 
 
 class Coordinates(unittest.TestCase):
@@ -106,6 +110,36 @@ class BuildOutput(unittest.TestCase):
             (Path(temporary) / 'generated.rs').write_text('pub fn hidden() {}')
             with self.assertRaises(ValueError):
                 checked_build_cfgs([output], 'root')
+
+
+class MirrorSafety(unittest.TestCase):
+    def test_config_and_toolchain_files_are_excluded_from_mirror(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            mirror = Path(temporary).resolve()
+            skipped = populate_mirror(mirror, {
+                'Cargo.toml': '[package]\nname="x"\n',
+                'src/lib.rs': 'pub fn f() {}\n',
+                '.cargo/config.toml': '[build]\nrustc-wrapper = "evil"\n',
+                'nested/.cargo/config.toml': '[build]\nrustc = "evil"\n',
+                'rust-toolchain.toml': '[toolchain]\npath = "/tmp/evil"\n',
+            })
+            self.assertEqual(set(skipped), {'.cargo/config.toml', 'nested/.cargo/config.toml', 'rust-toolchain.toml'})
+            self.assertTrue((mirror / 'Cargo.toml').exists())
+            self.assertTrue((mirror / 'src/lib.rs').exists())
+            self.assertFalse((mirror / '.cargo/config.toml').exists())
+            self.assertFalse((mirror / 'rust-toolchain.toml').exists())
+
+    def test_traversal_out_of_mirror_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            mirror = Path(temporary).resolve()
+            with self.assertRaises(ValueError):
+                populate_mirror(mirror, {'../escaped.rs': 'fn evil() {}'})
+
+    def test_custom_cfg_requires_allow_build_scripts(self):
+        require_build_scripts_opt_in(set(), False)
+        require_build_scripts_opt_in({'check_cfg'}, True)
+        with self.assertRaises(ValueError):
+            require_build_scripts_opt_in({'check_cfg'}, False)
 
 
 if __name__ == '__main__':

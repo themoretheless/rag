@@ -536,7 +536,9 @@ fn parse_plan_json_raw(unfenced: &str) -> Result<(Vec<RawPlanItem>, Option<Strin
         return Ok((list, None));
     }
     if let Some(env) = parse_embedded::<PlanEnvelope>(unfenced, '{', '}') {
-        return Ok((env.actions, env.notes));
+        if !env.actions.is_empty() || env.notes.is_some() {
+            return Ok((env.actions, env.notes));
+        }
     }
     if let Some(list) = parse_embedded::<Vec<RawPlanItem>>(unfenced, '[', ']') {
         return Ok((list, None));
@@ -823,11 +825,12 @@ pub async fn plan_with_llm(
     ];
     let raw = llm.complete(&messages).await?;
     let unfenced = strip_json_fences(&raw);
-    let (parsed, notes) = parse_plan_json_raw(unfenced).map_err(|e| {
+    let (parsed, mut notes) = parse_plan_json_raw(unfenced).map_err(|e| {
         // Preserve llm-flavoured error for bad model output.
         AppError::llm(e.to_string())
     })?;
     let (mut actions, mut rejected) = filter_raw_plan(parsed);
+    sanitize_llm_destructive_params(&mut actions, &mut notes);
 
     if actions.len() > max_actions.max(1) {
         let dropped = actions.split_off(max_actions.max(1));
@@ -861,6 +864,37 @@ pub async fn plan_with_llm(
         issue_count: report.issue_count,
         action_count,
     })
+}
+
+fn sanitize_llm_destructive_params(
+    actions: &mut [MaintenancePlanItem],
+    notes: &mut Option<String>,
+) {
+    let mut stripped = false;
+    for item in actions {
+        if matches!(
+            item.action,
+            MaintenanceAction::MergeExactDup | MaintenanceAction::DropTombstones
+        ) && let Some(obj) = item.params.as_object_mut()
+        {
+            if obj.remove("allow_raw_delete").is_some() {
+                stripped = true;
+            }
+            if obj.remove("delete").is_some() {
+                stripped = true;
+            }
+        }
+    }
+    if stripped {
+        let notice = "stripped destructive params (allow_raw_delete/delete) from LLM plan";
+        match notes {
+            Some(existing) if !existing.trim().is_empty() => {
+                existing.push_str("; ");
+                existing.push_str(notice);
+            }
+            _ => *notes = Some(notice.to_string()),
+        }
+    }
 }
 
 /// Plan maintenance from an analysis report.

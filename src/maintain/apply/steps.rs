@@ -151,7 +151,13 @@ sync_step!(MergeExactDup, |s, c, i| apply_merge_exact_dup(
 
 struct DropTombstones(DropTombstonesParams);
 sync_step!(DropTombstones, |s, c, i| apply_drop_tombstones(
-    c.store, i.index, i.name, &s.0, c.config, c.dry_run
+    c.store,
+    i.index,
+    i.name,
+    &s.0,
+    c.config,
+    c.dry_run,
+    c.remaining_docs
 ));
 
 struct Vacuum;

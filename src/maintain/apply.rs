@@ -406,6 +406,7 @@ fn is_doc_scoped(action: MaintenanceAction) -> bool {
             | MaintenanceAction::Consolidate
             | MaintenanceAction::FileAnswer
             | MaintenanceAction::MergeExactDup
+            | MaintenanceAction::DropTombstones
     )
 }
 

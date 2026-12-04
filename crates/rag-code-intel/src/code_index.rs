@@ -441,7 +441,14 @@ fn parse(id: &str, path: &str, source: &str, revision: i64) -> Result<IndexedDoc
         rust_cfg: rust_cfg::Facts::default(),
     };
     if path.ends_with(rust_compiler::SUFFIX) {
-        out.rust_compiler = Some(rust_compiler::decode(source)?);
+        match rust_compiler::decode(source) {
+            Ok(artifact) => out.rust_compiler = Some(artifact),
+            Err(_) => {
+                out.parse_errors = true;
+                out.binding_limitations
+                    .push("RUST_COMPILER_ARTIFACT_INVALID".into());
+            }
+        }
         return Ok(out);
     }
     if rust_compiler::config_input(path) {
@@ -1798,5 +1805,39 @@ mod tests {
         let symbol = parsed.symbols.iter().find(|s| s.name == "alpha").unwrap();
         assert_eq!(symbol.start_line, 2);
         assert_eq!(symbol.signature, "fn alpha()");
+    }
+    #[test]
+    fn resolve_and_imports_do_not_panic_on_malformed_or_deeply_nested_code() {
+        let rust_comment_braces = parse("r1", "a.rs", "use /* } */ foo /* { */;", 1).unwrap();
+        assert!(rust_comment_braces.path.ends_with("a.rs"));
+        let rust_unmatched = parse("r2", "b.rs", "use a}b{c;", 1).unwrap();
+        assert!(rust_unmatched.path.ends_with("b.rs"));
+        let deep = format!("use {}foo{};", "{".repeat(1000), "}".repeat(1000));
+        let rust_deep = parse("r3", "c.rs", &deep, 1).unwrap();
+        assert!(rust_deep.path.ends_with("c.rs"));
+        let ts_comment_braces =
+            parse("t1", "d.ts", "import /* } */ x /* { */ from \"m\";", 1).unwrap();
+        assert!(ts_comment_braces.path.ends_with("d.ts"));
+        let ts_utf8_unterminated = parse("t2", "e.ts", "import x from \"é", 1).unwrap();
+        assert!(ts_utf8_unterminated.path.ends_with("e.ts"));
+    }
+    #[test]
+    fn corrupt_rust_compiler_artifact_marks_parse_errors_without_aborting_index() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(&dir.path().join("corrupt-compiler.lin")).unwrap();
+        store
+            .upsert_document(&doc("rs", "/p/lib.rs", "pub fn ok() {}"))
+            .unwrap();
+        store
+            .upsert_document(&doc(
+                "bad",
+                "/p/out.rust-semantics.json",
+                "{\"not\":\"valid-contract\"}",
+            ))
+            .unwrap();
+        let report = store.index_code().unwrap();
+        assert_eq!(report.indexed, 2);
+        let parsed = store.code_snapshot().unwrap();
+        assert!(parsed.symbols.iter().any(|s| s.name == "ok"));
     }
 }

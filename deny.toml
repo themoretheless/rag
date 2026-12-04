@@ -18,15 +18,6 @@ ignore = [
     # affected code is not compiled. Fix needs rmcp >= 3.9 (two-major migration):
     # residual backlog in docs/refactor/INVENTORY.md.
     { id = "RUSTSEC-2026-0462", reason = "rmcp client transports are not enabled; server and stdio only" },
-    # zip 6.0.0 is only a build-dependency of libduckdb-sys 1.10505.0
-    # (`cargo tree -i zip@6.0.0`), whose build script unpacks DuckDB's own bundled
-    # source archive. All four are in `ZipArchive::extract` on untrusted input.
-    # Our own zip dependency is 9.x. Fix needs the DuckDB 2.0 crates: residual
-    # backlog in docs/refactor/INVENTORY.md.
-    { id = "RUSTSEC-2026-0367", reason = "zip 6 is a libduckdb-sys build-dependency unpacking DuckDB's bundled archive" },
-    { id = "RUSTSEC-2026-0368", reason = "zip 6 is a libduckdb-sys build-dependency unpacking DuckDB's bundled archive" },
-    { id = "RUSTSEC-2026-0369", reason = "zip 6 is a libduckdb-sys build-dependency unpacking DuckDB's bundled archive" },
-    { id = "RUSTSEC-2026-0429", reason = "zip 6 is a libduckdb-sys build-dependency unpacking DuckDB's bundled archive" },
     # chrono 0.4.45 is flagged unmaintained (no vulnerability). It is a direct
     # dependency used in 68 source files and is also pulled in by arrow, so
     # replacing it is a separate migration: docs/refactor/REMAINING.md.

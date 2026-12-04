@@ -171,6 +171,57 @@ def checked_build_cfgs(messages, package):
     return cfgs
 
 
+def is_excluded_mirror_config(path):
+    normalized = path.replace('\\', '/')
+    return (
+        normalized == '.cargo/config.toml'
+        or normalized.endswith('/.cargo/config.toml')
+        or Path(normalized).name == 'rust-toolchain.toml'
+    )
+
+
+def populate_mirror(mirror, texts):
+    mirror = mirror.resolve()
+    skipped = []
+    for path, text in texts.items():
+        if is_excluded_mirror_config(path):
+            skipped.append(path)
+            continue
+        target = (mirror / path).resolve()
+        if not target.is_relative_to(mirror):
+            raise ValueError(f'capture input escaped mirror: {path}')
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text)
+    return skipped
+
+
+def require_build_scripts_opt_in(custom, allow_build_scripts):
+    if custom and not allow_build_scripts:
+        raise ValueError(
+            "custom cfg flags require --allow-build-scripts to execute build.rs in the disposable mirror"
+        )
+
+
+def run_build_check(command, cwd, env, timeout):
+    popen_kwargs = dict(cwd=cwd, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if os.name == 'posix':
+        popen_kwargs['start_new_session'] = True
+    proc = subprocess.Popen(command, **popen_kwargs)
+    try:
+        stdout, stderr = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if os.name == 'posix' and hasattr(os, 'killpg'):
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        else:
+            proc.kill()
+        proc.communicate()
+        raise
+    return subprocess.CompletedProcess(command, proc.returncode, stdout, stderr)
+
+
 def prepare_excluded_targets(mirror):
     """Satisfy Cargo target existence validation without compiling absent non-libs."""
     placeholders = []
@@ -200,6 +251,7 @@ def main():
     parser.add_argument("--prepare-timeout", type=float, default=60, help="deadline for each native source preparation")
     parser.add_argument("--syntax-cache", type=int, default=128, choices=(128, 256, 512, 1024), help="rust-analyzer syntax-tree LRU capacity")
     parser.add_argument("--request-window", type=int, default=1, choices=range(1, 65), help="maximum outstanding definition requests")
+    parser.add_argument("--allow-build-scripts", action="store_true", help="allow running cargo check build.rs inside the disposable mirror when custom cfg flags are declared")
     parser.add_argument("--progress", action="store_true", help="report LSP progress on stderr")
     args = parser.parse_args()
     if args.output.exists() or not str(args.output).endswith(".rust-semantics.json"):
@@ -231,10 +283,7 @@ def main():
     sites = []
     with tempfile.TemporaryDirectory(prefix="rag-rust-compiler-") as temporary:
         mirror = Path(temporary).resolve()
-        for path, text in before["texts"].items():
-            target = mirror / path
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(text)
+        populate_mirror(mirror, before["texts"])
         build_evidence = None
         build_seconds = 0.0
         # Verify custom cfg against Cargo's actual build-script output, never
@@ -242,6 +291,7 @@ def main():
         custom = set(configuration.get("flags", [])) - {x for x in cfg if '=' not in x} if configuration else set()
         effective_cfg = list(cfg)
         if custom:
+            require_build_scripts_opt_in(custom, args.allow_build_scripts)
             build_started = time.monotonic()
             placeholders = prepare_excluded_targets(mirror)
             metadata = json.loads(subprocess.check_output(
@@ -251,8 +301,7 @@ def main():
                                 if Path(p["manifest_path"]).resolve() == mirror / "Cargo.toml")
             package = root_package["id"]
             command = ["cargo", "check", "--offline", "--lib", "--message-format=json"] + options
-            built = subprocess.run(command, cwd=mirror, env=env, text=True,
-                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=args.prepare_timeout)
+            built = run_build_check(command, mirror, env, args.prepare_timeout)
             if built.returncode:
                 raise ValueError("build-script configuration check failed: " + built.stderr[-4000:])
             messages = [json.loads(line) for line in built.stdout.splitlines() if line.startswith('{')]

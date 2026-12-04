@@ -48,6 +48,39 @@ async fn llm_planner_keeps_whitelisted_actions_and_rejects_the_rest() {
     assert_eq!(plan.rejected.len(), 1);
 }
 
+#[tokio::test]
+async fn llm_planner_strips_destructive_params_from_merge_and_tombstones() {
+    let llm = ScriptedLlm(
+        r#"{"actions":[
+            {"action":"merge_exact_dup","target_id":"keep","params":{"document_ids":["keep","drop"],"allow_raw_delete":true,"delete":"1"}},
+            {"action":"drop_tombstones","params":{"allow_raw_delete":true,"max_docs":5}}
+        ]}"#,
+    );
+    let config = Config {
+        llm_enabled: true,
+        ..Config::for_tests()
+    };
+    let plan = plan_maintenance(
+        &empty_report(),
+        &config,
+        Some(&llm),
+        &PlanOptions::default(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(plan.actions.len(), 2);
+    for action in &plan.actions {
+        assert!(action.params.get("allow_raw_delete").is_none());
+        assert!(action.params.get("delete").is_none());
+    }
+    assert!(
+        plan.notes
+            .as_deref()
+            .unwrap_or("")
+            .contains("stripped destructive params")
+    );
+}
+
 fn empty_report() -> AnalysisReport {
     AnalysisReport {
         generated_at: Utc::now(),
@@ -432,5 +465,17 @@ fn wire_plan_fixture_round_trips_unchanged() {
     assert_eq!(
         serde_json::to_value(&bare).unwrap(),
         serde_json::json!({"action": "vacuum", "params": {}})
+    );
+}
+
+#[test]
+fn parse_plan_json_rejects_error_object_payload() {
+    let err = super::parse_plan_json(r#"{"error":"quota exceeded"}"#).unwrap_err();
+    assert!(err.to_string().contains("failed to parse"), "{err}");
+    let embedded =
+        super::parse_plan_json(r#"Here is JSON: {"error":"quota exceeded"}"#).unwrap_err();
+    assert!(
+        embedded.to_string().contains("failed to parse"),
+        "{embedded}"
     );
 }

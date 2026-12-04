@@ -251,18 +251,22 @@ fn heuristic_rationale(input: &AnswerJudgeInput, scores: &AnswerJudgeScores) -> 
 }
 
 fn token_coverage(needle: &str, haystack: &str) -> f64 {
-    let tokens = tokenize(needle);
-    if tokens.is_empty() {
+    if needle.trim().is_empty() {
         return 1.0;
     }
-    let hay: std::collections::HashSet<&str> = tokenize(haystack).into_iter().collect();
+    let tokens = tokenize(needle);
+    if tokens.is_empty() {
+        return 0.0;
+    }
+    let hay: std::collections::HashSet<String> = tokenize(haystack).into_iter().collect();
     let hit = tokens.iter().filter(|t| hay.contains(*t)).count();
     hit as f64 / tokens.len() as f64
 }
 
-fn tokenize(text: &str) -> Vec<&str> {
-    text.split(|c: char| !c.is_ascii_alphanumeric())
-        .filter(|t| t.len() >= 2)
+fn tokenize(text: &str) -> Vec<String> {
+    text.split(|c: char| !c.is_alphanumeric())
+        .filter(|t| t.chars().count() >= 2)
+        .map(|t| t.to_lowercase())
         .collect()
 }
 
@@ -312,6 +316,11 @@ fn extract_json_object(text: &str) -> Result<serde_json::Value> {
     let end = trimmed
         .rfind('}')
         .ok_or_else(|| AppError::config("LLM judge response did not contain a JSON object"))?;
+    if end <= start {
+        return Err(AppError::config(
+            "LLM judge response had malformed JSON object braces",
+        ));
+    }
     serde_json::from_str(&trimmed[start..=end])
         .map_err(|e| AppError::config(format!("LLM judge JSON parse: {e}")))
 }
@@ -357,6 +366,22 @@ mod tests {
         assert!((parsed.supported - 0.9).abs() < f64::EPSILON);
         assert_eq!(parsed.verdict, "pass");
         assert_eq!(parsed.rationale, "grounded");
+    }
+
+    #[test]
+    fn tokenize_supports_unicode_and_rejects_empty_nonempty_coverage() {
+        let cov = token_coverage("Поиск работает Отлично", "отлично работает поиск по базе");
+        assert!((cov - 1.0).abs() < f64::EPSILON, "got {cov}");
+        // Non-empty text with only punctuation/1-char tokens must not silently score 1.0.
+        assert_eq!(token_coverage("!!! a b", "anything"), 0.0);
+        // Empty needle remains vacuously covered.
+        assert_eq!(token_coverage("   ", "anything"), 1.0);
+    }
+
+    #[test]
+    fn extract_json_object_rejects_inverted_braces() {
+        let err = extract_json_object("note } retry {").unwrap_err();
+        assert!(err.to_string().contains("malformed"), "{err}");
     }
 
     #[test]

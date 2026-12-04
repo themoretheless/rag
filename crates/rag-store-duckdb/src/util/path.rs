@@ -32,7 +32,20 @@ pub fn resolve_allowlisted_output_file(raw: &str, roots: &[PathBuf]) -> Result<P
         .ok_or_else(|| AppError::config("path must name a file"))?;
     let resolved = parent.join(file_name);
     check_path_allowlist(&resolved, roots)?;
+    refuse_symlink_path(&resolved)?;
     Ok(resolved)
+}
+
+fn refuse_symlink_path(path: &Path) -> Result<()> {
+    match std::fs::symlink_metadata(path) {
+        Ok(meta) if meta.file_type().is_symlink() => Err(AppError::forbidden(format!(
+            "output path '{}' must not be a symlink",
+            path.display()
+        ))),
+        Ok(_) => Ok(()),
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(err) => Err(err.into()),
+    }
 }
 
 /// Refuse an output path that resolves to the active database.
@@ -80,6 +93,7 @@ pub fn validate_backup_output_paths(
     for artifact in backup_artifact_paths(path) {
         check_path_allowlist(&artifact, roots)?;
         refuse_live_database_target(&artifact, database_path)?;
+        refuse_symlink_path(&artifact)?;
     }
     Ok(())
 }
@@ -145,5 +159,22 @@ mod tests {
                 .is_err()
         );
         assert_eq!(std::fs::read_to_string(outside_target).unwrap(), "keep");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn dangling_symlink_inside_allowlisted_root_is_rejected() {
+        use std::os::unix::fs::symlink;
+
+        let root = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let link = root.path().join("dangling.json");
+        let missing_target = outside.path().join("never-existed.json");
+        symlink(&missing_target, &link).unwrap();
+
+        let err =
+            resolve_allowlisted_output_file(link.to_str().unwrap(), &[root.path().to_path_buf()])
+                .unwrap_err();
+        assert!(matches!(err, AppError::Forbidden(_)), "{err}");
     }
 }

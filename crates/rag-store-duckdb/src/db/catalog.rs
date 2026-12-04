@@ -276,6 +276,7 @@ impl Store {
             let mut push_candidate = |mut cand: CatalogTopEntry| -> Result<()> {
                 total += 1;
                 if heap.len() < top_cap {
+                    populate_ties(&mut cand)?;
                     heap.push(cand);
                     return Ok(());
                 }
@@ -289,11 +290,11 @@ impl Store {
                         return Ok(());
                     }
                     Ordering::Less => {
+                        populate_ties(&mut cand)?;
                         heap.pop();
                         heap.push(cand);
                     }
                     Ordering::Equal => {
-                        // Rare exact `(pinned, boost, updated_us)` tie: lazily hydrate `title` & `id`!
                         populate_ties(&mut cand)?;
                         let mut worst_owned = heap.pop().unwrap();
                         populate_ties(&mut worst_owned)?;
@@ -1033,5 +1034,51 @@ mod tests {
         assert_eq!(home.wiki_documents, 1);
         assert_eq!(home.archived_documents, 1);
         assert_eq!(home.source_files, 3);
+    }
+
+    #[test]
+    fn catalog_preserves_exact_tie_order_under_top_k_heap() {
+        let root = tempfile::tempdir().unwrap();
+        let store = Store::open(&root.path().join("catalog-ties.lin")).unwrap();
+        let fixed_ts = chrono::DateTime::parse_from_rfc3339("2026-11-01T12:00:00Z")
+            .unwrap()
+            .with_timezone(&Utc);
+        for (id, title) in [
+            ("d5", "Zebra"),
+            ("d3", "Mango"),
+            ("d1", "Alpha"),
+            ("d4", "Peach"),
+            ("d2", "Beta"),
+        ] {
+            let document = Document {
+                id: id.into(),
+                uri: format!("file:///{id}.md"),
+                title: title.into(),
+                content: "body".into(),
+                created_at: fixed_ts,
+                updated_at: fixed_ts,
+                ..Default::default()
+            };
+            store.upsert_document(&document).unwrap();
+        }
+        let page1 = store
+            .list_document_catalog(&DocumentCatalogFilter {
+                limit: 2,
+                offset: 0,
+                ..DocumentCatalogFilter::default()
+            })
+            .unwrap();
+        let titles1: Vec<&str> = page1.items.iter().map(|d| d.title.as_str()).collect();
+        assert_eq!(titles1, vec!["Alpha", "Beta"]);
+
+        let page2 = store
+            .list_document_catalog(&DocumentCatalogFilter {
+                limit: 2,
+                offset: 2,
+                ..DocumentCatalogFilter::default()
+            })
+            .unwrap();
+        let titles2: Vec<&str> = page2.items.iter().map(|d| d.title.as_str()).collect();
+        assert_eq!(titles2, vec!["Mango", "Peach"]);
     }
 }

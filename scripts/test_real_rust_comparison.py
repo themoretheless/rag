@@ -2,9 +2,14 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from real_rust_common_graph import inventory, closed_callers, normalize, score
+try:
+    from real_rust_common_graph import inventory, closed_callers, normalize, score
+    IMPORT_ERROR = None
+except ModuleNotFoundError as exc:
+    IMPORT_ERROR = exc
 
 
+@unittest.skipIf(IMPORT_ERROR is not None, f'optional dependency missing: {IMPORT_ERROR}')
 class Comparison(unittest.TestCase):
     def fixture(self, text='fn leaf(){}\nfn wrong(){}\nfn run(){ leaf(); }\n'):
         temporary=tempfile.TemporaryDirectory();self.addCleanup(temporary.cleanup)

@@ -176,6 +176,7 @@ pub async fn multi_query_search(
     }
     let top_k = command.top_k.unwrap_or(config.default_top_k);
     let mode = resolve_search_mode(command.mode.as_deref(), config.default_search_mode)?;
+    let started = std::time::Instant::now();
     let budget = std::time::Duration::from_millis(
         command
             .timeout_ms
@@ -203,6 +204,13 @@ pub async fn multi_query_search(
     } else {
         vec![None; command.queries.len()]
     };
+    let remaining_ms = budget
+        .checked_sub(started.elapsed())
+        .filter(|v| !v.is_zero())
+        .ok_or_else(|| AppError::timeout("search timeout budget exceeded before retrieval"))?
+        .as_millis()
+        .max(1)
+        .min(u64::MAX as u128) as u64;
     let wing = non_blank(command.wing);
     let room = non_blank(command.room);
     let layer = non_blank(command.layer);
@@ -220,7 +228,7 @@ pub async fn multi_query_search(
             room: room.clone(),
             layer: layer.clone(),
             source_file: source_file.clone(),
-            timeout_ms: command.timeout_ms.or(Some(DEFAULT_SEARCH_TIMEOUT_MS)),
+            timeout_ms: Some(remaining_ms),
             fts_stemmer: config.fts_stemmer.clone(),
             ..SearchQuery::default()
         })
@@ -764,6 +772,9 @@ pub async fn execute_search_with_llm(
             search_with_corpus_guard(store, &leg, &corpus_guard)
         })?);
     }
+    // Release the corpus read guard before the external async reranker call so a
+    // slow rerank provider cannot block exclusive corpus mutations.
+    drop(corpus_guard);
     let mut hits = if lists.len() > 1 {
         // Each leg kept the per-document cap on its own; their union must too.
         let fused = crate::db::search::fuse_rrf_many(&lists, query.rrf_k, MAX_TOP_K);
@@ -898,6 +909,7 @@ async fn run_query_transforms(
         None
     };
 
+    let transform_started = std::time::Instant::now();
     if rewrite_requested {
         let llm: Option<&dyn crate::llm::ChatCompleter> = llm_override.or_else(|| {
             rewrite_client
@@ -926,30 +938,38 @@ async fn run_query_transforms(
         }
     }
     if hyde_requested {
-        let llm: Option<&dyn crate::llm::ChatCompleter> = llm_override.or_else(|| {
-            hyde_client
-                .as_ref()
-                .map(|c| c as &dyn crate::llm::ChatCompleter)
-        });
-        match llm {
-            Some(llm) => {
-                let started = std::time::Instant::now();
-                match tokio::time::timeout(budget, qt::hyde_passage(llm, config, query)).await {
-                    Ok(Ok(passage)) => {
-                        outcome.hyde_ms = Some(started.elapsed().as_secs_f64() * 1_000.0);
-                        outcome.hyde_passage = Some(passage);
-                    }
-                    Ok(Err(error)) => {
-                        tracing::warn!(error = %error, "hyde generation failed; plain search");
-                        outcome.fallbacks.push("hyde_fallback");
-                    }
-                    Err(_) => {
-                        tracing::warn!("hyde generation exceeded search budget; plain search");
-                        outcome.fallbacks.push("hyde_fallback");
+        let hyde_budget = budget.saturating_sub(transform_started.elapsed());
+        if hyde_budget.is_zero() {
+            tracing::warn!("hyde skipped; query transform budget exhausted");
+            outcome.fallbacks.push("hyde_fallback");
+        } else {
+            let llm: Option<&dyn crate::llm::ChatCompleter> = llm_override.or_else(|| {
+                hyde_client
+                    .as_ref()
+                    .map(|c| c as &dyn crate::llm::ChatCompleter)
+            });
+            match llm {
+                Some(llm) => {
+                    let started = std::time::Instant::now();
+                    match tokio::time::timeout(hyde_budget, qt::hyde_passage(llm, config, query))
+                        .await
+                    {
+                        Ok(Ok(passage)) => {
+                            outcome.hyde_ms = Some(started.elapsed().as_secs_f64() * 1_000.0);
+                            outcome.hyde_passage = Some(passage);
+                        }
+                        Ok(Err(error)) => {
+                            tracing::warn!(error = %error, "hyde generation failed; plain search");
+                            outcome.fallbacks.push("hyde_fallback");
+                        }
+                        Err(_) => {
+                            tracing::warn!("hyde generation exceeded search budget; plain search");
+                            outcome.fallbacks.push("hyde_fallback");
+                        }
                     }
                 }
+                None => outcome.fallbacks.push("hyde_fallback"),
             }
-            None => outcome.fallbacks.push("hyde_fallback"),
         }
     }
     outcome

@@ -1013,6 +1013,50 @@ pub fn persist_bm25_disk_cache(store: &Store, stemmer: &str) -> Result<bool> {
     Ok(true)
 }
 
+/// Rebuild or warm the on-disk `.v3.mmap` BM25 index outside the store lock.
+///
+/// When `force` is true, evicts in-process caches and removes any stale `.v3.mmap`
+/// file before rebuilding. No-op for non-disk or read-only stores.
+pub(crate) fn rebuild_mmap_bm25_now(store: &Store, stemmer: &str, force: bool) -> Result<()> {
+    let clean_stemmer = sanitize_stemmer(stemmer);
+    let key = store_cache_key(store);
+    let _build_guard = BM25_MMAP_BUILD_LOCKS[(key >> 4) & 15]
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    if force {
+        clear_bm25_ram_cache_for_store(store);
+    }
+    let (generation, view) = {
+        let r = store.read()?;
+        let Some(eng) = r.disk_v2() else {
+            return Ok(());
+        };
+        if eng.is_read_only() {
+            return Ok(());
+        }
+        let generation = lexical_generation(&r)?;
+        if !force {
+            if cached_mmap_bm25(key, generation, &clean_stemmer).is_some() {
+                return Ok(());
+            }
+            let v3_path = bm25_v3_mmap_path(eng.dir(), &clean_stemmer);
+            if let Some(opened) = lin::disk::MmapBm25Index::open_if_valid(&v3_path, generation) {
+                cache_mmap_bm25(key, &clean_stemmer, opened);
+                return Ok(());
+            }
+        } else {
+            let v3_path = bm25_v3_mmap_path(eng.dir(), &clean_stemmer);
+            if v3_path.exists() {
+                let _ = std::fs::remove_file(&v3_path);
+            }
+        }
+        (generation, Box::new(eng.snapshot_view()))
+    };
+    let index = build_mmap_bm25_on_disk(&view, generation, &clean_stemmer, key)?;
+    cache_mmap_bm25(key, &clean_stemmer, index);
+    Ok(())
+}
+
 /// Evict any process-local BM25 handle for `store` so the next lexical query reopens from `mmap` or rebuilds.
 pub fn evict_bm25_ram_cache(store: &Store) {
     clear_bm25_ram_cache_for_store(store);
@@ -1497,6 +1541,16 @@ fn search_lin_bm25(
 // ============================================================================
 // Term-frequency fallback
 // ============================================================================
+
+pub(crate) fn search_tf_fallback(
+    store: &Store,
+    query: &str,
+    top_k: usize,
+    filters: &LexFilters,
+) -> Result<Vec<SearchHit>> {
+    let r = store.read()?;
+    search_tf(&r, query, top_k, filters)
+}
 
 fn search_tf(
     r: &impl LinReader,
@@ -2695,5 +2749,24 @@ mod tests {
         assert!(vac.bytes_after.unwrap_or(0) > 0);
         let stats = store.stats().unwrap();
         assert_eq!(stats.0, 2);
+    }
+
+    #[test]
+    fn ensure_fts_and_reindex_fts_materialize_and_refresh_mmap_index() {
+        let dir = tempfile::tempdir().unwrap();
+        let db_path = dir.path().join("fts-refresh.lin");
+        let store = Store::open(&db_path).unwrap();
+        seed_docs(&store);
+
+        let mmap_path = db_path.join("bm25_porter.v3.mmap");
+        assert!(!mmap_path.exists());
+        let state = store.maintenance().ensure_fts("porter").unwrap();
+        assert_eq!(state.backend, FtsBackend::DuckDbBm25);
+        assert!(mmap_path.exists(), "ensure_fts must pre-warm .v3.mmap");
+
+        std::fs::remove_file(&mmap_path).unwrap();
+        assert!(!mmap_path.exists());
+        store.maintenance().reindex_fts(Some("porter")).unwrap();
+        assert!(mmap_path.exists(), "reindex_fts must rebuild .v3.mmap");
     }
 }

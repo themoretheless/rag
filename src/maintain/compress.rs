@@ -198,6 +198,14 @@ pub fn maintain_compress(
     // L2 decisions compare stored vectors and may delete or tombstone documents.
     // Refuse the entire workflow before CHECKPOINT, L1 merges, or ops-log writes
     // when a corpus migration is incomplete or the runtime identity differs.
+    let _search_guard = if opts.dry_run && opts.level >= 2 {
+        Some(crate::db::search::acquire_corpus_search_guard(
+            store,
+            crate::models::SearchMode::Vec,
+        )?)
+    } else {
+        None
+    };
     if opts.level >= 2 {
         store
             .embedding_manifest()
@@ -438,12 +446,13 @@ impl<'a> CompressRun<'a> {
 
         // Build undirected merge plan: greedy, highest cosine first, each id once.
         let mut consumed: std::collections::HashSet<String> = std::collections::HashSet::new();
-        // Already removed/tombstoned ids this run (exact phase).
-        for m in &self.merges {
-            if m.disposition == "deleted" || m.disposition == "tombstoned" {
-                consumed.insert(m.remove_id.clone());
-            }
-        }
+        // Already removed/tombstoned ids this run (exact phase — includes ids beyond REPORT_LIST_CAP).
+        consumed.extend(
+            self.planned_deletes
+                .iter()
+                .chain(&self.planned_tombstones)
+                .cloned(),
+        );
 
         // A document often appears in several pairs; load each one once.
         let mut loaded: std::collections::HashMap<String, Option<Document>> =

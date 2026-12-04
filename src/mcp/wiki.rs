@@ -499,6 +499,18 @@ impl RagServer {
             None
         };
 
+        let remaining_ms = budget
+            .checked_sub(started.elapsed())
+            .filter(|v| !v.is_zero())
+            .ok_or_else(|| {
+                mcp_error(AppError::timeout(
+                    "search timeout budget exceeded before retrieval",
+                ))
+            })?
+            .as_millis()
+            .max(1)
+            .min(u64::MAX as u128) as u64;
+
         let opts = SearchQuery {
             mode,
             top_k: pool_k,
@@ -513,6 +525,7 @@ impl RagServer {
             max_chunks_per_document,
             // With a reranker the budget is applied after it has seen the pool.
             max_context_tokens: max_context_tokens.filter(|_| reranker.is_none()),
+            timeout_ms: Some(remaining_ms),
             fts_stemmer: self.config.fts_stemmer.clone(),
             ..SearchQuery::default()
         };
@@ -521,6 +534,7 @@ impl RagServer {
             search_with_corpus_guard(&self.store, &opts, &corpus_guard)
         })
         .map_err(mcp_error)?;
+        drop(corpus_guard);
         let hits = match reranker {
             Some(reranker) => {
                 retrieval::rerank_hits_or_fallback(

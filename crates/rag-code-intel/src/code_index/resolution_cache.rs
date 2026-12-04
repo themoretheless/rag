@@ -178,8 +178,29 @@ pub(super) fn resolve(
         .and_then(|v| serde_json::from_value::<Cache>(v).ok())
         .filter(|c| c.contract_version == 1 && c.format_version == INDEX_FORMAT_VERSION);
     let mut interfaces = BTreeMap::new();
+    let mut mixed_projects: HashSet<Option<String>> = HashSet::new();
+    let mut project_interface_lists: HashMap<Option<String>, Vec<(&String, &String)>> =
+        HashMap::new();
     for (id, doc) in docs {
         interfaces.insert(id.clone(), interface(doc)?);
+        if !doc.path.ends_with(".rs")
+            && !rust_cargo::manifest(&doc.path)
+            && doc.rust_compiler.is_none()
+            && !rust_compiler::config_input(&doc.path)
+        {
+            mixed_projects.insert(doc.project.clone());
+        }
+    }
+    for (id, doc) in docs {
+        project_interface_lists
+            .entry(doc.project.clone())
+            .or_default()
+            .push((id, &interfaces[id]));
+    }
+    let mut project_scope_hashes: HashMap<Option<String>, (usize, String)> = HashMap::new();
+    for (project, items) in &project_interface_lists {
+        let hash = content_hash(&serde_json::to_string(items)?);
+        project_scope_hashes.insert(project.clone(), (items.len(), hash));
     }
     let known: HashSet<_> = symbols.iter().map(|s| s.id.as_str()).collect();
     let mut entries = BTreeMap::new();
@@ -190,39 +211,40 @@ pub(super) fn resolve(
     let mut invalid = 0;
     let mut dependency_inputs = 0;
     for (id, doc) in docs {
-        let mixed = docs.values().any(|d| {
-            d.project == doc.project
-                && !d.path.ends_with(".rs")
-                && !rust_cargo::manifest(&d.path)
-                && d.rust_compiler.is_none()
-                && !rust_compiler::config_input(&d.path)
-        });
+        let mixed = mixed_projects.contains(&doc.project);
         let scoped_ids = if doc.path.ends_with(".rs") && !mixed {
             rust_cargo::resolution_documents(docs, doc)
         } else {
             None
         };
-        let scope = if doc.references.is_empty() {
-            std::collections::BTreeSet::new()
-        } else if let Some(ids) = scoped_ids {
+        let key = if doc.references.is_empty() {
+            content_hash(&serde_json::to_string(&(
+                INDEX_FORMAT_VERSION,
+                document_value(doc)?,
+                Vec::<(&String, &String)>::new(),
+            ))?)
+        } else if let Some(scope) = scoped_ids {
             scoped += 1;
-            ids
+            dependency_inputs += scope.len();
+            content_hash(&serde_json::to_string(&(
+                INDEX_FORMAT_VERSION,
+                document_value(doc)?,
+                scope
+                    .iter()
+                    .map(|id| (id, &interfaces[id]))
+                    .collect::<Vec<_>>(),
+            ))?)
         } else {
             project_fallback += 1;
-            docs.iter()
-                .filter(|(_, d)| d.project == doc.project)
-                .map(|(id, _)| id.clone())
-                .collect()
+            let (count, scope_hash) = &project_scope_hashes[&doc.project];
+            dependency_inputs += *count;
+            content_hash(&serde_json::to_string(&(
+                INDEX_FORMAT_VERSION,
+                document_value(doc)?,
+                &doc.project,
+                scope_hash,
+            ))?)
         };
-        dependency_inputs += scope.len();
-        let key = content_hash(&serde_json::to_string(&(
-            INDEX_FORMAT_VERSION,
-            document_value(doc)?,
-            scope
-                .iter()
-                .map(|id| (id, &interfaces[id]))
-                .collect::<Vec<_>>(),
-        ))?);
         let old = if force {
             None
         } else {

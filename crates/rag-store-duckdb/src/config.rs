@@ -298,11 +298,11 @@ impl FromStr for ToolSurface {
     }
 }
 
-/// Parse `RAG_HTTP_BIND` like `127.0.0.1:7432`. Empty / unset → None.
-///
-/// Non-loopback binds require `RAG_HTTP_ALLOW_REMOTE=1|true|yes|on`.
-/// Startup additionally validates bearer credentials via `validate_security`.
-pub fn parse_bind(raw: &str) -> Result<Option<SocketAddr>, AppError> {
+/// Parse `RAG_HTTP_BIND` like `127.0.0.1:7432` with an explicit remote-bind toggle.
+pub fn parse_bind_with_allow_remote(
+    raw: &str,
+    allow_remote: bool,
+) -> Result<Option<SocketAddr>, AppError> {
     let s = raw.trim();
     if s.is_empty() {
         return Ok(None);
@@ -310,19 +310,25 @@ pub fn parse_bind(raw: &str) -> Result<Option<SocketAddr>, AppError> {
     let addr = s
         .parse::<SocketAddr>()
         .map_err(|e| AppError::config(format!("invalid RAG_HTTP_BIND '{s}': {e}")))?;
-    if !addr.ip().is_loopback() {
-        let allow = std::env::var("RAG_HTTP_ALLOW_REMOTE")
-            .ok()
-            .and_then(|v| crate::config::parse_env_truthy(&v))
-            .unwrap_or(false);
-        if !allow {
-            return Err(AppError::config(format!(
-                "RAG_HTTP_BIND '{s}' is not loopback; set RAG_HTTP_ALLOW_REMOTE=true to expose \
-                 authenticated HTTP/MCP on the network"
-            )));
-        }
+    if !addr.ip().is_loopback() && !allow_remote {
+        return Err(AppError::config(format!(
+            "RAG_HTTP_BIND '{s}' is not loopback; set RAG_HTTP_ALLOW_REMOTE=true to expose \
+             authenticated HTTP/MCP on the network"
+        )));
     }
     Ok(Some(addr))
+}
+
+/// Parse `RAG_HTTP_BIND` like `127.0.0.1:7432`. Empty / unset → None.
+///
+/// Non-loopback binds require `RAG_HTTP_ALLOW_REMOTE=1|true|yes|on`.
+/// Startup additionally validates bearer credentials via `validate_security`.
+pub fn parse_bind(raw: &str) -> Result<Option<SocketAddr>, AppError> {
+    let allow = std::env::var("RAG_HTTP_ALLOW_REMOTE")
+        .ok()
+        .and_then(|v| crate::config::parse_env_truthy(&v))
+        .unwrap_or(false);
+    parse_bind_with_allow_remote(raw, allow)
 }
 
 impl Default for Config {

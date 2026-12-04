@@ -464,3 +464,73 @@ fn final_fts_panic_without_merge_preserves_noop_report_and_audit() {
         false,
     );
 }
+
+#[test]
+fn l2_consumed_tracks_exact_deletes_beyond_report_cap() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("l2-over-100.lin");
+    let store = crate::testkit::open_test_store(&path).unwrap();
+    let dims = 128usize;
+    let mut cfg = test_config(path, dims);
+    cfg.maint_max_docs = 250;
+
+    // Seed 106 copies of the same body (105 exact deletes in L1, past REPORT_LIST_CAP=100)
+    // with orthogonal basis vectors for 0..104 so `near_duplicate_pairs` is not saturated
+    // by intra-group pairs, and share basis 105 between `dup-105` (the 105th L1 delete)
+    // and `near-dup` so L2 inspects `(dup-105, near-dup)`.
+    let shared_body = "exact duplicate corpus body shared across many docs";
+    let basis = |idx: usize| -> Vec<f32> {
+        let mut v = vec![0.0; dims];
+        v[idx] = 1.0;
+        v
+    };
+    for i in 0..106 {
+        seed_doc(
+            &store,
+            &format!("dup-{i:03}"),
+            &format!("Dup {i:03}"),
+            shared_body,
+            "wiki",
+            basis(i),
+        );
+    }
+    seed_doc(
+        &store,
+        "near-dup",
+        "Near",
+        "distinct text sharing basis 105 with dup-105",
+        "wiki",
+        basis(105),
+    );
+    store.maintenance().ensure_fts(&cfg.fts_stemmer).unwrap();
+    store
+        .embedding_manifest()
+        .write_embedding_manifest_from_config(&cfg)
+        .unwrap();
+
+    let mut opts = CompressOptions::from_config(&cfg);
+    opts.level = 2;
+    opts.dry_run = false;
+    opts.confirm = true;
+    opts.max_docs = 250;
+    opts.near_dup_threshold = 0.99;
+
+    let report = maintain_compress(&store, &cfg, &opts).unwrap();
+    assert_eq!(report.near_duplicates.len(), 1);
+    // L1 deleted `dup-105` beyond REPORT_LIST_CAP=100; L2 `consumed` must skip the pair
+    // rather than merging `near-dup` into an already-deleted `dup-105`.
+    assert_eq!(report.docs_removed, 105);
+    assert!(
+        report.merges.iter().all(|m| m.action != "merge_near_dup"),
+        "expected no L2 merge when partner was deleted by L1"
+    );
+    let surviving: Vec<String> = store
+        .documents()
+        .list_documents()
+        .unwrap()
+        .into_iter()
+        .map(|d| d.id)
+        .collect();
+    assert_eq!(surviving.len(), 2);
+    assert!(surviving.iter().any(|id| id == "near-dup"));
+}

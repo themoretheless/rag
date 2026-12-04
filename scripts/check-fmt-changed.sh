@@ -70,10 +70,12 @@ fi
 # intentionally word-split so CI can pin a toolchain (`rustup run stable rustfmt`).
 RUSTFMT_CMD=${RUSTFMT_CMD:-rustfmt}
 # shellcheck disable=SC2086
-xargs -0 $RUSTFMT_CMD --edition 2024 --check <"$WORK/files.nul" >"$WORK/fmt.out" 2>&1 || true
+rc=0
+xargs -0 $RUSTFMT_CMD --edition 2024 --check <"$WORK/files.nul" >"$WORK/fmt.out" 2>&1 || rc=$?
 awk '
   /^Diff in / {
-    p = $3
+    p = $0
+    sub(/^Diff in /, "", p)
     sub(/:$/, "", p)            # trailing colon, not the path/line separator
     line = p
     sub(/^.*:/, "", line)
@@ -83,6 +85,11 @@ awk '
 ' "$WORK/fmt.out" >"$WORK/drift.tsv"
 
 if [ ! -s "$WORK/drift.tsv" ]; then
+  if [ "$rc" -ne 0 ]; then
+    cat "$WORK/fmt.out" >&2
+    echo "check-fmt-changed: rustfmt exited with status $rc without reporting diffs." >&2
+    exit "$rc"
+  fi
   echo "check-fmt-changed: rustfmt is clean on the changed files."
   exit 0
 fi

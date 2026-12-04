@@ -366,7 +366,7 @@ fn validate_query(query: &SearchQuery) -> Result<()> {
 
 fn enforce_timeout(started: Instant, timeout_ms: Option<u64>, stage: &str) -> Result<()> {
     if timeout_ms.is_some_and(|ms| started.elapsed() > Duration::from_millis(ms.max(1))) {
-        return Err(AppError::config(format!(
+        return Err(AppError::timeout(format!(
             "search timeout budget exceeded after {stage}"
         )));
     }
@@ -2036,8 +2036,23 @@ fn load_vector_documents(r: &impl LinReader, filters: &LexFilters) -> Result<Vec
 }
 
 fn normalized_vector(vector: &[f32]) -> Option<Vec<f32>> {
-    let norm = vector.iter().map(|value| value * value).sum::<f32>().sqrt();
-    (norm > 0.0).then(|| vector.iter().map(|value| value / norm).collect())
+    if vector.iter().any(|value| !value.is_finite()) {
+        return None;
+    }
+    let norm = vector
+        .iter()
+        .map(|&value| {
+            let v = f64::from(value);
+            v * v
+        })
+        .sum::<f64>()
+        .sqrt();
+    (norm.is_finite() && norm > 0.0).then(|| {
+        vector
+            .iter()
+            .map(|&value| (f64::from(value) / norm) as f32)
+            .collect()
+    })
 }
 
 fn hydrate_vector_hits(
@@ -2126,17 +2141,14 @@ fn search_lex(
     query_text: &str,
     top_k: usize,
     filters: &LexFilters,
-    fts_stemmer: &str,
+    _fts_stemmer: &str,
 ) -> Result<Vec<SearchHit>> {
     if top_k == 0 || query_text.trim().is_empty() {
         return Ok(Vec::new());
     }
 
-    let hits = fts::search_bm25_with_stemmer(store, query_text, top_k, filters, Some(fts_stemmer))?;
-    debug!(
-        count = hits.len(),
-        "lex search via db::fts (BM25 or TF fallback)"
-    );
+    let hits = fts::search_tf_fallback(store, query_text, top_k, filters)?;
+    debug!(count = hits.len(), "lex search via db::fts (TF fallback)");
     Ok(hits)
 }
 

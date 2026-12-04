@@ -266,6 +266,11 @@ impl Store {
         let predicate = normalize_predicate(predicate)?;
         let old_object = require_nonempty(old_object, "old_object")?;
         let new_object = require_nonempty(new_object, "new_object")?;
+        if old_object == new_object {
+            return Err(AppError::config(
+                "kg_supersede: old_object and new_object must differ",
+            ));
+        }
         let at = at.unwrap_or_else(Utc::now);
         let at_s = format_ts(at);
         let now = Utc::now();
@@ -300,6 +305,9 @@ impl Store {
             let new_id = existing_new_id.unwrap_or_else(|| Uuid::new_v4().to_string());
 
             for id in &old_ids {
+                if id == &new_id {
+                    continue;
+                }
                 tx.update_where(
                     "kg_facts",
                     lin::query::pred::eq("id", id.as_str()),
@@ -713,5 +721,39 @@ mod tests {
                 })
                 .is_err()
         );
+    }
+
+    #[test]
+    fn kg_supersede_rejects_identical_old_and_new_object() {
+        let store = open_temp();
+        store
+            .kg_add(KgFactInput {
+                subject: "svc",
+                predicate: "status",
+                object: "active",
+                valid_from: None,
+                valid_to: None,
+                source_document_id: None,
+                confidence: None,
+                metadata_json: None,
+            })
+            .unwrap();
+        let err = store
+            .kg_supersede(KgSupersedeInput {
+                subject: "svc",
+                predicate: "status",
+                old_object: "active",
+                new_object: " active ",
+                at: None,
+                source_document_id: None,
+                confidence: None,
+            })
+            .unwrap_err();
+        assert!(matches!(err, AppError::Config(_)), "{err}");
+        let active = store
+            .kg_query(Some("svc"), Some("status"), None, None)
+            .unwrap();
+        assert_eq!(active.len(), 1);
+        assert_eq!(active[0].status, "active");
     }
 }

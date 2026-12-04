@@ -122,8 +122,22 @@ fn import_items(out: &mut IndexedDocument, node: Node, prefix: &str, items: &str
     }
 }
 fn rust_use(out: &mut IndexedDocument, node: Node, prefix: &str, body: &str) {
+    rust_use_depth(out, node, prefix, body, 0);
+}
+
+fn rust_use_depth(
+    out: &mut IndexedDocument,
+    node: Node,
+    prefix: &str,
+    body: &str,
+    group_depth: usize,
+) {
+    const MAX_USE_DEPTH: usize = 32;
+    if group_depth >= MAX_USE_DEPTH {
+        return;
+    }
     // Split only at group depth zero (nested grouped use declarations).
-    let mut depth = 0;
+    let mut depth = 0usize;
     let mut start = 0;
     for (i, c) in body
         .char_indices()
@@ -131,16 +145,19 @@ fn rust_use(out: &mut IndexedDocument, node: Node, prefix: &str, body: &str) {
     {
         match c {
             '{' => depth += 1,
-            '}' => depth -= 1,
+            '}' => depth = depth.saturating_sub(1),
             ',' if depth == 0 => {
                 let item = body[start..i].trim();
                 if let Some(open) = item.find('{') {
-                    if let Some(close) = item.rfind('}') {
-                        rust_use(
+                    if let Some(close) = item.rfind('}')
+                        && open < close
+                    {
+                        rust_use_depth(
                             out,
                             node,
                             &format!("{prefix}{}", &item[..open]),
                             &item[open + 1..close],
+                            group_depth + 1,
                         );
                     }
                 } else if !item.is_empty() {
@@ -279,7 +296,9 @@ pub(super) fn collect(node: Node, source: &str, out: &mut IndexedDocument) {
                     .unwrap_or("")
                     .trim();
                 if let Some(open) = clause.find('{') {
-                    if let Some(close) = clause.rfind('}') {
+                    if let Some(close) = clause.rfind('}')
+                        && open < close
+                    {
                         import_items(out, node, &format!("{module}::"), &clause[open + 1..close]);
                     }
                 }

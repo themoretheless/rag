@@ -86,11 +86,11 @@ impl OpenAiEmbedder {
             input: texts,
         };
 
-        let response = self
-            .client
-            .post(self.embeddings_url())
-            .header("Authorization", format!("Bearer {}", self.api_key))
-            .json(&body)
+        let mut req = self.client.post(self.embeddings_url()).json(&body);
+        if !self.api_key.is_empty() {
+            req = req.header("Authorization", format!("Bearer {}", self.api_key));
+        }
+        let response = req
             .send()
             .await
             .map_err(|e| AppError::embeddings(format!("embeddings request failed: {e}")))?;
@@ -116,40 +116,7 @@ impl OpenAiEmbedder {
             )));
         }
 
-        // Prefer restoring order via `index` when the API provides distinct indices.
-        // If `index` is omitted (serde default 0 for every item), keep response order.
-        let has_distinct_indices = parsed
-            .data
-            .iter()
-            .enumerate()
-            .any(|(i, item)| item.index != i);
-
-        let mut items = parsed.data;
-        if has_distinct_indices {
-            items.sort_by_key(|item| item.index);
-            for (i, item) in items.iter().enumerate() {
-                if item.index != i {
-                    return Err(AppError::embeddings(format!(
-                        "embeddings API returned unexpected or duplicate index {} at position {i}",
-                        item.index
-                    )));
-                }
-            }
-        }
-
-        let mut vectors = Vec::with_capacity(items.len());
-        for item in items {
-            if item.embedding.len() != self.dims {
-                return Err(AppError::embeddings(format!(
-                    "embedding dimension mismatch: expected {}, got {}",
-                    self.dims,
-                    item.embedding.len()
-                )));
-            }
-            vectors.push(item.embedding);
-        }
-
-        Ok(vectors)
+        validate_and_order_response(parsed, self.dims)
     }
 }
 
@@ -188,5 +155,71 @@ struct EmbeddingsResponse {
 struct EmbeddingData {
     embedding: Vec<f32>,
     #[serde(default)]
-    index: usize,
+    index: Option<usize>,
+}
+
+fn validate_and_order_response(parsed: EmbeddingsResponse, dims: usize) -> Result<Vec<Vec<f32>>> {
+    // Validate per-item `index`: either all items provide contiguous 0..N
+    // indices (which we sort by), or none provide `index` and we keep wire order.
+    let index_count = parsed
+        .data
+        .iter()
+        .filter(|item| item.index.is_some())
+        .count();
+    let mut items = parsed.data;
+    if index_count == items.len() {
+        items.sort_by_key(|item| item.index);
+        for (i, item) in items.iter().enumerate() {
+            if item.index != Some(i) {
+                return Err(AppError::embeddings(format!(
+                    "embeddings API returned unexpected or duplicate index {:?} at position {i}",
+                    item.index
+                )));
+            }
+        }
+    } else if index_count > 0 {
+        return Err(AppError::embeddings(
+            "embeddings API returned inconsistent item indices",
+        ));
+    }
+
+    let mut vectors = Vec::with_capacity(items.len());
+    for item in items {
+        super::validate_embedding(&item.embedding, dims)?;
+        vectors.push(item.embedding);
+    }
+    Ok(vectors)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn openai_response_index_validation_rejects_duplicate_and_partial_indices() {
+        let dup: EmbeddingsResponse = serde_json::from_str(
+            r#"{"data":[{"embedding":[1.0,0.0],"index":0},{"embedding":[0.0,1.0],"index":0}]}"#,
+        )
+        .unwrap();
+        assert!(validate_and_order_response(dup, 2).is_err());
+
+        let mixed: EmbeddingsResponse = serde_json::from_str(
+            r#"{"data":[{"embedding":[1.0,0.0],"index":0},{"embedding":[0.0,1.0]}]}"#,
+        )
+        .unwrap();
+        assert!(validate_and_order_response(mixed, 2).is_err());
+
+        let reordered: EmbeddingsResponse = serde_json::from_str(
+            r#"{"data":[{"embedding":[0.0,1.0],"index":1},{"embedding":[1.0,0.0],"index":0}]}"#,
+        )
+        .unwrap();
+        let vecs = validate_and_order_response(reordered, 2).unwrap();
+        assert_eq!(vecs, vec![vec![1.0, 0.0], vec![0.0, 1.0]]);
+
+        let omitted: EmbeddingsResponse =
+            serde_json::from_str(r#"{"data":[{"embedding":[0.0,1.0]},{"embedding":[1.0,0.0]}]}"#)
+                .unwrap();
+        let vecs = validate_and_order_response(omitted, 2).unwrap();
+        assert_eq!(vecs, vec![vec![0.0, 1.0], vec![1.0, 0.0]]);
+    }
 }

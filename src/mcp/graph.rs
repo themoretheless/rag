@@ -476,11 +476,17 @@ impl RagServer {
         let depth = params.depth.unwrap_or(1);
         let max_nodes = params.max_nodes.unwrap_or(DEFAULT_TRAVERSAL_MAX_NODES);
 
-        let query_vecs = self
-            .embedder
-            .embed(&[params.query])
-            .await
-            .map_err(mcp_error)?;
+        let query_vecs = tokio::time::timeout(
+            std::time::Duration::from_millis(crate::retrieval::DEFAULT_SEARCH_TIMEOUT_MS),
+            self.embedder.embed(&[params.query]),
+        )
+        .await
+        .map_err(|_| {
+            mcp_error(AppError::timeout(
+                "search timeout budget exceeded during embedding",
+            ))
+        })?
+        .map_err(mcp_error)?;
         let query_emb = query_vecs.into_iter().next().ok_or_else(|| {
             McpError::internal_error("embedder returned no vector for query", None)
         })?;
@@ -499,6 +505,7 @@ impl RagServer {
             )
         })
         .map_err(mcp_error)?;
+        drop(corpus_guard);
 
         let mut merged_nodes: std::collections::HashMap<String, GraphNode> =
             std::collections::HashMap::new();

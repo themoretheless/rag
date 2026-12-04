@@ -161,9 +161,21 @@ pub(super) fn apply_drop_tombstones(
     params: &DropTombstonesParams,
     config: &Config,
     dry_run: bool,
+    remaining_docs: usize,
 ) -> Result<StepResult> {
+    if remaining_docs == 0 {
+        return Ok(StepResult {
+            outcome: skip_outcome(
+                index,
+                name,
+                None,
+                "no remaining document budget for drop_tombstones",
+            ),
+            docs_delta: 0,
+        });
+    }
     let allow_raw_delete = params.allow_raw_delete;
-    let max_docs = capped_max_docs(params.max_docs, config);
+    let max_docs = capped_max_docs(params.max_docs, config).min(remaining_docs);
 
     let candidates = crate::db::analytics::tombstone_candidates(store, max_docs)?;
 
@@ -173,6 +185,13 @@ pub(super) fn apply_drop_tombstones(
             docs_delta: 0,
         });
     }
+
+    let delete_ids = candidates
+        .iter()
+        .filter(|(_, layer)| allow_raw_delete || !crate::models::Layer::Raw.is(layer))
+        .map(|(id, _)| id.clone())
+        .collect::<Vec<_>>();
+    let skipped_raw = candidates.len().saturating_sub(delete_ids.len());
 
     if dry_run {
         return Ok(StepResult {
@@ -185,18 +204,13 @@ pub(super) fn apply_drop_tombstones(
                 Some(json!({
                     "candidates": candidates.iter().map(|(id, layer)| json!({"id": id, "layer": layer})).collect::<Vec<_>>(),
                     "allow_raw_delete": allow_raw_delete,
+                    "max_docs": max_docs,
                 })),
             ),
-            docs_delta: 0,
+            docs_delta: delete_ids.len(),
         });
     }
 
-    let delete_ids = candidates
-        .iter()
-        .filter(|(_, layer)| allow_raw_delete || !crate::models::Layer::Raw.is(layer))
-        .map(|(id, _)| id.clone())
-        .collect::<Vec<_>>();
-    let skipped_raw = candidates.len().saturating_sub(delete_ids.len());
     let deleted = if delete_ids.is_empty() {
         0
     } else {
@@ -220,7 +234,7 @@ pub(super) fn apply_drop_tombstones(
                 "max_docs": max_docs,
             })),
         ),
-        docs_delta: 0,
+        docs_delta: deleted,
     })
 }
 

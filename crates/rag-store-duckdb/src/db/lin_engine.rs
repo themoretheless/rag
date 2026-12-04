@@ -1796,12 +1796,25 @@ pub trait LinWriter: LinReader {
 
     /// Delete matching rows (`cas each`), returning `Ok(0)` instead of error when 0 rows match.
     fn delete_where(&mut self, collection: &str, pred: Pred) -> Result<usize> {
+        let bridge = self.bridge_embedder().clone();
+        if self.disk_v2().is_some() {
+            bridge.ensure_writable()?;
+        }
         if let Some(eng) = self.disk_v2_mut() {
             if !eng.has_table(collection) {
                 return Err(AppError::db(format!("missing collection: {collection}")));
             }
             let now_ms = Utc::now().timestamp_millis();
-            return Ok(eng.delete_where(collection, &pred, now_ms)?);
+            return eng
+                .delete_where(collection, &pred, now_ms)
+                .map_err(|error| {
+                    bridge.mark_commit_failed();
+                    tracing::error!(
+                        error = %error,
+                        "lin delete_where failed; refusing further writes until restart"
+                    );
+                    error.into()
+                });
         }
         let stmt = Stmt::Delete {
             collection: collection.to_string(),
@@ -2010,6 +2023,15 @@ impl<'a> LinReadGuard<'a> {
     pub(crate) fn new(guard: RwLockReadGuard<'a, LinBackend>) -> Self {
         Self { guard }
     }
+
+    pub(crate) fn ensure_not_commit_failed(&self) -> Result<()> {
+        match &*self.guard {
+            LinBackend::DiskV2 { bridge, .. } | LinBackend::Primary { bridge, .. } => {
+                bridge.ensure_writable()
+            }
+            LinBackend::ReadOnlyDir { .. } => Ok(()),
+        }
+    }
 }
 
 impl LinReader for LinReadGuard<'_> {
@@ -2078,7 +2100,10 @@ impl<'a> LinWriteGuard<'a> {
     /// Run full out-of-core segment compaction (`DiskEngineV2::vacuum`) or `checkpoint()` on `:memory:`/v1.
     pub fn vacuum(&mut self) -> Result<lin::disk::CompactionReport> {
         match &mut *self.guard {
-            LinBackend::DiskV2 { engine, .. } => Ok(engine.vacuum()?),
+            LinBackend::DiskV2 { engine, bridge, .. } => {
+                bridge.ensure_writable()?;
+                Ok(engine.vacuum()?)
+            }
             LinBackend::Primary { db, .. } => {
                 db.checkpoint()?;
                 Ok(lin::disk::CompactionReport::default())
@@ -2091,7 +2116,8 @@ impl<'a> LinWriteGuard<'a> {
     pub fn export_backup(&mut self, dst: &Path) -> Result<()> {
         let clean = normalize_lin_path(dst);
         match &mut *self.guard {
-            LinBackend::DiskV2 { engine, .. } => {
+            LinBackend::DiskV2 { engine, bridge, .. } => {
+                bridge.ensure_writable()?;
                 engine.export_portable_backup_file(&clean)?;
                 Ok(())
             }
@@ -2108,8 +2134,9 @@ impl<'a> LinWriteGuard<'a> {
     /// so backup serialization can proceed after releasing the `Store` lock.
     pub fn capture_portable_snapshot(&mut self) -> Result<lin::persist::Snapshot> {
         match &mut *self.guard {
-            LinBackend::DiskV2 { engine, .. } => {
-                let _ = engine.checkpoint();
+            LinBackend::DiskV2 { engine, bridge, .. } => {
+                bridge.ensure_writable()?;
+                engine.checkpoint()?;
                 Ok(engine.to_legacy_snapshot()?)
             }
             LinBackend::Primary { db, .. } => {
@@ -2866,5 +2893,39 @@ mod lock_tests {
         assert!(!backend.is_poisoned());
         let mut w = write_lock(&backend).expect("write lock after a panic");
         w.ensure_col("t", false, &[("id", "id")]).expect("write");
+    }
+
+    #[test]
+    fn commit_failed_blocks_vacuum_backup_snapshot_and_delete_where_on_disk_v2() {
+        let dir = tempfile::tempdir().unwrap();
+        let db_path = dir.path().join("failstop.lin");
+        let store = crate::db::Store::open(&db_path).unwrap();
+        {
+            let mut w = store.write().unwrap();
+            w.disk_v2_mut().unwrap();
+        }
+        {
+            let r = store.read().unwrap();
+            match &*r.guard {
+                LinBackend::DiskV2 { bridge, .. } => bridge.mark_commit_failed(),
+                _ => panic!("expected DiskV2 backend"),
+            }
+        }
+        {
+            let r = store.read().unwrap();
+            assert!(r.ensure_not_commit_failed().is_err());
+        }
+        {
+            let mut w = store.write().unwrap();
+            assert!(w.vacuum().is_err());
+            assert!(w.capture_portable_snapshot().is_err());
+            assert!(w.export_backup(&dir.path().join("out.linbak")).is_err());
+            assert!(
+                w.delete_where("documents", lin::query::pred::eq("id", "missing"))
+                    .is_err()
+            );
+        }
+        let backup_out = dir.path().join("published.lin");
+        assert!(store.backup_database(&backup_out, false, false).is_err());
     }
 }

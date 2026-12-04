@@ -324,6 +324,19 @@ impl Store {
         Ok(())
     }
 
+    /// Return true when `source_manifest` binds `canonical_path` to `document_id`.
+    pub fn has_source_manifest_for_document(
+        &self,
+        canonical_path: &str,
+        document_id: &str,
+    ) -> Result<bool> {
+        let r = self.read()?;
+        let Some(row) = r.get_by_id("source_manifest", canonical_path)? else {
+            return Ok(false);
+        };
+        Ok(cell_str(&row, "document_id") == Some(document_id))
+    }
+
     /// Delete one manifest record. Returns true when a row was removed.
     pub fn delete_source_manifest(&self, canonical_path: &str) -> Result<bool> {
         let mut w = self.write()?;

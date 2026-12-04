@@ -95,11 +95,15 @@ pub(super) fn collect(node: Node<'_>, source: &str, out: &mut IndexedDocument) {
     {
         if let Some(module) = node.child_by_field_name("source") {
             let raw = text(module, source);
-            if raw.len() >= 2 {
+            if let Some(unquoted) = raw
+                .strip_prefix('"')
+                .and_then(|s| s.strip_suffix('"'))
+                .or_else(|| raw.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')))
+            {
                 push(
                     out,
                     node,
-                    &raw[1..raw.len() - 1],
+                    unquoted,
                     if node.kind() == "export_statement" {
                         "esm_reexport"
                     } else {

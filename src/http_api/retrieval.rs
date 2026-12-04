@@ -56,28 +56,60 @@ async fn source_file(
     Query(query): Query<SourceFileQuery>,
 ) -> axum::response::Response {
     let store = state.store.clone();
+    let ingest_roots = state.config.ingest_roots.clone();
     let document_id = query.document_id;
-    let document = match super::run_blocking("source document", move || {
-        store.documents().get_document(&document_id)
+    let path = match super::run_blocking("source document", move || {
+        let Some(document) = store.documents().get_document(&document_id)? else {
+            return Err(AppError::not_found("document not found"));
+        };
+        let Some(source_file) = document.source_file.as_deref() else {
+            return Err(AppError::not_found("document has no original source file"));
+        };
+        // Resolve symlinks once off the async worker and check the very path
+        // that will be read against allowlist, live-DB, exclusion, and provenance.
+        let requested = std::path::Path::new(source_file);
+        let canonical = requested.canonicalize().ok();
+        let path = canonical.as_deref().unwrap_or(requested);
+        check_path_allowlist(path, &ingest_roots)
+            .map_err(|error| AppError::forbidden(error.to_string()))?;
+        crate::util::path::refuse_live_database_target(path, store.path())?;
+        let excluded = ingest_roots.iter().any(|root| {
+            let root_canon = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+            crate::source_scan::is_explicitly_excluded_source_path(&root_canon, path)
+        });
+        if excluded {
+            return Err(AppError::forbidden(
+                "source path is inside an excluded directory",
+            ));
+        }
+        let file_uri_canon = format!("file://{}", path.display());
+        let file_uri_raw = format!("file://{source_file}");
+        let uri_matches = document.uri == file_uri_canon || document.uri == file_uri_raw;
+        let provenance_ok = if uri_matches {
+            true
+        } else {
+            let path_str = path.to_string_lossy().into_owned();
+            store
+                .source_manifest()
+                .has_source_manifest_for_document(&path_str, &document.id)?
+                || (source_file != path_str
+                    && store
+                        .source_manifest()
+                        .has_source_manifest_for_document(source_file, &document.id)?)
+        };
+        if !provenance_ok {
+            return Err(AppError::forbidden(
+                "source file is not backed by an ingested disk source",
+            ));
+        }
+        Ok(path.to_path_buf())
     })
     .await
     {
-        Ok(Some(document)) => document,
-        Ok(None) => return api_err(AppError::not_found("document not found")),
+        Ok(path) => path,
         Err(error) => return api_err(error),
     };
-    let Some(source_file) = document.source_file.as_deref() else {
-        return api_err(AppError::not_found("document has no original source file"));
-    };
-    // Serve the resolved path the allowlist approved, not a link that can be
-    // retargeted between the check and the read.
-    let requested = std::path::Path::new(source_file);
-    let canonical = requested.canonicalize().ok();
-    let path = canonical.as_deref().unwrap_or(requested);
-    if let Err(error) = check_path_allowlist(path, &state.config.ingest_roots) {
-        return api_err(AppError::forbidden(error.to_string()));
-    }
-    let metadata = match tokio::fs::metadata(path).await {
+    let metadata = match tokio::fs::metadata(&path).await {
         Ok(metadata) if metadata.is_file() => metadata,
         Ok(_) => return api_err(AppError::not_found("source path is not a regular file")),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
@@ -92,36 +124,78 @@ async fn source_file(
         )
             .into_response();
     }
-    let bytes = match tokio::fs::read(path).await {
+    let bytes = match tokio::fs::read(&path).await {
         Ok(bytes) => bytes,
         Err(error) => return api_err(error.into()),
     };
+    if bytes.len() as u64 > MAX_SOURCE_FILE_BYTES {
+        return (
+            StatusCode::PAYLOAD_TOO_LARGE,
+            Json(json!({"ok": false, "code": "SOURCE_FILE_TOO_LARGE", "max_bytes": MAX_SOURCE_FILE_BYTES})),
+        )
+            .into_response();
+    }
     let filename = path
         .file_name()
         .and_then(|name| name.to_str())
         .unwrap_or("source-file");
-    let safe_filename: String = filename
+    let mut response = Body::from(bytes).into_response();
+    let headers = response.headers_mut();
+    headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static(source_content_type(&path)),
+    );
+    headers.insert(
+        header::CONTENT_DISPOSITION,
+        content_disposition_attachment(filename),
+    );
+    headers.insert(
+        header::X_CONTENT_TYPE_OPTIONS,
+        HeaderValue::from_static("nosniff"),
+    );
+    headers.insert(
+        header::CONTENT_SECURITY_POLICY,
+        HeaderValue::from_static("sandbox; default-src 'none'"),
+    );
+    headers.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
+    crate::activity::record_rag_action(source_download_audit_action());
+    response
+}
+
+fn content_disposition_attachment(filename: &str) -> HeaderValue {
+    let ascii_raw: String = filename
         .chars()
         .map(|ch| {
-            if ch == '\r' || ch == '\n' || ch == '"' {
-                '_'
-            } else {
+            if ch.is_ascii_alphanumeric() || matches!(ch, '.' | '-' | '_') {
                 ch
+            } else {
+                '_'
             }
         })
         .collect();
-    let mut response = Body::from(bytes).into_response();
-    response.headers_mut().insert(
-        header::CONTENT_TYPE,
-        HeaderValue::from_static(source_content_type(path)),
-    );
-    if let Ok(value) = HeaderValue::from_str(&format!("attachment; filename=\"{safe_filename}\"")) {
-        response
-            .headers_mut()
-            .insert(header::CONTENT_DISPOSITION, value);
+    let ascii_name = if ascii_raw.trim_matches('_').is_empty() {
+        "source-file"
+    } else {
+        ascii_raw.as_str()
+    };
+    let mut encoded = String::with_capacity(filename.len());
+    for byte in filename.as_bytes() {
+        if byte.is_ascii_alphanumeric()
+            || matches!(
+                byte,
+                b'!' | b'#' | b'$' | b'&' | b'+' | b'-' | b'.' | b'^' | b'_' | b'`' | b'|' | b'~'
+            )
+        {
+            encoded.push(*byte as char);
+        } else {
+            use std::fmt::Write;
+            let _ = write!(&mut encoded, "%{byte:02X}");
+        }
     }
-    crate::activity::record_rag_action(source_download_audit_action());
-    response
+    HeaderValue::from_str(&format!(
+        "attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{encoded}"
+    ))
+    .unwrap_or_else(|_| HeaderValue::from_static("attachment; filename=\"source-file\""))
 }
 
 fn source_download_audit_action() -> &'static str {
@@ -138,7 +212,7 @@ fn source_content_type(path: &std::path::Path) -> &'static str {
     {
         Some("pdf") => "application/pdf",
         Some("json") => "application/json",
-        Some("html" | "htm") => "text/html; charset=utf-8",
+        Some("html" | "htm") => "text/plain; charset=utf-8",
         Some("md" | "txt" | "rs" | "py" | "js" | "ts" | "css" | "csv") => {
             "text/plain; charset=utf-8"
         }
@@ -765,5 +839,120 @@ mod tests {
         let error = AppError::invalid("private acquisition plan");
         assert_eq!(error.code(), "INVALID_REQUEST");
         assert!(!error.code().contains("private"));
+    }
+
+    #[tokio::test]
+    async fn source_file_non_ascii_html_keeps_disposition_and_sandbox_headers() {
+        let root = tempfile::tempdir().unwrap();
+        let html_path = root.path().join("отчёт.html");
+        std::fs::write(&html_path, "<script>alert(1)</script>").unwrap();
+        let canon = html_path.canonicalize().unwrap();
+        let config = crate::config::Config {
+            db_path: root.path().join("source-file-xss.lin"),
+            embedding_dims: 2,
+            ingest_roots: vec![root.path().to_path_buf()],
+            ..crate::config::Config::for_tests()
+        };
+        let store = std::sync::Arc::new(crate::testkit::open_test_store(&config.db_path).unwrap());
+        let doc = crate::models::Document {
+            id: "doc-html".into(),
+            uri: format!("file://{}", canon.display()),
+            title: "отчёт.html".into(),
+            content: "alert(1)".into(),
+            source_file: Some(canon.display().to_string()),
+            ..crate::models::Document::default()
+        };
+        store.documents().upsert_document(&doc).unwrap();
+        let state = HttpState::from_context(
+            crate::context::AppContext::with_store(
+                store,
+                std::sync::Arc::new(crate::embeddings::MockEmbedder::new(2)),
+                config,
+            ),
+            false,
+        );
+        let response = source_file(
+            State(state),
+            Query(SourceFileQuery {
+                document_id: "doc-html".into(),
+            }),
+        )
+        .await;
+        assert_eq!(response.status(), axum::http::StatusCode::OK);
+        let headers = response.headers();
+        assert_eq!(
+            headers.get(header::CONTENT_TYPE).unwrap().to_str().unwrap(),
+            "text/plain; charset=utf-8"
+        );
+        let disp = headers
+            .get(header::CONTENT_DISPOSITION)
+            .unwrap()
+            .to_str()
+            .unwrap();
+        assert!(disp.starts_with("attachment; filename="), "{disp}");
+        assert!(disp.contains("filename*=UTF-8''"), "{disp}");
+        assert_eq!(
+            headers
+                .get(header::CONTENT_SECURITY_POLICY)
+                .unwrap()
+                .to_str()
+                .unwrap(),
+            "sandbox; default-src 'none'"
+        );
+        assert_eq!(
+            headers
+                .get(header::X_CONTENT_TYPE_OPTIONS)
+                .unwrap()
+                .to_str()
+                .unwrap(),
+            "nosniff"
+        );
+        assert_eq!(
+            headers
+                .get(header::X_FRAME_OPTIONS)
+                .unwrap()
+                .to_str()
+                .unwrap(),
+            "DENY"
+        );
+    }
+
+    #[tokio::test]
+    async fn source_file_rejects_arbitrary_path_without_disk_provenance() {
+        let root = tempfile::tempdir().unwrap();
+        let secret_path = root.path().join("secret.bin");
+        std::fs::write(&secret_path, [0u8, 1, 2, 3]).unwrap();
+        let config = crate::config::Config {
+            db_path: root.path().join("source-file-prov.lin"),
+            embedding_dims: 2,
+            ingest_roots: vec![root.path().to_path_buf()],
+            ..crate::config::Config::for_tests()
+        };
+        let store = std::sync::Arc::new(crate::testkit::open_test_store(&config.db_path).unwrap());
+        let doc = crate::models::Document {
+            id: "doc-raw-smuggle".into(),
+            uri: "palace://rag/src/smuggle".into(),
+            title: "Smuggled".into(),
+            content: "hello".into(),
+            source_file: Some(secret_path.display().to_string()),
+            ..crate::models::Document::default()
+        };
+        store.documents().upsert_document(&doc).unwrap();
+        let state = HttpState::from_context(
+            crate::context::AppContext::with_store(
+                store,
+                std::sync::Arc::new(crate::embeddings::MockEmbedder::new(2)),
+                config,
+            ),
+            false,
+        );
+        let response = source_file(
+            State(state),
+            Query(SourceFileQuery {
+                document_id: "doc-raw-smuggle".into(),
+            }),
+        )
+        .await;
+        assert_eq!(response.status(), axum::http::StatusCode::FORBIDDEN);
     }
 }

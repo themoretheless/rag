@@ -250,6 +250,14 @@ impl MeteredEmbedder {
     }
 }
 
+struct InFlightGuard;
+
+impl Drop for InFlightGuard {
+    fn drop(&mut self) {
+        EMBED_IN_FLIGHT.fetch_sub(1, Ordering::Relaxed);
+    }
+}
+
 #[async_trait]
 impl EmbeddingProvider for MeteredEmbedder {
     async fn embed(&self, texts: &[String]) -> Result<Vec<Vec<f32>>> {
@@ -261,9 +269,10 @@ impl EmbeddingProvider for MeteredEmbedder {
             .map_err(|_| crate::error::AppError::Embeddings("embed gate closed".into()))?;
         EMBED_WAIT_MS_TOTAL.fetch_add(wait_started.elapsed().as_millis() as u64, Ordering::Relaxed);
         EMBED_IN_FLIGHT.fetch_add(1, Ordering::Relaxed);
+        let _in_flight = InFlightGuard;
         let started = Instant::now();
         let result = self.inner.embed(texts).await;
-        EMBED_IN_FLIGHT.fetch_sub(1, Ordering::Relaxed);
+        drop(_in_flight);
         let ms = started.elapsed().as_millis() as u64;
         EMBED_CALLS.fetch_add(1, Ordering::Relaxed);
         EMBED_TEXTS.fetch_add(texts.len() as u64, Ordering::Relaxed);
@@ -280,16 +289,46 @@ impl EmbeddingProvider for MeteredEmbedder {
 
 pub use crate::util::cosine_similarity;
 
-/// In-place L2 normalization. A zero vector is left unchanged.
+/// Validate an embedding vector returned by a provider: exact dimension match,
+/// all elements finite, and non-zero finite Euclidean norm.
+pub(crate) fn validate_embedding(v: &[f32], expected_dims: usize) -> Result<()> {
+    if v.len() != expected_dims {
+        return Err(crate::error::AppError::embeddings(format!(
+            "embedding dimension mismatch: expected {}, got {}",
+            expected_dims,
+            v.len()
+        )));
+    }
+    let mut sum_sq = 0.0f64;
+    for &x in v {
+        if !x.is_finite() {
+            return Err(crate::error::AppError::embeddings(
+                "embedding vector contains non-finite value",
+            ));
+        }
+        let xf = f64::from(x);
+        sum_sq += xf * xf;
+    }
+    if !sum_sq.is_finite() || sum_sq <= 0.0 {
+        return Err(crate::error::AppError::embeddings(
+            "embedding vector has zero or non-finite norm",
+        ));
+    }
+    Ok(())
+}
+
+/// In-place L2 normalization using `f64` accumulation to avoid overflow/underflow.
+/// A zero or non-finite-norm vector is left unchanged.
 pub fn l2_normalize(v: &mut [f32]) {
-    let mut sum_sq = 0.0f32;
-    for x in v.iter() {
-        sum_sq += *x * *x;
+    let mut sum_sq = 0.0f64;
+    for &x in v.iter() {
+        let xf = f64::from(x);
+        sum_sq += xf * xf;
     }
     let norm = sum_sq.sqrt();
-    if norm > 0.0 {
+    if norm.is_finite() && norm > 0.0 {
         for x in v.iter_mut() {
-            *x /= norm;
+            *x = (f64::from(*x) / norm) as f32;
         }
     }
 }
@@ -412,5 +451,24 @@ mod tests {
         assert_eq!(super::clip_error_body("  bad model \n"), "bad model");
         let clipped = super::clip_error_body(&"x".repeat(1_000_000));
         assert_eq!(clipped.chars().count(), super::MAX_ERROR_BODY_CHARS + 1);
+    }
+
+    #[test]
+    fn validate_embedding_rejects_non_finite_zero_and_wrong_dims() {
+        assert!(super::validate_embedding(&[1.0, 0.0], 2).is_ok());
+        assert!(super::validate_embedding(&[1.0], 2).is_err());
+        assert!(super::validate_embedding(&[0.0, 0.0], 2).is_err());
+        assert!(super::validate_embedding(&[f32::NAN, 1.0], 2).is_err());
+        assert!(super::validate_embedding(&[f32::INFINITY, 1.0], 2).is_err());
+    }
+
+    #[test]
+    fn l2_normalize_handles_large_magnitude_via_f64() {
+        // f32::MAX / 2 squared overflows f32, but f64 intermediate normalization succeeds.
+        let mut v = [1.0e20_f32, 1.0e20_f32];
+        l2_normalize(&mut v);
+        let expected = std::f32::consts::FRAC_1_SQRT_2;
+        assert!((v[0] - expected).abs() < 1e-5, "got {:?}", v);
+        assert!((v[1] - expected).abs() < 1e-5, "got {:?}", v);
     }
 }

@@ -346,14 +346,13 @@ async fn run(args: Args) -> Result<()> {
     }
     let dataset = load_dataset(&args.dataset)?;
     let dataset_hash = dataset_content_hash(&args.dataset).map_err(|e| anyhow::anyhow!(e))?;
-    let db_path = std::env::temp_dir().join(format!("rag-eval-{}.lin", std::process::id()));
-    let _ = std::fs::remove_dir_all(&db_path);
-    let _ = std::fs::remove_file(&db_path);
+    let _tmp_dir = tempfile::Builder::new()
+        .prefix("rag-eval-")
+        .tempdir()
+        .context("create temporary eval database directory")?;
+    let db_path = _tmp_dir.path().join("eval.lin");
     if args.settings_a.is_some() {
-        let result = evaluate_compare(&args, dataset, &dataset_hash, &db_path).await;
-        let _ = std::fs::remove_dir_all(&db_path);
-        let _ = std::fs::remove_file(&db_path);
-        let report = result?;
+        let report = evaluate_compare(&args, dataset, &dataset_hash, &db_path).await?;
         if let Some(path) = &args.compare_out {
             std::fs::write(path, serde_json::to_string_pretty(&report)?)
                 .with_context(|| format!("write compare report {}", path.display()))?;
@@ -380,10 +379,7 @@ async fn run(args: Args) -> Result<()> {
         }
         return Ok(());
     }
-    let result = evaluate(&args, dataset, &dataset_hash, &db_path).await;
-    let _ = std::fs::remove_dir_all(&db_path);
-    let _ = std::fs::remove_file(&db_path);
-    let report = result?;
+    let report = evaluate(&args, dataset, &dataset_hash, &db_path).await?;
     if let Some(path) = &args.triad_out {
         write_triad_report(path, &report)?;
     }
