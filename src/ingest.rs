@@ -284,7 +284,14 @@ impl<'a> IngestService<'a> {
             ))
         })?;
         let (text, format) = match kind {
-            PageKind::Html => (crate::file_ingest::html_to_text(&raw_text), "html"),
+            PageKind::Html => (
+                tokio::task::spawn_blocking(move || crate::file_ingest::html_to_text(&raw_text))
+                    .await
+                    .map_err(|error| {
+                        AppError::config(format!("ingest_url html parser failed: {error}"))
+                    })?,
+                "html",
+            ),
             PageKind::Text => (raw_text, "text"),
         };
         if text.trim().is_empty() {
@@ -296,10 +303,7 @@ impl<'a> IngestService<'a> {
         let uri = command.uri.unwrap_or_else(|| final_url.clone());
         let base_metadata = match command.metadata_json {
             Some(metadata) => Some(metadata),
-            None => self
-                .store
-                .documents()
-                .find_by_uri(&uri)?
+            None => crate::util::blocking_section(|| self.store.documents().find_by_uri(&uri))?
                 .map(|doc| doc.metadata_json),
         };
         let fetched_at = Utc::now();
@@ -344,23 +348,25 @@ impl<'a> IngestService<'a> {
             })
             .await?;
 
-        self.store.ops_log().record(
-            &OpsLogEntry::new("ingest_url", "INGEST", format!("ingested {final_url}"))
-                .entity(Some(ingest.document_id.clone()), "document")
-                .payload(
-                    serde_json::json!({
-                        "requested_url": command.url,
-                        "final_url": final_url,
-                        "http_status": page.status,
-                        "content_type": page.content_type,
-                        "format": format,
-                        "bytes": bytes,
-                        "chunk_count": ingest.chunk_count,
-                        "op": ingest.op,
-                    })
-                    .to_string(),
-                ),
-        );
+        crate::util::blocking_section(|| {
+            self.store.ops_log().record(
+                &OpsLogEntry::new("ingest_url", "INGEST", format!("ingested {final_url}"))
+                    .entity(Some(ingest.document_id.clone()), "document")
+                    .payload(
+                        serde_json::json!({
+                            "requested_url": command.url,
+                            "final_url": final_url,
+                            "http_status": page.status,
+                            "content_type": page.content_type,
+                            "format": format,
+                            "bytes": bytes,
+                            "chunk_count": ingest.chunk_count,
+                            "op": ingest.op,
+                        })
+                        .to_string(),
+                    ),
+            )
+        });
 
         Ok(IngestUrlResult {
             ingest,
@@ -375,6 +381,10 @@ impl<'a> IngestService<'a> {
 
     /// Ingest one document: prepare (dedupe, chunk), embed, then commit.
     pub async fn ingest(&self, command: IngestCommand) -> Result<IngestResult, AppError> {
+        let _embedding_guard = self
+            .store
+            .corpus_lane()
+            .try_embedding_write_guard(self.config, "document ingest")?;
         let preparation = self
             .off_thread("ingest prepare", move |service| {
                 service.prepare_ingest(command, None)
@@ -406,6 +416,30 @@ impl<'a> IngestService<'a> {
         &self,
         commands: Vec<IngestCommand>,
     ) -> Vec<Result<IngestResult, AppError>> {
+        if commands.is_empty() {
+            return Vec::new();
+        }
+        let _embedding_guard = match self
+            .store
+            .corpus_lane()
+            .try_embedding_write_guard(self.config, "batch document ingest")
+        {
+            Ok(guard) => guard,
+            Err(error) => {
+                let message = error.to_string();
+                let is_busy = matches!(error, AppError::Busy(_));
+                return commands
+                    .into_iter()
+                    .map(|_| {
+                        Err(if is_busy {
+                            AppError::busy(message.clone())
+                        } else {
+                            AppError::db(message.clone())
+                        })
+                    })
+                    .collect();
+            }
+        };
         let mut results: Vec<Option<Result<IngestResult, AppError>>> =
             (0..commands.len()).map(|_| None).collect();
         let mut group: Vec<(usize, PreparedIngest)> = Vec::new();
@@ -742,6 +776,10 @@ impl<'a> IngestService<'a> {
         if document_id.is_empty() {
             return Err(AppError::invalid("document_id must be non-empty"));
         }
+        let _embedding_guard = self
+            .store
+            .corpus_lane()
+            .try_embedding_write_guard(self.config, "reembed document")?;
         let (document, expected_chunks) = crate::util::blocking_section(|| {
             let document = self
                 .store
@@ -800,7 +838,10 @@ impl<'a> IngestService<'a> {
         let expected_revision = applied.document.revision;
 
         let (write, chunk_count, reembedded) = if applied.content_changed {
-            self.ensure_vector_compatibility()?;
+            let _embedding_guard = self
+                .store
+                .corpus_lane()
+                .try_embedding_write_guard(self.config, "document update")?;
             let chunk_embedder = crate::util::blocking_section(|| {
                 crate::document_indexer::reusing_document_vectors(
                     self.store,

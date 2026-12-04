@@ -205,7 +205,10 @@ async fn judge_one(st: HttpState, body: JudgeBody) -> Result<Value> {
         "answer_judge": judged,
     });
     if body.persist {
-        persist_eval_run(&st.store, &stored)?;
+        st.blocking("persist judge eval run", move |store| {
+            persist_eval_run(store, &stored)
+        })
+        .await?;
     }
     Ok(json!({"ok": true, "id": id, "persisted": body.persist, "answer_judge": judged}))
 }
@@ -265,7 +268,10 @@ async fn online_one(st: HttpState, body: OnlineBody) -> Result<Value> {
         "citation_judge": citation_judge,
         "scope": "explicit online sample; not automatic query logging; mid-batch embed resume is not claimed"
     });
-    persist_eval_run(&st.store, &payload)?;
+    st.blocking("persist online eval run", move |store| {
+        persist_eval_run(store, &payload)
+    })
+    .await?;
     Ok(json!({"ok": true, "id": id, "answer_judge": judged, "result_count": hits.len()}))
 }
 
@@ -337,13 +343,18 @@ pub(super) async fn maybe_llm_judge(
     if !st.config.llm_enabled {
         return Ok(None);
     }
-    let prompt = if let Some(id) = prompt_id {
-        load_prompt(&st.store, id)?
-            .ok_or_else(|| AppError::not_found(format!("prompt not found: {id}")))?
-    } else {
-        seed_builtin_prompt(&st.store)?;
-        builtin_answer_judge()
-    };
+    let prompt_id_owned = prompt_id.map(str::to_string);
+    let prompt = st
+        .blocking("load eval judge prompt", move |store| {
+            if let Some(id) = prompt_id_owned.as_deref() {
+                load_prompt(store, id)?
+                    .ok_or_else(|| AppError::not_found(format!("prompt not found: {id}")))
+            } else {
+                seed_builtin_prompt(store)?;
+                Ok(builtin_answer_judge())
+            }
+        })
+        .await?;
     let client = st.llm.as_ref().ok_or_else(|| {
         AppError::llm("ChatClient is not configured; check RAG_LLM_BASE_URL and RAG_LLM_MODEL")
     })?;

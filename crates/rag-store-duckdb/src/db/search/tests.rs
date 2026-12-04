@@ -2037,3 +2037,118 @@ fn expand_parent_without_parent_keeps_own_body() {
     assert_eq!(context.len(), 1);
     assert_eq!(context[0].chunk_id, "solo");
 }
+
+#[test]
+fn lex_applies_heading_match_boost_and_skips_empty_uri_and_negative_boost_inversion() {
+    let store = Store::open_in_memory().unwrap();
+    let doc_heading = Document {
+        id: "h1".into(),
+        uri: "text://alpha-guide".into(),
+        title: "Unrelated Title".into(),
+        content: "deployment overview".into(),
+        ..Default::default()
+    };
+    let mut doc_plain = Document {
+        id: "p1".into(),
+        uri: "text://beta-guide".into(),
+        title: "Another Title".into(),
+        content: "deployment overview".into(),
+        ..Default::default()
+    };
+    doc_plain.boost = 2.0;
+    doc_plain.pinned = true;
+    store.documents().upsert_document(&doc_heading).unwrap();
+    store.documents().upsert_document(&doc_plain).unwrap();
+    store
+        .chunks()
+        .insert_chunks(&[
+            Chunk {
+                id: "ch-h1".into(),
+                document_id: "h1".into(),
+                chunk_index: 0,
+                content: "deployment overview".into(),
+                embedding: vec![-1.0, 0.0],
+                char_start: 0,
+                char_end: 19,
+                metadata_json: r#"{"heading_path":["Deployment"],"section":"Deployment"}"#.into(),
+            },
+            Chunk {
+                id: "ch-p1".into(),
+                document_id: "p1".into(),
+                chunk_index: 0,
+                content: "deployment overview".into(),
+                embedding: vec![-0.5, 0.866_025_4],
+                char_start: 0,
+                char_end: 19,
+                metadata_json: "{}".into(),
+            },
+        ])
+        .unwrap();
+
+    // 1. Lex search must hydrate `heading_path` before `apply_field_boosts`.
+    let lex_hits = search(
+        &store,
+        &SearchQuery {
+            query_text: Some("deployment".into()),
+            mode: SearchMode::Lex,
+            top_k: 5,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let heading_hit = lex_hits.iter().find(|h| h.chunk_id == "ch-h1").unwrap();
+    assert!(
+        heading_hit
+            .explanation
+            .as_ref()
+            .unwrap()
+            .reasons
+            .contains(&"heading_match_boost".to_string()),
+        "{:?}",
+        heading_hit.explanation
+    );
+
+    // 2. Punctuation-only query must not trigger `uri_match_boost` on empty `terms`.
+    let mut hits = lex_hits;
+    let ranking = ranking_fields(&store, &hits).unwrap();
+    for hit in &mut hits {
+        if let Some(exp) = &mut hit.explanation {
+            exp.reasons.clear();
+        }
+    }
+    apply_field_boosts(&ranking, &mut hits, Some("---"));
+    for hit in &hits {
+        assert!(
+            !hit.explanation
+                .as_ref()
+                .unwrap()
+                .reasons
+                .contains(&"uri_match_boost".to_string())
+        );
+    }
+
+    // 3. Negative cosine score must not be made more negative by multiplicative boosts.
+    let mut neg_hit = SearchHit {
+        chunk_id: "ch-p1".into(),
+        document_id: "p1".into(),
+        score: -0.25,
+        ..Default::default()
+    };
+    let mut unboosted_neg = SearchHit {
+        chunk_id: "ch-h1".into(),
+        document_id: "h1".into(),
+        score: -0.25,
+        ..Default::default()
+    };
+    apply_field_boosts(
+        &ranking,
+        std::slice::from_mut(&mut neg_hit),
+        Some("deployment"),
+    );
+    apply_field_boosts(
+        &ranking,
+        std::slice::from_mut(&mut unboosted_neg),
+        Some("other"),
+    );
+    assert!(neg_hit.score >= unboosted_neg.score);
+}

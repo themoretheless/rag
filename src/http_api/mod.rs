@@ -343,9 +343,15 @@ impl AllowedAuthority {
     }
 
     fn from_request(raw: &str) -> Option<Self> {
-        raw.parse::<axum::http::uri::Authority>()
-            .ok()
-            .map(|authority| Self::from_authority(&authority))
+        let raw = raw.trim();
+        if raw.is_empty() || raw.contains('@') {
+            return None;
+        }
+        let authority = raw.parse::<axum::http::uri::Authority>().ok()?;
+        if authority.host().is_empty() {
+            return None;
+        }
+        Some(Self::from_authority(&authority))
     }
 
     fn from_authority(authority: &axum::http::uri::Authority) -> Self {
@@ -372,15 +378,28 @@ async fn enforce_host_allowlist(
         .get::<RequestId>()
         .map(|value| value.0.clone())
         .unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
-    let Some(raw_host) = request
-        .headers()
-        .get(axum::http::header::HOST)
-        .and_then(|value| value.to_str().ok())
-    else {
+    let mut host_values = request.headers().get_all(axum::http::header::HOST).iter();
+    let Some(first_host) = host_values.next() else {
         return host_rejected(
             axum::http::StatusCode::BAD_REQUEST,
             "HOST_REQUIRED",
             "missing or invalid Host header",
+            request_id,
+        );
+    };
+    if host_values.next().is_some() {
+        return host_rejected(
+            axum::http::StatusCode::BAD_REQUEST,
+            "HOST_INVALID",
+            "multiple Host headers are not allowed",
+            request_id,
+        );
+    }
+    let Some(raw_host) = first_host.to_str().ok() else {
+        return host_rejected(
+            axum::http::StatusCode::BAD_REQUEST,
+            "HOST_INVALID",
+            "invalid Host header",
             request_id,
         );
     };

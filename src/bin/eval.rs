@@ -870,16 +870,15 @@ async fn eval_query_with_settings(
     let top_k = profile.top_k.unwrap_or(default_top_k);
     let embedding_started = Instant::now();
     let query_embedding = if mode.needs_embedding() {
-        Some(
-            embedder
-                .embed(std::slice::from_ref(&query.query))
-                .await?
-                .remove(0),
-        )
+        let mut vectors = embedder.embed(std::slice::from_ref(&query.query)).await?;
+        if vectors.is_empty() {
+            return Err(anyhow::anyhow!("embedder returned no vector for query"));
+        }
+        Some(vectors.remove(0))
     } else {
         None
     };
-    let embedding_ms = ms(embedding_started);
+    let mut embedding_ms = ms(embedding_started);
     let search_started = Instant::now();
     let rewrite_mock = profile
         .rewrite
@@ -932,6 +931,7 @@ async fn eval_query_with_settings(
         // needs more headroom than the default 5s top-5 budget.
         search_query.timeout_ms = Some(30_000);
     }
+    let mut variant_embed_ms = 0.0;
     let mut hits = if rewrite_mock {
         // Mirror production `rewrite=true`: deterministic stub variants, one
         // search per variant plus the original, fused with RRF. Plumbing
@@ -941,7 +941,10 @@ async fn eval_query_with_settings(
         lists.push(search(store, &search_query)?);
         // All variant vectors in one embedder request, as production does.
         let mut vectors = if mode.needs_embedding() && !variants.is_empty() {
-            embedder.embed(&variants).await?
+            let var_embed_started = Instant::now();
+            let v = embedder.embed(&variants).await?;
+            variant_embed_ms = ms(var_embed_started);
+            v
         } else {
             Vec::new()
         }
@@ -957,10 +960,22 @@ async fn eval_query_with_settings(
             }
             lists.push(search(store, &leg)?);
         }
-        rag_mcp::db::search::fuse_rrf_many(&lists, search_query.rrf_k, search_query.top_k)
+        let fused = rag_mcp::db::search::fuse_rrf_many(
+            &lists,
+            search_query.rrf_k,
+            rag_mcp::db::search::MAX_TOP_K,
+        );
+        let mut fused = match rag_mcp::db::search::document_cap(&search_query) {
+            Some(cap) => rag_mcp::db::search::collapse_by_document(fused, cap),
+            None => fused,
+        };
+        fused.truncate(search_query.top_k);
+        fused
     } else {
         search(store, &search_query)?
     };
+    embedding_ms += variant_embed_ms;
+    let search_ms = (ms(search_started) - variant_embed_ms).max(0.0);
     if rerank_mock {
         use rag_mcp::rerank::RerankProvider;
         let documents: Vec<String> = hits
@@ -974,7 +989,7 @@ async fn eval_query_with_settings(
         rag_mcp::rerank::apply_rerank_scores(&mut hits, &scores).map_err(|e| anyhow::anyhow!(e))?;
         hits.truncate(top_k);
     }
-    Ok(score(query, hits, embedding_ms, ms(search_started), top_k))
+    Ok(score(query, hits, embedding_ms, search_ms, top_k))
 }
 
 fn load_dataset(path: &Path) -> Result<Dataset> {
@@ -1146,54 +1161,40 @@ fn score(
     search_ms: f64,
     top_k: usize,
 ) -> QueryReport {
-    let labels: HashMap<&str, u32> = query
+    let labels: Vec<(String, u32)> = query
         .relevant
         .iter()
-        .map(|l| (l.document_title.as_str(), l.relevance))
+        .map(|l| (l.document_title.clone(), l.relevance))
         .collect();
-    let mut seen = HashSet::new();
-    let results: Vec<_> = hits
+    let ranked: Vec<rag_mcp::eval::RankedTitle> = hits
         .into_iter()
         .take(top_k)
         .enumerate()
-        .map(|(i, h)| ResultItem {
+        .map(|(i, h)| rag_mcp::eval::RankedTitle {
             rank: i + 1,
-            relevance: if seen.insert(h.document_title.clone()) {
-                labels.get(h.document_title.as_str()).copied().unwrap_or(0)
-            } else {
-                0
-            },
             document_title: h.document_title,
             score: h.score,
         })
         .collect();
-    let reciprocal_rank = results
-        .iter()
-        .find(|h| h.relevance > 0)
-        .map(|h| 1.0 / h.rank as f64)
-        .unwrap_or(0.0);
-    let dcg = gain(results.iter().map(|h| h.relevance));
-    let mut ideal: Vec<_> = query.relevant.iter().map(|l| l.relevance).collect();
-    ideal.sort_unstable_by(|a, b| b.cmp(a));
-    ideal.truncate(top_k);
-    let idcg = gain(ideal.into_iter());
+    let scored = rag_mcp::eval::score_ranked_titles(&query.id, &labels, &ranked, top_k);
     QueryReport {
-        id: query.id.clone(),
-        recall_at_k: results.iter().filter(|h| h.relevance > 0).count() as f64
-            / query.relevant.len() as f64,
-        reciprocal_rank,
-        ndcg_at_k: if idcg == 0.0 { 0.0 } else { dcg / idcg },
+        id: scored.id,
+        recall_at_k: scored.recall_at_k,
+        reciprocal_rank: scored.reciprocal_rank,
+        ndcg_at_k: scored.ndcg_at_k,
         embedding_ms,
         search_ms,
-        results,
+        results: scored
+            .results
+            .into_iter()
+            .map(|r| ResultItem {
+                rank: r.rank,
+                document_title: r.document_title,
+                relevance: r.relevance,
+                score: r.score,
+            })
+            .collect(),
     }
-}
-
-fn gain(values: impl Iterator<Item = u32>) -> f64 {
-    values
-        .enumerate()
-        .map(|(i, r)| (2_f64.powi(r as i32) - 1.0) / ((i + 2) as f64).log2())
-        .sum()
 }
 fn percentile(sorted: &[f64]) -> f64 {
     sorted[((sorted.len() - 1) as f64 * 0.95).ceil() as usize]

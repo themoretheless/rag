@@ -141,6 +141,34 @@ pub struct ChatClient {
     max_tokens: u32,
 }
 
+static SHARED_HTTP_CLIENTS: std::sync::OnceLock<
+    std::sync::Mutex<std::collections::HashMap<u64, Client>>,
+> = std::sync::OnceLock::new();
+
+pub(crate) fn shared_http_client(timeout_secs: u64) -> Result<Client> {
+    let secs = timeout_secs.max(1);
+    let cache =
+        SHARED_HTTP_CLIENTS.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
+    if let Ok(guard) = cache.lock()
+        && let Some(client) = guard.get(&secs)
+    {
+        return Ok(client.clone());
+    }
+    let client = Client::builder()
+        .connect_timeout(Duration::from_secs(secs.min(10)))
+        .timeout(Duration::from_secs(secs))
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .map_err(|e| AppError::llm(format!("failed to build HTTP client: {e}")))?;
+    if let Ok(mut guard) = cache.lock() {
+        if guard.len() >= 16 {
+            guard.clear();
+        }
+        guard.insert(secs, client.clone());
+    }
+    Ok(client)
+}
+
 impl ChatClient {
     /// Build a client. `base_url` is API root (e.g. `http://127.0.0.1:11434/v1`).
     ///
@@ -216,10 +244,7 @@ impl ChatClient {
         }
         let timeout_secs = timeout_secs.max(1);
         let max_tokens = max_tokens.max(1);
-        let client = Client::builder()
-            .timeout(Duration::from_secs(timeout_secs))
-            .build()
-            .map_err(|e| AppError::llm(format!("failed to build HTTP client: {e}")))?;
+        let client = shared_http_client(timeout_secs)?;
         Ok(Self {
             client,
             provider,
@@ -319,9 +344,63 @@ impl ChatClient {
         messages: &[ChatMessage],
         max_tokens: u32,
     ) -> Result<String> {
+        self.complete_with_options(messages, max_tokens, None).await
+    }
+
+    async fn complete_with_options(
+        &self,
+        messages: &[ChatMessage],
+        max_tokens: u32,
+        timeout_override: Option<Duration>,
+    ) -> Result<String> {
         match self.dialect {
-            LlmApiDialect::OpenAiCompat => self.complete_openai_compat(messages, max_tokens).await,
-            LlmApiDialect::AnthropicMessages => self.complete_anthropic(messages, max_tokens).await,
+            LlmApiDialect::OpenAiCompat => {
+                self.complete_openai_compat(messages, max_tokens, timeout_override)
+                    .await
+            }
+            LlmApiDialect::AnthropicMessages => {
+                self.complete_anthropic(messages, max_tokens, timeout_override)
+                    .await
+            }
+        }
+    }
+
+    async fn send_with_transient_retry(
+        &self,
+        label: &str,
+        timeout_override: Option<Duration>,
+        build: impl Fn() -> reqwest::RequestBuilder,
+    ) -> Result<reqwest::Response> {
+        const BACKOFFS_MS: [u64; 2] = [200, 600];
+        let effective_secs = timeout_override
+            .map(|d| d.as_secs())
+            .unwrap_or(self.timeout_secs);
+        let retries: &[u64] = if effective_secs > 2 {
+            &BACKOFFS_MS
+        } else {
+            &[]
+        };
+        let mut attempt = 0usize;
+        loop {
+            let mut req = build();
+            if let Some(t) = timeout_override {
+                req = req.timeout(t);
+            }
+            let resp = req
+                .send()
+                .await
+                .map_err(|e| AppError::llm(format!("{label} request failed: {e}")))?;
+            let status = resp.status();
+            let transient = matches!(status.as_u16(), 429 | 502 | 503 | 504);
+            let Some(&delay_ms) = retries.get(attempt) else {
+                return Ok(resp);
+            };
+            if status.is_success() || !transient {
+                return Ok(resp);
+            }
+            drop(resp);
+            attempt += 1;
+            tokio::time::sleep(Duration::from_millis(delay_ms)).await;
         }
     }
 
@@ -329,6 +408,7 @@ impl ChatClient {
         &self,
         messages: &[ChatMessage],
         max_tokens: u32,
+        timeout_override: Option<Duration>,
     ) -> Result<String> {
         let url = format!("{}/chat/completions", self.base_url);
         let body = ChatRequest {
@@ -338,27 +418,34 @@ impl ChatClient {
             stream: false,
             max_tokens: max_tokens.max(1),
         };
-        let mut req = self.client.post(&url).json(&body);
-        if !self.api_key.trim().is_empty() {
-            req = req.bearer_auth(&self.api_key);
-        }
-        let resp = req
-            .send()
-            .await
-            .map_err(|e| AppError::llm(format!("chat request failed: {e}")))?;
+        let resp = self
+            .send_with_transient_retry("chat", timeout_override, || {
+                let mut req = self.client.post(&url).json(&body);
+                if !self.api_key.trim().is_empty() {
+                    req = req.bearer_auth(&self.api_key);
+                }
+                req
+            })
+            .await?;
         let status = resp.status();
+        if !status.is_success() {
+            let excerpt = crate::embeddings::read_bounded_error_body(
+                resp,
+                crate::embeddings::MAX_ERROR_BODY_BYTES,
+            )
+            .await
+            .map_err(|e| AppError::llm(format!("chat read body failed: {e}")))?;
+            return Err(AppError::llm(http_error_message(
+                "chat",
+                status,
+                &excerpt,
+                HTTP_ERROR_BODY_CHARS,
+            )));
+        }
         let text = resp
             .text()
             .await
             .map_err(|e| AppError::llm(format!("chat read body failed: {e}")))?;
-        if !status.is_success() {
-            return Err(AppError::llm(http_error_message(
-                "chat",
-                status,
-                &text,
-                HTTP_ERROR_BODY_CHARS,
-            )));
-        }
         let parsed: ChatResponse = serde_json::from_str(&text).map_err(|e| {
             AppError::llm(parse_error_message(
                 "chat",
@@ -384,6 +471,7 @@ impl ChatClient {
         &self,
         messages: &[ChatMessage],
         max_tokens: u32,
+        timeout_override: Option<Duration>,
     ) -> Result<String> {
         // Anthropic: system is a top-level field; messages are user/assistant only.
         let mut system = String::new();
@@ -428,32 +516,39 @@ impl ChatClient {
             },
             messages: &conv,
         };
-        let mut req = self
-            .client
-            .post(&url)
-            .header("anthropic-version", "2023-06-01")
-            .header("content-type", "application/json")
-            .json(&body);
-        if !self.api_key.trim().is_empty() {
-            req = req.header("x-api-key", self.api_key.as_str());
-        }
-        let resp = req
-            .send()
-            .await
-            .map_err(|e| AppError::llm(format!("anthropic request failed: {e}")))?;
+        let resp = self
+            .send_with_transient_retry("anthropic", timeout_override, || {
+                let mut req = self
+                    .client
+                    .post(&url)
+                    .header("anthropic-version", "2023-06-01")
+                    .header("content-type", "application/json")
+                    .json(&body);
+                if !self.api_key.trim().is_empty() {
+                    req = req.header("x-api-key", self.api_key.as_str());
+                }
+                req
+            })
+            .await?;
         let status = resp.status();
+        if !status.is_success() {
+            let excerpt = crate::embeddings::read_bounded_error_body(
+                resp,
+                crate::embeddings::MAX_ERROR_BODY_BYTES,
+            )
+            .await
+            .map_err(|e| AppError::llm(format!("anthropic read body failed: {e}")))?;
+            return Err(AppError::llm(http_error_message(
+                "anthropic",
+                status,
+                &excerpt,
+                HTTP_ERROR_BODY_CHARS,
+            )));
+        }
         let text = resp
             .text()
             .await
             .map_err(|e| AppError::llm(format!("anthropic read body failed: {e}")))?;
-        if !status.is_success() {
-            return Err(AppError::llm(http_error_message(
-                "anthropic",
-                status,
-                &text,
-                HTTP_ERROR_BODY_CHARS,
-            )));
-        }
         let parsed: AnthropicResponse = serde_json::from_str(&text).map_err(|e| {
             AppError::llm(parse_error_message(
                 "anthropic",
@@ -558,18 +653,24 @@ impl ChatClient {
             .await
             .map_err(|e| format!("models request failed: {e}"))?;
         let status = resp.status();
+        if !status.is_success() {
+            let excerpt = crate::embeddings::read_bounded_error_body(
+                resp,
+                crate::embeddings::MAX_ERROR_BODY_BYTES,
+            )
+            .await
+            .map_err(|e| format!("models read body failed: {e}"))?;
+            return Err(http_error_message(
+                "models",
+                status,
+                &excerpt,
+                MODELS_ERROR_BODY_CHARS,
+            ));
+        }
         let text = resp
             .text()
             .await
             .map_err(|e| format!("models read body failed: {e}"))?;
-        if !status.is_success() {
-            return Err(http_error_message(
-                "models",
-                status,
-                &text,
-                MODELS_ERROR_BODY_CHARS,
-            ));
-        }
         let parsed: ModelsResponse = serde_json::from_str(&text)
             .map_err(|e| parse_error_message("models", &e, &text, MODELS_ERROR_BODY_CHARS))?;
         let ids: Vec<String> = parsed
@@ -588,22 +689,7 @@ impl ChatClient {
             role: "user".into(),
             content: "Reply with exactly: ok".into(),
         }];
-        // Temporary client with short timeout for probe.
-        let probe = Self {
-            client: Client::builder()
-                .timeout(timeout)
-                .build()
-                .map_err(|e| format!("probe client: {e}"))?,
-            provider: self.provider,
-            dialect: self.dialect,
-            base_url: self.base_url.clone(),
-            api_key: self.api_key.clone(),
-            model: self.model.clone(),
-            timeout_secs: timeout.as_secs().max(1),
-            max_tokens: 8,
-        };
-        probe
-            .complete_with_max_tokens(&messages, 8)
+        self.complete_with_options(&messages, 8, Some(timeout))
             .await
             .map_err(|e| e.to_string())
     }

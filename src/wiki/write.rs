@@ -362,8 +362,9 @@ async fn write_wiki_page_attempt(
     doc.layer = LAYER_WIKI.into();
     doc.kind = kind.into();
     doc.content_hash = Some(content_hash(&content));
-    let chunk_embedder =
-        crate::document_indexer::reusing_document_vectors(store, embedder, &document_id)?;
+    let chunk_embedder = crate::util::blocking_section(|| {
+        crate::document_indexer::reusing_document_vectors(store, embedder, &document_id)
+    })?;
     let chunks = DocumentIndexer::new(chunk_embedder.as_ref(), config)
         .build_plain_chunks(&doc)
         .await?;
@@ -728,14 +729,9 @@ pub async fn ingest_raw(
         room,
         source_file,
     } = raw;
-    crate::util::blocking_section(|| {
-        store
-            .embedding_manifest()
-            .ensure_embedding_manifest(config)?;
-        store
-            .embedding_manifest()
-            .require_embedding_manifest_match(config)
-    })?;
+    let _embedding_guard = store
+        .corpus_lane()
+        .try_embedding_write_guard(config, "raw ingest")?;
     let now = Utc::now();
     let uri = uri
         .filter(|u| !u.trim().is_empty())
@@ -777,8 +773,9 @@ pub async fn ingest_raw(
         content_hash: None,
         ..Default::default()
     };
-    let chunk_embedder =
-        crate::document_indexer::reusing_document_vectors(store, embedder, &document_id)?;
+    let chunk_embedder = crate::util::blocking_section(|| {
+        crate::document_indexer::reusing_document_vectors(store, embedder, &document_id)
+    })?;
     let chunks = DocumentIndexer::new(chunk_embedder.as_ref(), config)
         .build_plain_chunks(&doc)
         .await?;

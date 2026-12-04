@@ -50,7 +50,7 @@ edition = "2024"
 # Cargo.lock, so the workspace uses that floor. CI builds on stable (1.97 at time
 # of writing) and the `msrv` job in checks.yml runs `cargo check` on 1.95.
 rust-version = "1.95"
-description = "RAG MCP server backed by DuckDB"
+description = "RAG MCP server backed by Lin embedded store"
 license = "MIT"
 readme = "README.md"
 
@@ -77,10 +77,12 @@ path = "src/bin/rag_gate.rs"
 [[bin]]
 name = "migrate_to_lin"
 path = "src/bin/migrate_to_lin.rs"
+required-features = ["legacy-duckdb"]
 
 [[bin]]
 name = "bench_duckdb_vs_lin"
 path = "src/bin/bench_duckdb_vs_lin.rs"
+required-features = ["legacy-duckdb"]
 
 [lints]
 workspace = true
@@ -97,9 +99,9 @@ async-trait = "0.1"
 axum = "0.8"
 blake3 = { workspace = true }
 chrono = { workspace = true }
-duckdb = { workspace = true }
+duckdb = { workspace = true, optional = true }
 lin = { workspace = true }
-rusqlite = { workspace = true }
+rusqlite = { workspace = true, optional = true }
 notify = "8"
 reqwest = { workspace = true }
 ring = { workspace = true }
@@ -136,6 +138,9 @@ libc = { workspace = true }
 # without the env var the calibrated heuristic is used either way.
 default = ["tokenizers"]
 tokenizers = ["rag-store-duckdb/tokenizers"]
+# Opt-in legacy DuckDB / SQLite migration & benchmark binaries (`migrate_to_lin`,
+# `bench_duckdb_vs_lin`), off by default so standard builds skip C++ compilation.
+legacy-duckdb = ["dep:duckdb", "dep:rusqlite"]
 # Exposes `rag_mcp::testkit` (shared fixtures) to the integration tests. Unit
 # tests get the module through `cfg(test)`; production builds never enable it.
 testkit = ["rag-store-duckdb/testkit", "rag-code-intel/testkit"]
@@ -148,15 +153,14 @@ tokio = { version = "1", features = ["full", "test-util"] }
 # (`cargo test` then needs no `--features`, so no target is silently skipped).
 rag-mcp = { path = ".", features = ["testkit"] }
 
-# Debug info dominates build output: every test and binary target statically
-# links bundled DuckDB. Line tables keep panic backtraces readable for our code;
-# dependencies need none.
+# Debug info dominates build output across workspace targets and binaries. Line
+# tables keep panic backtraces readable for our code; dependencies need none.
 [profile.dev]
 debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
-# Light optimisation for dependencies only (DuckDB glue, serde, tokio,
+# Light optimisation for dependencies only (Lin store, serde, tokio,
 # tree-sitter): our own crates stay at opt-level 0 for fast rebuilds. The test
 # profile inherits from dev. Measured in docs/refactor/BASELINE.md.
 opt-level = 1
@@ -165,7 +169,7 @@ opt-level = 1
 debug = "line-tables-only"
 
 # Production builds (`cargo build --release`, see docs/PROD_RUN.md): one codegen
-# unit plus thin LTO lets rustc inline across crates (serde, duckdb glue, axum)
+# unit plus thin LTO lets rustc inline across crates (serde, lin store, axum)
 # at a modest link-time cost; debug info is dropped from shipped binaries.
 [profile.release]
 lto = "thin"

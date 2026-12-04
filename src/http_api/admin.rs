@@ -70,10 +70,10 @@ struct OpsLogQuery {
     id: Option<String>,
     #[serde(default)]
     seq: Option<i64>,
-    /// Client-side agent filter (applied after the limit).
+    /// Agent filter pushed down before `LIMIT`.
     #[serde(default)]
     agent: Option<String>,
-    /// Client-side prefix filter, e.g. `INGEST` / `WIKI`.
+    /// Prefix filter, e.g. `INGEST` / `WIKI`, pushed down before `LIMIT`.
     #[serde(default)]
     prefix: Option<String>,
 }
@@ -86,34 +86,43 @@ async fn ops_log(State(st): State<HttpState>, Query(q): Query<OpsLogQuery>) -> i
             .unwrap_or(DEFAULT_OPS_LOG_LIMIT)
             .clamp(1, crate::db::store::MAX_OPS_LOG_PAGE);
         let id = non_blank(q.id);
+        let agent = non_blank(q.agent);
+        let prefix = non_blank(q.prefix).map(|p| p.to_ascii_uppercase());
         let has_key = id.is_some() || q.seq.is_some();
-        match store
-            .ops_log()
-            .read_ops_log(id.as_deref(), q.seq, Some(limit))
-        {
+        let rows = if has_key {
+            store
+                .ops_log()
+                .read_ops_log(id.as_deref(), q.seq, Some(limit))
+        } else {
+            store
+                .ops_log()
+                .list_recent_ops_filtered(limit, agent.as_deref(), prefix.as_deref())
+        };
+        match rows {
             Ok(rows) if has_key && rows.is_empty() => {
                 api_err(AppError::not_found("ops_log entry not found"))
             }
             Ok(rows) => {
-                let agent = non_blank(q.agent);
-                let prefix = non_blank(q.prefix).map(|p| p.to_ascii_uppercase());
-                let items: Vec<_> = rows
-                    .into_iter()
-                    .filter(|row| {
-                        agent.as_deref().is_none_or(|a| {
-                            row.agent_name
-                                .as_deref()
-                                .is_some_and(|name| name.eq_ignore_ascii_case(a))
+                let items: Vec<_> = if has_key {
+                    rows.into_iter()
+                        .filter(|row| {
+                            agent.as_deref().is_none_or(|a| {
+                                row.agent_name
+                                    .as_deref()
+                                    .is_some_and(|name| name.eq_ignore_ascii_case(a))
+                            })
                         })
-                    })
-                    .filter(|row| {
-                        prefix.as_deref().is_none_or(|p| {
-                            row.prefix
-                                .as_deref()
-                                .is_some_and(|value| value.eq_ignore_ascii_case(p))
+                        .filter(|row| {
+                            prefix.as_deref().is_none_or(|p| {
+                                row.prefix
+                                    .as_deref()
+                                    .is_some_and(|value| value.eq_ignore_ascii_case(p))
+                            })
                         })
-                    })
-                    .collect();
+                        .collect()
+                } else {
+                    rows
+                };
                 let next_seq = store.ops_log().next_ops_seq().ok();
                 api_ok(
                     json!({"ok": true, "count": items.len(), "next_seq": next_seq, "items": items}),
@@ -450,10 +459,40 @@ mod tests {
         assert_eq!(json["count"], 1, "{json}");
         assert_eq!(json["items"][0]["op"], "wiki_write");
 
-        let missing = ops_log(State(st), Query(query(None, None, Some("no-such-id"))))
-            .await
-            .into_response();
+        let missing = ops_log(
+            State(st.clone()),
+            Query(query(None, None, Some("no-such-id"))),
+        )
+        .await
+        .into_response();
         assert_eq!(missing.status(), axum::http::StatusCode::NOT_FOUND);
+
+        // Pushdown regression (`A-55c`): push another agent's newer ops beyond limit=2
+        // and confirm alice's older entries are still returned.
+        let store = st.store.clone();
+        for _ in 0..4 {
+            store
+                .ops_log()
+                .append_ops_log(
+                    &crate::models::OpsLogEntry::new("ingest", "INGEST", "later")
+                        .agent(Some("charlie".into())),
+                )
+                .unwrap();
+        }
+        let filtered = ops_log(
+            State(st),
+            Query(OpsLogQuery {
+                limit: Some(2),
+                id: None,
+                seq: None,
+                agent: Some("alice".into()),
+                prefix: None,
+            }),
+        )
+        .await
+        .into_response();
+        let filtered_json = body(filtered).await;
+        assert_eq!(filtered_json["count"], 2, "{filtered_json}");
     }
 
     #[test]

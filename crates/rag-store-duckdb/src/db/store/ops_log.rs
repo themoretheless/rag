@@ -17,7 +17,7 @@ const META_OPS_LOG_HEAD: &str = "ops_log_head";
 const SEQ_PROBE_SLACK: i64 = 64;
 
 /// Columns read to rank ops_log rows without decoding messages and payloads.
-const OPS_RANK_COLS: &[&str] = &["id", "seq", "ts", "op", "prefix"];
+const OPS_RANK_COLS: &[&str] = &["id", "seq", "ts", "op", "prefix", "agent_name"];
 
 #[cfg(any(test, feature = "testkit"))]
 thread_local! {
@@ -58,6 +58,33 @@ impl Store {
             return Ok(Vec::new());
         }
         recent_ops_locked(&r, limit)
+    }
+
+    /// Recent ops_log rows, newest first, with optional case-insensitive
+    /// `agent` and `prefix` filters applied before `truncate(limit)`.
+    pub fn list_recent_ops_filtered(
+        &self,
+        limit: usize,
+        agent: Option<&str>,
+        prefix: Option<&str>,
+    ) -> Result<Vec<OpsLogEntry>> {
+        let agent = agent.map(str::trim).filter(|s| !s.is_empty());
+        let prefix = prefix.map(str::trim).filter(|s| !s.is_empty());
+        if agent.is_none() && prefix.is_none() {
+            return self.list_recent_ops(limit);
+        }
+        let limit = limit.clamp(1, MAX_OPS_LOG_PAGE);
+        let r = self.read()?;
+        if !table_exists_locked(&r, "ops_log") {
+            return Ok(Vec::new());
+        }
+        newest_ops_by_scan(&r, limit, |row| {
+            agent.is_none_or(|a| {
+                cell_str(row, "agent_name").is_some_and(|name| name.eq_ignore_ascii_case(a))
+            }) && prefix.is_none_or(|p| {
+                cell_str(row, "prefix").is_some_and(|val| val.eq_ignore_ascii_case(p))
+            })
+        })
     }
 
     /// Recent memory-filing ops (ingest / drawer / wiki / diary / checkpoint).

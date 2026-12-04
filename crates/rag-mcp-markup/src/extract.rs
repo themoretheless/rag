@@ -106,6 +106,7 @@ pub fn extract_links_with(text: &str, options: &ExtractOptions) -> Vec<Extracted
     hits.extend(extract_wikilinks(&masked, text));
     hits.extend(extract_tags(&masked, text));
     hits.sort_by_key(|hit| hit.byte_start);
+    dedupe_tag_hits_by_key(&mut hits);
 
     if hits.len() > options.max_links {
         tracing::warn!(
@@ -165,6 +166,11 @@ fn set_offset(link: &mut ExtractedLink, is_end: bool, value: usize) {
     } else {
         link.char_start = value;
     }
+}
+
+fn dedupe_tag_hits_by_key(hits: &mut Vec<Hit>) {
+    let mut seen = std::collections::HashSet::new();
+    hits.retain(|hit| hit.link.rel_type != REL_TAGGED || seen.insert(hit.link.target_key.clone()));
 }
 
 /// §4.3: one `tagged` edge per tag node per document. Repeated `#tag` mentions
@@ -493,10 +499,7 @@ fn is_meaningful_tag(label: &str) -> bool {
 }
 
 fn is_tag_boundary(prev: Option<char>) -> bool {
-    match prev {
-        None => true,
-        Some(c) => !(c.is_alphanumeric() || c == '_' || c == '&'),
-    }
+    prev.is_none_or(char::is_whitespace)
 }
 
 /// Tag body: Unicode letters/digits plus `_`, `-`, `/` (SPEC).
@@ -635,10 +638,12 @@ mod tests {
     fn tag_mentions_collapse_to_one_link_per_key() {
         let links = extract_links("#a then #b and #A again #a");
         assert_eq!(labels_of(&links, REL_TAGGED), vec!["a", "b"]);
-        assert!(links
-            .iter()
-            .filter(|l| l.rel_type == REL_TAGGED)
-            .all(|l| l.occurrence == 0));
+        assert!(
+            links
+                .iter()
+                .filter(|l| l.rel_type == REL_TAGGED)
+                .all(|l| l.occurrence == 0)
+        );
     }
 
     #[test]
@@ -766,5 +771,14 @@ mod tests {
         assert!(ctx.contains("[[Mid]]"));
         assert!(ctx.len() < text.len());
         assert!(ctx.chars().count() <= 40 + "[[Mid]]".chars().count() + 40);
+    }
+
+    #[test]
+    fn ignores_markdown_anchor_urls_and_dedupes_tags_before_max_links() {
+        let text = "See [Install](#install) and https://example.com/#section and [[#Local]]. \
+                    Real #tag #tag #tag [[Real Target]]";
+        let links = extract_links_with(text, &ExtractOptions { max_links: 2 });
+        assert_eq!(labels_of(&links, REL_TAGGED), vec!["tag"]);
+        assert_eq!(labels_of(&links, REL_WIKILINK), vec!["Real Target"]);
     }
 }

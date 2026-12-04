@@ -192,18 +192,34 @@ pub trait WatchEventSource {
     fn next_event(&mut self, timeout: Duration) -> Option<WatchEvent>;
 }
 
+/// Bounded queue capacity for filesystem watcher events before coalescing into a rescan.
+const WATCH_CHANNEL_CAPACITY: usize = 4096;
+
 /// Live event source backed by `notify`. Owns the watcher so registrations
 /// stay alive.
 pub struct NotifyEventSource {
     _watcher: RecommendedWatcher,
     receiver: mpsc::Receiver<Result<notify::Event, notify::Error>>,
+    overflowed: std::sync::Arc<std::sync::atomic::AtomicBool>,
 }
 
 impl NotifyEventSource {
     pub fn new(roots: &[PathBuf]) -> Result<Self, AppError> {
-        let (send, receiver) = mpsc::channel();
+        let (send, receiver) = mpsc::sync_channel(WATCH_CHANNEL_CAPACITY);
+        let overflowed = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let callback_overflow = std::sync::Arc::clone(&overflowed);
         let mut watcher: RecommendedWatcher = notify::recommended_watcher(move |event| {
-            let _ = send.send(event);
+            if let Ok(ref ev) = event
+                && classify_event(ev).is_none()
+            {
+                return;
+            }
+            match send.try_send(event) {
+                Ok(()) | Err(mpsc::TrySendError::Disconnected(_)) => {}
+                Err(mpsc::TrySendError::Full(_)) => {
+                    callback_overflow.store(true, std::sync::atomic::Ordering::Release);
+                }
+            }
         })
         .map_err(watch_error)?;
         for root in roots {
@@ -214,19 +230,35 @@ impl NotifyEventSource {
         Ok(Self {
             _watcher: watcher,
             receiver,
+            overflowed,
         })
     }
 }
 
 impl WatchEventSource for NotifyEventSource {
     fn next_event(&mut self, timeout: Duration) -> Option<WatchEvent> {
+        if self
+            .overflowed
+            .swap(false, std::sync::atomic::Ordering::AcqRel)
+        {
+            return Some(WatchEvent::Rescan);
+        }
         match self.receiver.recv_timeout(timeout) {
             Ok(Ok(event)) => classify_event(&event),
             Ok(Err(error)) => {
                 tracing::warn!(error = %error, "file watcher event error; rescanning roots");
                 Some(WatchEvent::Rescan)
             }
-            Err(mpsc::RecvTimeoutError::Timeout) => None,
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                if self
+                    .overflowed
+                    .swap(false, std::sync::atomic::Ordering::AcqRel)
+                {
+                    Some(WatchEvent::Rescan)
+                } else {
+                    None
+                }
+            }
             Err(mpsc::RecvTimeoutError::Disconnected) => {
                 tracing::error!("file watcher event channel disconnected; stopping watch loop");
                 None

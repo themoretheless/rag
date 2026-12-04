@@ -109,12 +109,16 @@ async fn source_file(
         Ok(path) => path,
         Err(error) => return api_err(error),
     };
-    let metadata = match tokio::fs::metadata(&path).await {
-        Ok(metadata) if metadata.is_file() => metadata,
-        Ok(_) => return api_err(AppError::not_found("source path is not a regular file")),
+    let mut file = match tokio::fs::File::open(&path).await {
+        Ok(file) => file,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             return api_err(AppError::not_found("original source file no longer exists"));
         }
+        Err(error) => return api_err(error.into()),
+    };
+    let metadata = match file.metadata().await {
+        Ok(metadata) if metadata.is_file() => metadata,
+        Ok(_) => return api_err(AppError::not_found("source path is not a regular file")),
         Err(error) => return api_err(error.into()),
     };
     if metadata.len() > MAX_SOURCE_FILE_BYTES {
@@ -124,10 +128,15 @@ async fn source_file(
         )
             .into_response();
     }
-    let bytes = match tokio::fs::read(&path).await {
-        Ok(bytes) => bytes,
-        Err(error) => return api_err(error.into()),
-    };
+    let mut bytes = Vec::with_capacity((metadata.len() as usize).min(1024 * 1024));
+    if let Err(error) = tokio::io::AsyncReadExt::read_to_end(
+        &mut tokio::io::AsyncReadExt::take(&mut file, MAX_SOURCE_FILE_BYTES + 1),
+        &mut bytes,
+    )
+    .await
+    {
+        return api_err(error.into());
+    }
     if bytes.len() as u64 > MAX_SOURCE_FILE_BYTES {
         return (
             StatusCode::PAYLOAD_TOO_LARGE,

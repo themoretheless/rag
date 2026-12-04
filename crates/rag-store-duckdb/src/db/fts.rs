@@ -1164,6 +1164,7 @@ const CHUNK_BM25_HYDRATE_COLS: &[&str] = &[
     "content",
     "char_start",
     "char_end",
+    "metadata_json",
 ];
 
 fn lex_scope_cache_signature(filters: &LexFilters) -> String {
@@ -1360,6 +1361,9 @@ fn hydrate_bm25_hits(
             };
             let content = cell_string(&chunk_row, "content");
             let snippet = make_snippet(&content, SNIPPET_CHARS);
+            let meta_json =
+                cell_nonempty_string(&chunk_row, "metadata_json").unwrap_or_else(|| "{}".into());
+            let (heading_path, section) = super::search::section_metadata(&meta_json);
             hits.push(SearchHit {
                 chunk_id: chunk_id.to_string(),
                 document_id: doc_id,
@@ -1372,6 +1376,8 @@ fn hydrate_bm25_hits(
                 snippet: Some(snippet),
                 char_start: Some(cell_i64(&chunk_row, "char_start", 0) as i32),
                 char_end: Some(cell_i64(&chunk_row, "char_end", 0) as i32),
+                heading_path,
+                section,
                 ..Default::default()
             });
             if hits.len() >= top_k {
@@ -1404,6 +1410,9 @@ fn hydrate_bm25_hits(
 
         let content = cell_string(&chunk_row, "content");
         let snippet = make_snippet(&content, SNIPPET_CHARS);
+        let meta_json =
+            cell_nonempty_string(&chunk_row, "metadata_json").unwrap_or_else(|| "{}".into());
+        let (heading_path, section) = super::search::section_metadata(&meta_json);
         hits.push(SearchHit {
             chunk_id: chunk_id.to_string(),
             document_id: doc_id,
@@ -1416,6 +1425,8 @@ fn hydrate_bm25_hits(
             snippet: Some(snippet),
             char_start: Some(cell_i64(&chunk_row, "char_start", 0) as i32),
             char_end: Some(cell_i64(&chunk_row, "char_end", 0) as i32),
+            heading_path,
+            section,
             ..Default::default()
         });
         if hits.len() >= top_k {
@@ -1607,6 +1618,7 @@ fn search_tf(
             "content",
             "char_start",
             "char_end",
+            "metadata_json",
         ],
         |chunk_row| {
             let Some(doc_id) = cell_str(chunk_row, "document_id") else {
@@ -1627,6 +1639,9 @@ fn search_tf(
             }
             let content_owned = content.to_string();
             let snippet = make_snippet(&content_owned, SNIPPET_CHARS);
+            let meta_json =
+                cell_nonempty_string(chunk_row, "metadata_json").unwrap_or_else(|| "{}".into());
+            let (heading_path, section) = super::search::section_metadata(&meta_json);
             let hit = SearchHit {
                 chunk_id: cell_string(chunk_row, "id"),
                 document_id: doc_id.to_string(),
@@ -1639,6 +1654,8 @@ fn search_tf(
                 snippet: Some(snippet),
                 char_start: Some(cell_i64(chunk_row, "char_start", 0) as i32),
                 char_end: Some(cell_i64(chunk_row, "char_end", 0) as i32),
+                heading_path,
+                section,
                 ..Default::default()
             };
             best.push(std::cmp::Reverse(TfCandidate {

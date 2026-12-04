@@ -700,3 +700,25 @@ fn raw_ingest_cannot_claim_a_wiki_uri() {
     assert!(raw("text://atomic-page").is_ok());
     assert!(NormalizedIngest::try_from(command("body")).is_ok());
 }
+
+#[tokio::test]
+async fn ingest_rejects_active_corpus_mutation_guard_with_busy() {
+    let dir = tempfile::tempdir().unwrap();
+    let cfg = Config {
+        db_path: dir.path().join("ingest-busy.lin"),
+        embedding_dims: 8,
+        ..Config::for_tests()
+    };
+    let store = crate::testkit::open_test_store(&cfg.db_path).unwrap();
+    let embedder: Arc<dyn EmbeddingProvider> = Arc::new(MockEmbedder::new(8));
+    let _guard = store
+        .corpus_lane()
+        .try_corpus_mutation_guard("reembed_all")
+        .unwrap();
+
+    let err = IngestService::new(&store, &embedder, &cfg)
+        .ingest(command("blocked by active mutation guard"))
+        .await
+        .unwrap_err();
+    assert!(matches!(err, AppError::Busy(_)), "{err}");
+}

@@ -349,11 +349,34 @@ fn load_live_db(
 /// positions. Default `max_nodes` matches MCP `get_graph` (500). If the writer's
 /// lock prevents a direct read, use the gateway or export from a copy.
 pub fn export_graph_snapshot(args: &ExportArgs) -> Result<ExportResult, String> {
+    #[cfg(not(test))]
+    {
+        if !args.db.exists() {
+            return Err(format!(
+                "cannot open database read-only: path does not exist: {}. Use a current backup or export through the gateway.",
+                args.db.display()
+            ));
+        }
+        let base = guard_gateway_base(std::env::var("RAG_HTTP_BIND").ok().as_deref());
+        let client = crate::gateway::client(GATEWAY_PROBE_TIMEOUT_SECS)?;
+        export_graph_snapshot_with(args, Some((&client, &base)))
+    }
+    #[cfg(test)]
+    export_graph_snapshot_with(args, None)
+}
+
+fn export_graph_snapshot_with(
+    args: &ExportArgs,
+    gateway_guard: Option<(&dyn crate::gateway::GatewayClient, &str)>,
+) -> Result<ExportResult, String> {
     if !args.db.exists() {
         return Err(format!(
             "cannot open database read-only: path does not exist: {}. Use a current backup or export through the gateway.",
             args.db.display()
         ));
+    }
+    if let Some((client, base)) = gateway_guard {
+        refuse_when_gateway_serves(&args.db, client, base)?;
     }
 
     let store = Store::open_read_only(&args.db).map_err(|e| {
@@ -713,6 +736,14 @@ mod tests {
         export_graph_snapshot(&args_env).expect("export envelope");
         let env_loaded = load_snapshot_path(&out_env).expect("reload envelope");
         assert_eq!(env_loaded.view.nodes.len(), 2);
+
+        let gateway = FixedGateway(Ok(crate::gateway::Response {
+            status: 200,
+            body: serde_json::json!({ "db_path": db }).to_string(),
+        }));
+        let err = export_graph_snapshot_with(&args_env, Some((&gateway, "http://127.0.0.1:7432")))
+            .unwrap_err();
+        assert!(err.contains("server is answering"), "{err}");
 
         let _ = fs::remove_dir_all(&dir);
     }

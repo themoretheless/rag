@@ -476,10 +476,32 @@ fn xlsx_sheets(path: &Path, workbook_xml: &str, rels_xml: &str) -> Vec<(String, 
     sheets
 }
 
+/// Max zero-based column index honored when sparse `<c r="C2">` cells omit intermediates.
+const MAX_XLSX_COL: usize = 1024;
+
+fn parse_xlsx_col_index(cell_ref: &str) -> Option<usize> {
+    let bytes = cell_ref.trim().as_bytes();
+    let letters_end = bytes.iter().take_while(|b| b.is_ascii_alphabetic()).count();
+    if !(1..=3).contains(&letters_end) || letters_end == bytes.len() {
+        return None;
+    }
+    if !bytes[letters_end..].iter().all(u8::is_ascii_digit) {
+        return None;
+    }
+    let mut one_based: usize = 0;
+    for &b in &bytes[..letters_end] {
+        let digit = (b.to_ascii_uppercase() - b'A') as usize + 1;
+        one_based = one_based.checked_mul(26)?.checked_add(digit)?;
+    }
+    let zero_based = one_based.checked_sub(1)?;
+    (zero_based < MAX_XLSX_COL).then_some(zero_based)
+}
+
 fn xlsx_sheet_rows(xml: &str, shared: &[String], budget: &mut u64) -> Option<Vec<String>> {
     #[derive(Default)]
     struct Cell {
         kind: String,
+        col: Option<usize>,
         value: String,
         inline: String,
     }
@@ -499,6 +521,9 @@ fn xlsx_sheet_rows(xml: &str, shared: &[String], budget: &mut u64) -> Option<Vec
                     let mut current = Cell::default();
                     if let Some(kind) = attr_value(&event, "t") {
                         current.kind = kind;
+                    }
+                    if let Some(cell_ref) = attr_value(&event, "r") {
+                        current.col = parse_xlsx_col_index(&cell_ref);
                     }
                     cell = Some(current);
                 }
@@ -546,11 +571,28 @@ fn xlsx_sheet_rows(xml: &str, shared: &[String], budget: &mut u64) -> Option<Vec
                         // Shared strings are copied per referencing cell, so the output
                         // can dwarf every input part: enforce a total budget.
                         *budget = budget.checked_sub(text.len() as u64 + 3)?;
-                        current_row.push(text);
+                        match finished.col {
+                            Some(col) => {
+                                if col > current_row.len() {
+                                    let gap = (col - current_row.len()) as u64;
+                                    *budget = budget.checked_sub(gap.checked_mul(3)?)?;
+                                    current_row.resize(col, String::new());
+                                }
+                                if col == current_row.len() {
+                                    current_row.push(text);
+                                } else {
+                                    current_row[col] = text;
+                                }
+                            }
+                            None => current_row.push(text),
+                        }
                     }
                 }
                 "row" => {
-                    if let Some(finished) = row.take() {
+                    if let Some(mut finished) = row.take() {
+                        while finished.last().is_some_and(|c| c.is_empty()) {
+                            finished.pop();
+                        }
                         if finished.iter().any(|c| !c.is_empty()) {
                             rows.push(finished.join(" | "));
                         }
@@ -872,5 +914,20 @@ mod tests {
         ]);
         let error = extract_xlsx(file.path()).expect_err("excessive sheet count must be refused");
         assert!(error.to_string().contains("sheet limit"), "{error}");
+    }
+
+    #[test]
+    fn xlsx_sparse_cell_references_preserve_column_alignment_and_ignore_adversarial_refs() {
+        let mut budget = 10_000u64;
+        let xml = r#"<worksheet><sheetData>
+            <row><c r="A1" t="inlineStr"><is><t>Item</t></is></c><c r="B1" t="inlineStr"><is><t>Notes</t></is></c><c r="C1" t="inlineStr"><is><t>Cost</t></is></c></row>
+            <row><c r="A2" t="inlineStr"><is><t>Widget</t></is></c><c r="C2"><v>99.5</v></c></row>
+            <row><c r="ZZZZZZ3" t="inlineStr"><is><t>Safe</t></is></c></row>
+        </sheetData></worksheet>"#;
+        let rows = xlsx_sheet_rows(xml, &[], &mut budget).unwrap();
+        assert_eq!(
+            rows,
+            vec!["Item | Notes | Cost", "Widget |  | 99.5", "Safe"]
+        );
     }
 }

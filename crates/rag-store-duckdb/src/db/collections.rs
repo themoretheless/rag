@@ -66,55 +66,7 @@ impl Store {
     /// Fetch one collection with its entries, or `None` when absent.
     pub fn get_collection(&self, id: &str) -> Result<Option<CollectionDetail>> {
         let r = self.read()?;
-        let Some(col_row) = r.get_by_id("collections", id)? else {
-            return Ok(None);
-        };
-        let collection = row_to_collection(&col_row);
-
-        let dep_rows = r.find_by_eq("collection_dependencies", "collection_id", id)?;
-        let mut deps_by_doc: HashMap<String, Vec<String>> = HashMap::new();
-        for dep_row in &dep_rows {
-            if let (Some(doc_id), Some(dep_id)) = (
-                cell_str(dep_row, "document_id"),
-                cell_str(dep_row, "depends_on_document_id"),
-            ) {
-                deps_by_doc
-                    .entry(doc_id.to_string())
-                    .or_default()
-                    .push(dep_id.to_string());
-            }
-        }
-        for deps in deps_by_doc.values_mut() {
-            deps.sort();
-        }
-
-        let entry_rows = r.find_by_eq("collection_entries", "collection_id", id)?;
-        let mut entries: Vec<CollectionEntry> = entry_rows
-            .iter()
-            .map(|row| {
-                let document_id = cell_string(row, "document_id");
-                let depends_on = deps_by_doc.remove(&document_id).unwrap_or_default();
-                CollectionEntry {
-                    document_id,
-                    position: cell_i32(row, "position", 0),
-                    parent_document_id: cell_opt_string(row, "parent_document_id"),
-                    depends_on,
-                }
-            })
-            .collect();
-        entries.sort_by(|a, b| {
-            a.position
-                .cmp(&b.position)
-                .then_with(|| a.document_id.cmp(&b.document_id))
-        });
-
-        let (dependency_order, dependency_cycle_members) = dependency_order(&entries);
-        Ok(Some(CollectionDetail {
-            collection,
-            entries,
-            dependency_order,
-            dependency_cycle_members,
-        }))
+        get_collection_locked(&r, id)
     }
 
     /// Update a collection's name, description, metadata and/or entries.
@@ -126,44 +78,135 @@ impl Store {
         metadata_json: Option<&str>,
         entries: Option<&[CollectionEntry]>,
     ) -> Result<CollectionDetail> {
-        let current = self
-            .get_collection(id)?
-            .ok_or_else(|| AppError::not_found(format!("collection not found: {id}")))?;
-        let next_name = name.unwrap_or(&current.collection.name).trim();
-        if next_name.is_empty() {
+        if let Some(raw_name) = name
+            && raw_name.trim().is_empty()
+        {
             return Err(AppError::config("collection name must be non-empty"));
         }
-        let next_metadata = metadata_json.unwrap_or(&current.collection.metadata_json);
-        validate_metadata(next_metadata)?;
-
-        let next_description: Option<&str> = match description {
-            Some(value) => value,
-            None => current.collection.description.as_deref(),
-        };
+        if let Some(meta) = metadata_json {
+            validate_metadata(meta)?;
+        }
         let now_s = format_db_timestamp(chrono::Utc::now());
 
         self.with_tx(|tx| {
+            let current = get_collection_locked(tx, id)?
+                .ok_or_else(|| AppError::not_found(format!("collection not found: {id}")))?;
+            let next_name = name.unwrap_or(&current.collection.name).trim();
+            if next_name.is_empty() {
+                return Err(AppError::config("collection name must be non-empty"));
+            }
+            let next_metadata = metadata_json.unwrap_or(&current.collection.metadata_json);
+            validate_metadata(next_metadata)?;
+
+            let next_description = match description {
+                Some(value) => value.map(str::to_string),
+                None => current.collection.description.clone(),
+            };
             if let Some(entries) = entries {
                 validate_entries(tx, entries)?;
             }
             let rec = RecBuilder::new()
                 .id(id)
                 .str("name", next_name)
-                .opt_str("description", next_description)
+                .opt_str("description", next_description.as_deref())
                 .str("metadata_json", next_metadata)
                 .str("created_at", &current.collection.created_at)
                 .str("updated_at", &now_s)
                 .build();
             tx.upsert("collections", rec)?;
-            if let Some(entries) = entries {
+            let final_entries = if let Some(entries) = entries {
                 replace_entries(tx, id, entries)?;
-            }
-            Ok(())
-        })?;
-
-        self.get_collection(id)?
-            .ok_or_else(|| AppError::not_found(format!("collection not found after update: {id}")))
+                let mut normalized: Vec<CollectionEntry> = entries
+                    .iter()
+                    .enumerate()
+                    .map(|(position, entry)| {
+                        let mut depends_on = entry.depends_on.clone();
+                        depends_on.sort();
+                        CollectionEntry {
+                            document_id: entry.document_id.clone(),
+                            position: position as i32,
+                            parent_document_id: entry.parent_document_id.clone(),
+                            depends_on,
+                        }
+                    })
+                    .collect();
+                normalized.sort_by(|a, b| {
+                    a.position
+                        .cmp(&b.position)
+                        .then_with(|| a.document_id.cmp(&b.document_id))
+                });
+                normalized
+            } else {
+                current.entries
+            };
+            let (dependency_order, dependency_cycle_members) = dependency_order(&final_entries);
+            Ok(CollectionDetail {
+                collection: Collection {
+                    id: current.collection.id,
+                    name: next_name.to_string(),
+                    description: next_description,
+                    metadata_json: next_metadata.to_string(),
+                    created_at: current.collection.created_at,
+                    updated_at: now_s.clone(),
+                },
+                entries: final_entries,
+                dependency_order,
+                dependency_cycle_members,
+            })
+        })
     }
+}
+
+fn get_collection_locked(r: &impl LinReader, id: &str) -> Result<Option<CollectionDetail>> {
+    let Some(col_row) = r.get_by_id("collections", id)? else {
+        return Ok(None);
+    };
+    let collection = row_to_collection(&col_row);
+
+    let dep_rows = r.find_by_eq("collection_dependencies", "collection_id", id)?;
+    let mut deps_by_doc: HashMap<String, Vec<String>> = HashMap::new();
+    for dep_row in &dep_rows {
+        if let (Some(doc_id), Some(dep_id)) = (
+            cell_str(dep_row, "document_id"),
+            cell_str(dep_row, "depends_on_document_id"),
+        ) {
+            deps_by_doc
+                .entry(doc_id.to_string())
+                .or_default()
+                .push(dep_id.to_string());
+        }
+    }
+    for deps in deps_by_doc.values_mut() {
+        deps.sort();
+    }
+
+    let entry_rows = r.find_by_eq("collection_entries", "collection_id", id)?;
+    let mut entries: Vec<CollectionEntry> = entry_rows
+        .iter()
+        .map(|row| {
+            let document_id = cell_string(row, "document_id");
+            let depends_on = deps_by_doc.remove(&document_id).unwrap_or_default();
+            CollectionEntry {
+                document_id,
+                position: cell_i32(row, "position", 0),
+                parent_document_id: cell_opt_string(row, "parent_document_id"),
+                depends_on,
+            }
+        })
+        .collect();
+    entries.sort_by(|a, b| {
+        a.position
+            .cmp(&b.position)
+            .then_with(|| a.document_id.cmp(&b.document_id))
+    });
+
+    let (dependency_order, dependency_cycle_members) = dependency_order(&entries);
+    Ok(Some(CollectionDetail {
+        collection,
+        entries,
+        dependency_order,
+        dependency_cycle_members,
+    }))
 }
 
 fn normalize_ts(raw: &str) -> Result<String> {

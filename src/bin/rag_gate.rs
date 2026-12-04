@@ -27,7 +27,11 @@ async fn remote(config: &Config, p: &gate::Payload, mode: Mode) -> anyhow::Resul
     if let Some(token) = std::env::var("RAG_HTTP_WRITE_TOKEN")
         .ok()
         .filter(|s| !s.is_empty())
-        .or_else(|| std::env::var("RAG_HTTP_ADMIN_TOKEN").ok())
+        .or_else(|| {
+            std::env::var("RAG_HTTP_ADMIN_TOKEN")
+                .ok()
+                .filter(|s| !s.is_empty())
+        })
     {
         request = request.bearer_auth(token);
     }
@@ -102,6 +106,8 @@ async fn run(mode: Mode) -> anyhow::Result<Value> {
             json!({"verdict":d.verdict,"rule":d.rule,"hook":d.hook(),"command_executed":false,"hook_backend":"direct_database"}),
         );
     }
+    #[cfg(not(test))]
+    probe_default_gateway(&config.db_path).await?;
     let store = rag_mcp::storage::open_store(&config.db_path)?;
     let mut report = rag_mcp::gate::Gate::new(&store).analysis_gate(
         p.session_id.as_deref().unwrap(),
@@ -166,4 +172,80 @@ async fn main() {
         eprintln!("{s}");
     }
     std::process::exit(hook["exit_code"].as_i64().unwrap_or(2) as i32);
+}
+
+#[cfg(not(test))]
+async fn probe_default_gateway(db_path: &std::path::Path) -> anyhow::Result<()> {
+    let client = reqwest::Client::builder()
+        .connect_timeout(std::time::Duration::from_secs(2))
+        .timeout(std::time::Duration::from_secs(2))
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()?;
+    let Ok(mut resp) = client
+        .get("http://127.0.0.1:7432/health?summary=true")
+        .send()
+        .await
+    else {
+        return Ok(());
+    };
+    let status = resp.status().as_u16();
+    let mut buf = Vec::new();
+    while let Ok(Some(chunk)) = resp.chunk().await {
+        let remaining = 65536usize.saturating_sub(buf.len());
+        if remaining == 0 {
+            break;
+        }
+        buf.extend_from_slice(&chunk[..chunk.len().min(remaining)]);
+        if buf.len() >= 65536 {
+            break;
+        }
+    }
+    let body = serde_json::from_slice::<Value>(&buf).ok();
+    refuse_if_gateway_serves(db_path, Some((status, body)))
+}
+
+fn refuse_if_gateway_serves(
+    db_path: &std::path::Path,
+    probe: Option<(u16, Option<Value>)>,
+) -> anyhow::Result<()> {
+    let Some((status, body)) = probe else {
+        return Ok(());
+    };
+    let resolved = |p: &std::path::Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    let served = body
+        .filter(|_| (200..300).contains(&status))
+        .and_then(|v| v["db_path"].as_str().map(std::path::PathBuf::from));
+    if served.is_some_and(|served_path| resolved(&served_path) != resolved(db_path)) {
+        return Ok(());
+    }
+    anyhow::bail!(
+        "rag-mcp gateway at http://127.0.0.1:7432 is active and may own {}; set RAG_HTTP_BIND=127.0.0.1:7432 or stop the server",
+        db_path.display()
+    );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::refuse_if_gateway_serves;
+    use serde_json::json;
+
+    #[test]
+    fn gateway_probe_refuses_matching_or_unknown_db_and_allows_other_db() {
+        let dir = tempfile::tempdir().unwrap();
+        let db_a = dir.path().join("a.lin");
+        let db_b = dir.path().join("b.lin");
+        std::fs::create_dir_all(&db_a).unwrap();
+        std::fs::create_dir_all(&db_b).unwrap();
+
+        assert!(refuse_if_gateway_serves(&db_a, None).is_ok());
+        assert!(refuse_if_gateway_serves(&db_a, Some((401, None))).is_err());
+        assert!(refuse_if_gateway_serves(&db_a, Some((200, Some(json!({}))))).is_err());
+        assert!(
+            refuse_if_gateway_serves(&db_a, Some((200, Some(json!({"db_path": db_a}))))).is_err()
+        );
+        assert!(
+            refuse_if_gateway_serves(&db_a, Some((200, Some(json!({"db_path": db_b}))))).is_ok()
+        );
+    }
 }

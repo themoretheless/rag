@@ -484,24 +484,41 @@ pub async fn reembed_all(
         .try_corpus_mutation_scope("reembed_all")?;
     let store = &scoped_store;
     let max_docs = max_docs.max(1);
-    let documents_considered = store.documents().count_documents()?;
-    let previous_manifest = store.embedding_manifest().get_embedding_manifest()?;
-    let identity_matches = store
-        .embedding_manifest()
-        .embedding_manifest_matches_config(config)?;
-    let target_fingerprint = (!identity_matches).then(|| {
-        embedding_manifest_from_config(config)
-            .content_fingerprint
-            .unwrap_or_else(|| "unknown".into())
-    });
-    let pending_before = match target_fingerprint.as_ref() {
-        Some(fingerprint) => store
-            .reembed_progress()
-            .count_reembed_pending(fingerprint)?,
-        None => documents_considered,
-    };
-    let skipped_cap = pending_before.saturating_sub(max_docs);
-    let inventory_before = reembed_chunk_inventory(store)?;
+    let (
+        documents_considered,
+        previous_manifest,
+        target_fingerprint,
+        pending_before,
+        skipped_cap,
+        inventory_before,
+    ) = crate::util::blocking_section(|| {
+        let documents_considered = store.documents().count_documents()?;
+        let previous_manifest = store.embedding_manifest().get_embedding_manifest()?;
+        let identity_matches = store
+            .embedding_manifest()
+            .embedding_manifest_matches_config(config)?;
+        let target_fingerprint = (!identity_matches).then(|| {
+            embedding_manifest_from_config(config)
+                .content_fingerprint
+                .unwrap_or_else(|| "unknown".into())
+        });
+        let pending_before = match target_fingerprint.as_ref() {
+            Some(fingerprint) => store
+                .reembed_progress()
+                .count_reembed_pending(fingerprint)?,
+            None => documents_considered,
+        };
+        let skipped_cap = pending_before.saturating_sub(max_docs);
+        let inventory_before = reembed_chunk_inventory(store)?;
+        Ok::<_, AppError>((
+            documents_considered,
+            previous_manifest,
+            target_fingerprint,
+            pending_before,
+            skipped_cap,
+            inventory_before,
+        ))
+    })?;
     if inventory_before.orphan > 0 {
         let error = format!(
             "{REEMBED_ALL_INCOMPLETE_CODE}: refuse reembed_all because {} orphan chunk(s) are \
@@ -549,12 +566,10 @@ pub async fn reembed_all(
 
     let inventory_after = crate::util::blocking_section(|| reembed_chunk_inventory(store))?;
     check_reembed_inventory(&inventory_before, &inventory_after, &mut errors);
-    let pending_after = match target_fingerprint.as_ref() {
-        Some(fingerprint) => store
-            .reembed_progress()
-            .count_reembed_pending(fingerprint)?,
-        None => 0,
-    };
+    let pending_after = crate::util::blocking_section(|| match target_fingerprint.as_ref() {
+        Some(fingerprint) => store.reembed_progress().count_reembed_pending(fingerprint),
+        None => Ok(0),
+    })?;
     if target_fingerprint.is_none()
         && skipped_cap == 0
         && chunks_reembedded != inventory_before.attached
@@ -568,37 +583,40 @@ pub async fn reembed_all(
 
     let complete_success =
         skipped_cap == 0 && documents_failed == 0 && pending_after == 0 && errors.is_empty();
-    let manifest = if complete_success {
-        let written = store
-            .embedding_manifest()
-            .write_embedding_manifest_from_config(config)?;
-        if let Some(fingerprint) = target_fingerprint.as_ref() {
-            // Migration is complete; drop the resume state for this target.
-            let _ = store.reembed_progress().clear_reembed_progress(fingerprint);
-        }
-        Some(written)
-    } else {
-        // The first successful vector mutation publishes an incompatible
-        // marker atomically with those vectors. A partial migration therefore
-        // remains fail-closed for both the old and target runtime configs.
-        store.embedding_manifest().get_embedding_manifest()?
-    };
+    let manifest = crate::util::blocking_section(|| {
+        let manifest = if complete_success {
+            let written = store
+                .embedding_manifest()
+                .write_embedding_manifest_from_config(config)?;
+            if let Some(fingerprint) = target_fingerprint.as_ref() {
+                // Migration is complete; drop the resume state for this target.
+                let _ = store.reembed_progress().clear_reembed_progress(fingerprint);
+            }
+            Some(written)
+        } else {
+            // The first successful vector mutation publishes an incompatible
+            // marker atomically with those vectors. A partial migration therefore
+            // remains fail-closed for both the old and target runtime configs.
+            store.embedding_manifest().get_embedding_manifest()?
+        };
 
-    if let Some(fingerprint) = target_fingerprint.as_deref() {
-        record_reembed_progress(
-            store,
-            fingerprint,
-            ReembedProgressCounts {
-                processed: documents_processed,
-                succeeded: documents_succeeded,
-                failed: documents_failed,
-                chunks_reembedded,
-                pending: pending_after,
-                total: documents_considered,
-                complete: complete_success,
-            },
-        )?;
-    }
+        if let Some(fingerprint) = target_fingerprint.as_deref() {
+            record_reembed_progress(
+                store,
+                fingerprint,
+                ReembedProgressCounts {
+                    processed: documents_processed,
+                    succeeded: documents_succeeded,
+                    failed: documents_failed,
+                    chunks_reembedded,
+                    pending: pending_after,
+                    total: documents_considered,
+                    complete: complete_success,
+                },
+            )?;
+        }
+        Ok::<_, AppError>(manifest)
+    })?;
 
     Ok(ReembedAllReport {
         documents_considered,
@@ -658,16 +676,16 @@ async fn reembed_batches(
 
     while documents_processed < target_count {
         let page_limit = (target_count - documents_processed).min(MAINTENANCE_PAGE_SIZE);
-        let page = match target_fingerprint {
+        let page = crate::util::blocking_section(|| match target_fingerprint {
             Some(fingerprint) => store.reembed_progress().list_reembed_pending_document_ids(
                 fingerprint,
                 after_id.as_deref(),
                 page_limit,
-            )?,
+            ),
             None => store
                 .documents()
-                .list_document_ids_after(after_id.as_deref(), page_limit)?,
-        };
+                .list_document_ids_after(after_id.as_deref(), page_limit),
+        })?;
         if page.is_empty() {
             errors.push(format!(
                 "{REEMBED_ALL_INCOMPLETE_CODE}: document inventory changed during reembed_all \

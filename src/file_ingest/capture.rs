@@ -9,11 +9,25 @@ pub(super) struct Snapshot {
 }
 impl Snapshot {
     pub fn read(path: &Path) -> Result<Self, FileIngestError> {
+        Self::read_with_limit(path, MAX_INGEST_FILE_BYTES)
+    }
+
+    pub(super) fn read_with_limit(path: &Path, limit: u64) -> Result<Self, FileIngestError> {
         let fail = |source| FileIngestError::Read {
             path: path.display().to_string(),
             source,
         };
         let mut input = std::fs::File::open(path).map_err(fail)?;
+        let metadata = input.metadata().map_err(fail)?;
+        if !metadata.is_file() {
+            return Err(FileIngestError::Read {
+                path: path.display().to_string(),
+                source: std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    "source path is not a regular file",
+                ),
+            });
+        }
         let mut file = tempfile::Builder::new()
             .prefix("rag-source-capture-")
             .tempfile()
@@ -26,9 +40,16 @@ impl Snapshot {
             if n == 0 {
                 break;
             }
+            bytes = bytes.saturating_add(n as u64);
+            if bytes > limit {
+                return Err(FileIngestError::TooLarge {
+                    path: path.display().to_string(),
+                    size: bytes,
+                    limit,
+                });
+            }
             file.write_all(&buffer[..n]).map_err(fail)?;
             hash.update(&buffer[..n]);
-            bytes += n as u64;
         }
         file.flush().map_err(fail)?;
         Ok(Self {
@@ -41,6 +62,7 @@ impl Snapshot {
         self.file.path()
     }
 }
+
 /// Errors should identify the requested source, not the implementation's temporary file.
 pub(super) fn source_error(error: FileIngestError, path: &Path) -> FileIngestError {
     let name = path.display().to_string();
@@ -59,5 +81,22 @@ pub(super) fn source_error(error: FileIngestError, path: &Path) -> FileIngestErr
             message,
         },
         other => other,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn snapshot_read_with_limit_rejects_growing_or_oversized_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("big.bin");
+        std::fs::write(&file, b"0123456789").unwrap();
+        let err = Snapshot::read_with_limit(&file, 8)
+            .err()
+            .expect("exceeds limit");
+        assert!(matches!(err, FileIngestError::TooLarge { limit: 8, .. }));
+        assert!(Snapshot::read_with_limit(&file, 10).is_ok());
     }
 }

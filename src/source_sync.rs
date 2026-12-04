@@ -266,13 +266,17 @@ impl<'a> SourceSyncService<'a> {
         control: SourceSyncControl,
     ) -> Result<SourceSyncOutcome, AppError> {
         let mut report = SourceSyncReport::default();
-        let sync_lane = self.store.corpus_lane().corpus_mutation_lane();
+        let sync_lane = self.store.corpus_lane().source_sync_lane();
         let sync_guard = tokio::select! {
-            guard = sync_lane.write_owned() => guard,
+            guard = sync_lane.lock_owned() => guard,
             () = control.cancelled() => {
                 return Ok(cancelled_outcome(&control, report, 0, 0));
             }
         };
+        let embedding_guard = self
+            .store
+            .corpus_lane()
+            .try_embedding_write_guard(self.config, "source sync")?;
         control.publish(progress_from_report(
             SourceSyncPhase::Scanning,
             0,
@@ -507,6 +511,7 @@ impl<'a> SourceSyncService<'a> {
         let stemmer = self.config.fts_stemmer.clone();
         let durable_mutation_committed =
             !report.added.is_empty() || !report.updated.is_empty() || !report.deleted.is_empty();
+        let guards = (sync_guard, embedding_guard);
         let refresh_task = tokio::task::spawn_blocking(move || {
             let refresh_result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 finalize_source_sync_fts(&store, &stemmer)
@@ -519,10 +524,10 @@ impl<'a> SourceSyncService<'a> {
                 crate::code_index::CodeIndex::new(&store).index_code()
             }))
             .unwrap_or_else(|_| Err(AppError::config("source-sync code index refresh panicked")));
-            (sync_guard, finalization_error, code_result)
+            (guards, finalization_error, code_result)
         })
         .await;
-        let (sync_guard, finalization_error, code_result) = match refresh_task {
+        let (_guards, finalization_error, code_result) = match refresh_task {
             Ok((guard, error, code_result)) => (Some(guard), error, code_result),
             Err(error) => {
                 let error = AppError::fts(format!("source-sync FTS refresh task failed: {error}"));
@@ -564,9 +569,9 @@ impl<'a> SourceSyncService<'a> {
                 });
             }
         }
-        // Retain the returned guard through terminal progress publication. If
-        // this future is dropped while waiting, detached blocking work owns it.
-        let _sync_guard = sync_guard;
+        // Retain the returned guards through terminal progress publication. If
+        // this future is dropped while waiting, detached blocking work owns them.
+        let __guards = _guards;
         report.sort_paths();
         control.publish(progress_from_report(
             SourceSyncPhase::Completed,

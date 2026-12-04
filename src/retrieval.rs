@@ -204,18 +204,11 @@ pub async fn multi_query_search(
     } else {
         vec![None; command.queries.len()]
     };
-    let remaining_ms = budget
-        .checked_sub(started.elapsed())
-        .filter(|v| !v.is_zero())
-        .ok_or_else(|| AppError::timeout("search timeout budget exceeded before retrieval"))?
-        .as_millis()
-        .max(1)
-        .min(u64::MAX as u128) as u64;
     let wing = non_blank(command.wing);
     let room = non_blank(command.room);
     let layer = non_blank(command.layer);
     let source_file = non_blank(command.source_file);
-    let queries: Vec<SearchQuery> = command
+    let mut queries: Vec<SearchQuery> = command
         .queries
         .into_iter()
         .zip(embeddings)
@@ -228,7 +221,7 @@ pub async fn multi_query_search(
             room: room.clone(),
             layer: layer.clone(),
             source_file: source_file.clone(),
-            timeout_ms: Some(remaining_ms),
+            timeout_ms: None,
             fts_stemmer: config.fts_stemmer.clone(),
             ..SearchQuery::default()
         })
@@ -236,10 +229,25 @@ pub async fn multi_query_search(
     // All retrievals run on the blocking pool under the one read guard.
     let search_store = store.clone();
     let lists = crate::util::run_blocking("multi_query_search", move || {
-        queries
-            .iter()
-            .map(|query| search_with_corpus_guard(&search_store, query, &corpus_guard))
-            .collect::<Result<Vec<_>, AppError>>()
+        let mut lists = Vec::with_capacity(queries.len());
+        for query in &mut queries {
+            let remaining_ms = budget
+                .checked_sub(started.elapsed())
+                .filter(|v| !v.is_zero())
+                .ok_or_else(|| {
+                    AppError::timeout("search timeout budget exceeded before retrieval")
+                })?
+                .as_millis()
+                .max(1)
+                .min(u64::MAX as u128) as u64;
+            query.timeout_ms = Some(remaining_ms);
+            lists.push(search_with_corpus_guard(
+                &search_store,
+                query,
+                &corpus_guard,
+            )?);
+        }
+        Ok(lists)
     })
     .await?;
     Ok(fuse_rrf_many(&lists, DEFAULT_RRF_K, top_k))
@@ -677,12 +685,14 @@ pub async fn execute_search_with_llm(
     // retrieval.
     let corpus_guard = acquire_corpus_search_guard(store, mode)?;
     if mode.needs_embedding() {
-        store
-            .embedding_manifest()
-            .ensure_embedding_manifest(config)?;
-        store
-            .embedding_manifest()
-            .require_embedding_manifest_match(config)?;
+        crate::util::blocking_section(|| {
+            store
+                .embedding_manifest()
+                .ensure_embedding_manifest(config)?;
+            store
+                .embedding_manifest()
+                .require_embedding_manifest_match(config)
+        })?;
     }
     let remaining = budget
         .checked_sub(started.elapsed())
@@ -696,19 +706,25 @@ pub async fn execute_search_with_llm(
     // `rerank_top_n`, rerank after retrieval/finalization, then cut back to the
     // caller's `top_k`. Provider errors fall back to the un-reranked ranking.
     let reranker = maybe_build_reranker(config, command_rerank_requested);
+    let has_multi_leg = !transforms.variants.is_empty() || transforms.hyde_passage.is_some();
     let requested_top_k = query.top_k;
     let max_context_tokens = query.max_context_tokens;
     if reranker.is_some() {
         query.top_k = requested_top_k.max(config.rerank_top_n).min(MAX_TOP_K);
-        // The reranker must see the whole pool; the token budget is applied to
-        // the reranked prefix in `rerank_hits_or_fallback`.
+    }
+    if reranker.is_some() || has_multi_leg {
+        // Defer token-budget packing until after multi-leg fusion (and reranking,
+        // if enabled) so earlier legs do not drop candidates before RRF.
         query.max_context_tokens = None;
     }
-    let remaining = budget
-        .checked_sub(started.elapsed())
-        .filter(|v| !v.is_zero())
-        .ok_or_else(|| AppError::timeout("search timeout budget exceeded before retrieval"))?;
-    query.timeout_ms = Some(remaining.as_millis().max(1).min(u64::MAX as u128) as u64);
+    let leg_remaining_ms = || -> Result<u64, AppError> {
+        let rem = budget
+            .checked_sub(started.elapsed())
+            .filter(|v| !v.is_zero())
+            .ok_or_else(|| AppError::timeout("search timeout budget exceeded before retrieval"))?;
+        Ok(rem.as_millis().max(1).min(u64::MAX as u128) as u64)
+    };
+    query.timeout_ms = Some(leg_remaining_ms()?);
     let query_text = query.query_text.clone();
     // Retrieval lists: original query, then one per rewrite variant, then the
     // HyDE leg (original query text + hypothetical-passage embedding).
@@ -749,6 +765,7 @@ pub async fn execute_search_with_llm(
         let mut leg = query.clone();
         leg.query_text = Some(variant.clone());
         leg.embed_ms = None;
+        leg.timeout_ms = Some(leg_remaining_ms()?);
         if mode.needs_embedding() {
             leg.query_embedding = Some(
                 leg_vectors
@@ -762,12 +779,16 @@ pub async fn execute_search_with_llm(
     }
     if transforms.hyde_passage.is_some() {
         let mut leg = query.clone();
+        // HyDE is a pure dense hypothetical-passage leg; switching `Hybrid` -> `Vec`
+        // prevents re-running BM25 on the original query text (and double-counting lexical).
+        leg.mode = SearchMode::Vec;
         leg.query_embedding = Some(
             leg_vectors
                 .next()
                 .ok_or_else(|| AppError::embeddings("embedder returned no vector"))?,
         );
         leg.embed_ms = None;
+        leg.timeout_ms = Some(leg_remaining_ms()?);
         lists.push(crate::util::blocking_section(|| {
             search_with_corpus_guard(store, &leg, &corpus_guard)
         })?);
@@ -805,6 +826,8 @@ pub async fn execute_search_with_llm(
             budget.saturating_sub(started.elapsed()),
         )
         .await;
+    } else if has_multi_leg && let Some(budget) = max_context_tokens {
+        hits = crate::search_pack::pack_hits(&hits, budget).hits;
     }
     for hit in &mut hits {
         if let Some(explanation) = &mut hit.explanation {
@@ -1371,6 +1394,161 @@ mod tests {
                 .corpus_mutation_lane()
                 .try_write_owned()
                 .is_ok()
+        );
+    }
+
+    struct FixedTransformLlm(&'static str);
+
+    #[async_trait::async_trait]
+    impl crate::llm::ChatCompleter for FixedTransformLlm {
+        fn model(&self) -> &str {
+            "mock-transform"
+        }
+
+        async fn complete(&self, _: &[crate::llm::ChatMessage]) -> Result<String, AppError> {
+            Ok(self.0.to_string())
+        }
+
+        async fn complete_with_max_tokens(
+            &self,
+            _: &[crate::llm::ChatMessage],
+            _: u32,
+        ) -> Result<String, AppError> {
+            Ok(self.0.to_string())
+        }
+    }
+
+    struct BasisEmbedder;
+
+    #[async_trait::async_trait]
+    impl EmbeddingProvider for BasisEmbedder {
+        async fn embed(&self, texts: &[String]) -> Result<Vec<Vec<f32>>, AppError> {
+            Ok(texts
+                .iter()
+                .map(|t| {
+                    if t.contains("hyde-passage") || t.contains("semantic_doc") {
+                        vec![0.0, 1.0, 0.0, 0.0]
+                    } else if t.contains("alpha") {
+                        vec![0.0, 0.0, 1.0, 0.0]
+                    } else {
+                        vec![1.0, 0.0, 0.0, 0.0]
+                    }
+                })
+                .collect())
+        }
+
+        fn dimensions(&self) -> usize {
+            4
+        }
+    }
+
+    #[tokio::test]
+    async fn multi_leg_rewrite_without_reranker_enforces_context_budget() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = crate::testkit::open_test_store(&dir.path().join("pack.lin")).unwrap();
+        let cfg = Config {
+            embedding_dims: 4,
+            llm_enabled: true,
+            query_rewrite_cache_size: 0,
+            ..Config::for_tests()
+        };
+        let embedder = MockEmbedder::new(4);
+        let emb_arc: std::sync::Arc<dyn EmbeddingProvider> =
+            std::sync::Arc::new(MockEmbedder::new(4));
+        let svc = crate::ingest::IngestService::new(&store, &emb_arc, &cfg);
+        for (i, word) in ["alpha", "beta", "gamma"].iter().enumerate() {
+            let body = format!("{word} {}", "context word ".repeat(18));
+            svc.ingest(crate::ingest::IngestCommand {
+                text: body,
+                title: Some(format!("Doc {i}")),
+                uri: Some(format!("text://doc-{i}")),
+                metadata_json: None,
+                wing: None,
+                room: None,
+                source_file: None,
+                layer: "raw".into(),
+                kind: "document".into(),
+                immutable: false,
+            })
+            .await
+            .unwrap();
+        }
+        let llm = FixedTransformLlm(r#"["beta", "gamma"]"#);
+        store.maintenance().ensure_fts(&cfg.fts_stemmer).unwrap();
+        let mut req = command("alpha");
+        req.wing = None;
+        req.mode = Some("lex".into());
+        req.rewrite = Some(true);
+        req.rerank = Some(false);
+        req.max_context_tokens = Some(25);
+        let hits = execute_search_with_llm(&store, &embedder, &cfg, req, Some(&llm))
+            .await
+            .unwrap();
+        assert!(!hits.is_empty());
+        let packed = crate::search_pack::pack_hits(&hits, 25);
+        assert_eq!(hits.len(), packed.hits.len());
+    }
+
+    #[tokio::test]
+    async fn hyde_in_hybrid_mode_runs_vec_leg_without_double_bm25() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = crate::testkit::open_test_store(&dir.path().join("hyde-vec.lin")).unwrap();
+        let cfg = Config {
+            embedding_dims: 4,
+            llm_enabled: true,
+            hyde_cache_size: 0,
+            ..Config::for_tests()
+        };
+        let emb = BasisEmbedder;
+        let emb_arc: std::sync::Arc<dyn EmbeddingProvider> = std::sync::Arc::new(BasisEmbedder);
+        let svc = crate::ingest::IngestService::new(&store, &emb_arc, &cfg);
+        // Lex-only doc matches original BM25 query `"needle"` but has orthogonal vector.
+        svc.ingest(crate::ingest::IngestCommand {
+            text: "needle only keyword alpha match".into(),
+            title: Some("LexOnly".into()),
+            uri: Some("text://lex-only".into()),
+            metadata_json: None,
+            wing: None,
+            room: None,
+            source_file: None,
+            layer: "raw".into(),
+            kind: "document".into(),
+            immutable: false,
+        })
+        .await
+        .unwrap();
+        // Semantic doc lacks `"needle"` and matches only the HyDE passage vector.
+        svc.ingest(crate::ingest::IngestCommand {
+            text: "semantic_doc unrelated vocabulary".into(),
+            title: Some("Semantic".into()),
+            uri: Some("text://semantic".into()),
+            metadata_json: None,
+            wing: None,
+            room: None,
+            source_file: None,
+            layer: "raw".into(),
+            kind: "document".into(),
+            immutable: false,
+        })
+        .await
+        .unwrap();
+        let llm = FixedTransformLlm("hyde-passage description");
+        store.maintenance().ensure_fts(&cfg.fts_stemmer).unwrap();
+        let mut req = command("needle");
+        req.wing = None;
+        req.mode = Some("hybrid".into());
+        req.hyde = Some(true);
+        req.rerank = Some(false);
+        let hits = execute_search_with_llm(&store, &emb, &cfg, req, Some(&llm))
+            .await
+            .unwrap();
+        assert_eq!(hits.len(), 2);
+        // Leg 0 (`needle`, vec `[1,0,0,0]`): both docs have vec cos 0, LexOnly is #1 (BM25 > 0).
+        // Leg 1 (`hyde-passage`, vec `[0,1,0,0]`): in Vec mode Semantic gets cos 1.0 (#1),
+        // tying with LexOnly in symmetric RRF instead of losing to double-counted BM25.
+        assert!(
+            (hits[0].score - hits[1].score).abs() < 1e-6,
+            "hits={hits:#?}"
         );
     }
 }

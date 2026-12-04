@@ -2,7 +2,7 @@
 //!
 //! Usage:
 //! ```bash
-//! cargo run --release --bin migrate_to_lin -- \
+//! cargo run --release --features legacy-duckdb --bin migrate_to_lin -- \
 //!   --src /path/to/rag.duckdb \
 //!   --dst /path/to/rag.lin \
 //!   --overwrite
@@ -216,47 +216,30 @@ fn run_lin_v1_to_v2_upgrade(args: &CliArgs) -> Result<()> {
     if !args.src.exists() {
         bail!("source lin path does not exist: {}", args.src.display());
     }
-    if args.dst.exists() {
-        if !args.overwrite {
-            bail!(
-                "destination already exists: {} (pass --overwrite to replace)",
-                args.dst.display()
-            );
-        }
-        if args.dst.is_dir() {
-            std::fs::remove_dir_all(&args.dst)?;
-        } else {
-            std::fs::remove_file(&args.dst)?;
-        }
+    if args.dst.exists() && !args.overwrite {
+        bail!(
+            "destination already exists: {} (pass --overwrite to replace)",
+            args.dst.display()
+        );
     }
-    println!(
-        "==> Upgrading legacy lin v1 '{}' -> DiskEngineV2 '{}' (65,536 rows/segment + mmap indexes)...",
-        args.src.display(),
-        args.dst.display()
-    );
-    let eng = lin::disk::DiskEngine::migrate_from_legacy(
-        &args.src,
-        &args.dst,
-        65_536,
-        &rag_mcp::db::lin_engine::rag_default_indexed_fields(),
-    )
-    .map_err(|e| anyhow!("migrate_from_legacy failed: {e}"))?;
-    drop(eng);
+    let staging = staging_path(&args.dst)?;
+    remove_path_if_exists(&staging)?;
+    let (stats, persisted) = match upgrade_lin_v1_to_v2_into(args, &staging) {
+        Ok(res) => res,
+        Err(error) => {
+            let _ = remove_path_if_exists(&staging);
+            return Err(error);
+        }
+    };
 
-    println!("==> Reopening DiskEngineV2 Store & persisting BM25 disk cache...");
-    let store = Store::open(&args.dst).map_err(|e| anyhow!("Store::open failed: {e}"))?;
-    store
-        .checkpoint()
-        .map_err(|e| anyhow!("checkpoint failed: {e}"))?;
-    let persisted = fts::persist_bm25_disk_cache(&store, "porter")
-        .map_err(|e| anyhow!("persist_bm25_disk_cache failed: {e}"))?;
-    let stats = store.stats().map_err(|e| anyhow!("stats failed: {e}"))?;
-    drop(store);
-
-    let ro = Store::open_read_only(&args.dst)
-        .map_err(|e| anyhow!("Store::open_read_only failed: {e}"))?;
-    let ro_stats = ro.stats().map_err(|e| anyhow!("ro.stats failed: {e}"))?;
-    assert_eq!(stats, ro_stats);
+    remove_path_if_exists(&args.dst)?;
+    std::fs::rename(&staging, &args.dst).with_context(|| {
+        format!(
+            "failed to move the verified upgrade {} to {}",
+            staging.display(),
+            args.dst.display()
+        )
+    })?;
 
     let dst_bytes = dir_or_file_bytes(&args.dst);
     println!(
@@ -270,6 +253,44 @@ fn run_lin_v1_to_v2_upgrade(args: &CliArgs) -> Result<()> {
         persisted,
     );
     Ok(())
+}
+
+fn upgrade_lin_v1_to_v2_into(
+    args: &CliArgs,
+    out_dir: &Path,
+) -> Result<((u64, u64, u64, u64), bool)> {
+    println!(
+        "==> Upgrading legacy lin v1 '{}' -> DiskEngineV2 staging '{}' (65,536 rows/segment + mmap indexes)...",
+        args.src.display(),
+        out_dir.display()
+    );
+    let eng = lin::disk::DiskEngine::migrate_from_legacy(
+        &args.src,
+        out_dir,
+        65_536,
+        &rag_mcp::db::lin_engine::rag_default_indexed_fields(),
+    )
+    .map_err(|e| anyhow!("migrate_from_legacy failed: {e}"))?;
+    drop(eng);
+
+    println!("==> Reopening DiskEngineV2 Store & persisting BM25 disk cache...");
+    let store = Store::open(out_dir).map_err(|e| anyhow!("Store::open failed: {e}"))?;
+    store
+        .checkpoint()
+        .map_err(|e| anyhow!("checkpoint failed: {e}"))?;
+    let persisted = fts::persist_bm25_disk_cache(&store, "porter")
+        .map_err(|e| anyhow!("persist_bm25_disk_cache failed: {e}"))?;
+    let stats = store.stats().map_err(|e| anyhow!("stats failed: {e}"))?;
+    drop(store);
+
+    let ro =
+        Store::open_read_only(out_dir).map_err(|e| anyhow!("Store::open_read_only failed: {e}"))?;
+    let ro_stats = ro.stats().map_err(|e| anyhow!("ro.stats failed: {e}"))?;
+    if stats != ro_stats {
+        bail!("read-only verification stats mismatch: rw={stats:?} ro={ro_stats:?}");
+    }
+    drop(ro);
+    Ok((stats, persisted))
 }
 
 type SchemaMap = HashMap<String, HashSet<String>>;
@@ -2706,6 +2727,27 @@ mod duckdb_migration_tests {
         assert_eq!(
             std::fs::read(dst.join("marker")).unwrap(),
             b"previous store"
+        );
+        assert!(!staging_path(&dst).unwrap().exists());
+    }
+
+    #[test]
+    fn failed_lin_v1_to_v2_upgrade_leaves_existing_dst_and_cleans_staging() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("invalid-lin-v1");
+        let dst = dir.path().join("rag.lin");
+        std::fs::write(&src, b"not a lin v1 directory").unwrap();
+        std::fs::create_dir(&dst).unwrap();
+        std::fs::write(dst.join("marker"), b"existing v2 store").unwrap();
+
+        let err = run_lin_v1_to_v2_upgrade(&args(&src, &dst, true)).unwrap_err();
+        assert!(
+            format!("{err:#}").contains("migrate_from_legacy"),
+            "{err:#}"
+        );
+        assert_eq!(
+            std::fs::read(dst.join("marker")).unwrap(),
+            b"existing v2 store"
         );
         assert!(!staging_path(&dst).unwrap().exists());
     }

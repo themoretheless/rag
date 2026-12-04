@@ -140,10 +140,26 @@ pub fn extract_file(path: &Path) -> Result<ExtractedFile, FileIngestError> {
             crate::ooxml::extract_xlsx(read_path).map_err(|e| capture::source_error(e, path))?
         }
         _ => {
-            let bytes = std::fs::read(path).map_err(|source| FileIngestError::Read {
+            use std::io::Read as _;
+            let mut file = std::fs::File::open(path).map_err(|source| FileIngestError::Read {
                 path: path.display().to_string(),
                 source,
             })?;
+            let mut bytes = Vec::new();
+            (&mut file)
+                .take(MAX_INGEST_FILE_BYTES + 1)
+                .read_to_end(&mut bytes)
+                .map_err(|source| FileIngestError::Read {
+                    path: path.display().to_string(),
+                    source,
+                })?;
+            if bytes.len() as u64 > MAX_INGEST_FILE_BYTES {
+                return Err(FileIngestError::TooLarge {
+                    path: path.display().to_string(),
+                    size: bytes.len() as u64,
+                    limit: MAX_INGEST_FILE_BYTES,
+                });
+            }
             let (text, encoding, basis) = decode_text(&bytes, path)?;
             decoding.insert("source_encoding".into(), serde_json::json!(encoding));
             decoding.insert("source_encoding_basis".into(), serde_json::json!(basis));

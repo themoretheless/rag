@@ -482,6 +482,9 @@ impl CorpusLane<'_> {
     pub fn corpus_mutation_lane(&self) -> Arc<tokio::sync::RwLock<()>> {
         self.store.corpus_mutation_lane()
     }
+    pub fn source_sync_lane(&self) -> Arc<tokio::sync::Mutex<()>> {
+        self.store.source_sync_lane()
+    }
     pub fn try_corpus_mutation_guard(&self, operation: &str) -> Result<CorpusMutationGuard> {
         self.store.try_corpus_mutation_guard(operation)
     }
@@ -667,6 +670,14 @@ impl OpsLog<'_> {
         limit: Option<usize>,
     ) -> Result<Vec<OpsLogEntry>> {
         self.store.read_ops_log(id, seq, limit)
+    }
+    pub fn list_recent_ops_filtered(
+        &self,
+        limit: usize,
+        agent: Option<&str>,
+        prefix: Option<&str>,
+    ) -> Result<Vec<OpsLogEntry>> {
+        self.store.list_recent_ops_filtered(limit, agent, prefix)
     }
 }
 

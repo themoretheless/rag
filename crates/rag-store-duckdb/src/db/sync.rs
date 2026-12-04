@@ -290,7 +290,7 @@ pub(crate) fn register_node_locked(
 
 fn max_primary_seq_locked(r: &impl LinReader) -> Result<i64> {
     let mut max_seq = 0i64;
-    r.scan_each("sync_changes", |row| {
+    r.scan_each_projected("sync_changes", &["primary_seq"], |row| {
         max_seq = max_seq.max(cell_i64(row, "primary_seq", 0));
         Ok(true)
     })?;
@@ -299,7 +299,7 @@ fn max_primary_seq_locked(r: &impl LinReader) -> Result<i64> {
 
 fn max_outbox_local_seq_locked(r: &impl LinReader) -> Result<i64> {
     let mut max_seq = 0i64;
-    r.scan_each("sync_outbox", |row| {
+    r.scan_each_projected("sync_outbox", &["local_seq"], |row| {
         max_seq = max_seq.max(cell_i64(row, "local_seq", 0));
         Ok(true)
     })?;
@@ -311,7 +311,7 @@ fn max_origin_seq_for_node_locked(r: &impl LinReader, origin_node: &str) -> Resu
         return Ok(0);
     }
     let mut max_seq = 0i64;
-    r.scan_each("sync_changes", |row| {
+    r.scan_each_projected("sync_changes", &["origin_node", "origin_seq"], |row| {
         if cell_str(row, "origin_node") == Some(origin_node) {
             max_seq = max_seq.max(cell_i64(row, "origin_seq", 0));
         }
@@ -419,7 +419,7 @@ fn cursor_locked(r: &impl LinReader, node_id: &str) -> Result<i64> {
         return Ok(cell_i64(&row, "pull_cursor", 0));
     }
     let mut max_cursor = 0i64;
-    r.scan_each("sync_nodes", |row| {
+    r.scan_each_projected("sync_nodes", &["node_id", "pull_cursor"], |row| {
         if cell_str(row, "node_id") == Some(node_id) {
             max_cursor = max_cursor.max(cell_i64(row, "pull_cursor", 0));
         }
@@ -475,7 +475,7 @@ pub(crate) fn sync_duplicate_locked(
             if r.get_by_id("sync_changes", &seq_id)?.is_some() {
                 occupied = true;
             } else {
-                r.scan_each("sync_changes", |row| {
+                r.scan_each_projected("sync_changes", &["primary_seq"], |row| {
                     if cell_i64(row, "primary_seq", 0) == event.primary_seq {
                         occupied = true;
                         return Ok(false);
@@ -504,16 +504,20 @@ pub(crate) fn defer_pulled_document_locked(
         return Ok(false);
     }
     let mut pending = false;
-    r.scan_each("sync_outbox", |row| {
-        if cell_str(row, "entity_kind") == Some("wiki")
-            && cell_str(row, "entity_id") == Some(uri)
-            && cell_nonempty_string(row, "sent_at").is_none()
-        {
-            pending = true;
-            return Ok(false);
-        }
-        Ok(true)
-    })?;
+    r.scan_each_projected(
+        "sync_outbox",
+        &["entity_kind", "entity_id", "sent_at"],
+        |row| {
+            if cell_str(row, "entity_kind") == Some("wiki")
+                && cell_str(row, "entity_id") == Some(uri)
+                && cell_nonempty_string(row, "sent_at").is_none()
+            {
+                pending = true;
+                return Ok(false);
+            }
+            Ok(true)
+        },
+    )?;
     Ok(pending)
 }
 
@@ -631,23 +635,31 @@ impl Store {
     pub fn pending_sync_outbox(&self, limit: usize) -> Result<Vec<SyncChangeInput>> {
         let limit = limit.clamp(1, MAX_SYNC_BATCH);
         let r = self.read()?;
-        let mut pending: Vec<SyncChangeInput> = Vec::new();
-        r.scan_each("sync_outbox", |row| {
-            if cell_nonempty_string(row, "sent_at").is_none() {
-                pending.push(SyncChangeInput {
-                    origin_seq: cell_i64(row, "local_seq", 0),
-                    entity_kind: cell_string(row, "entity_kind"),
-                    entity_id: cell_string(row, "entity_id"),
-                    operation: cell_string(row, "operation"),
-                    payload_json: cell_string(row, "payload_json"),
-                    content_hash: cell_opt_string(row, "content_hash"),
-                    created_at: format_rfc3339_micros(&cell_string(row, "created_at")),
-                });
+        let mut ranked: Vec<(i64, String)> = Vec::new();
+        r.scan_each_projected("sync_outbox", &["id", "local_seq", "sent_at"], |row| {
+            if cell_nonempty_string(row, "sent_at").is_none()
+                && let Some(id) = cell_str(row, "id")
+            {
+                ranked.push((cell_i64(row, "local_seq", 0), id.to_string()));
             }
             Ok(true)
         })?;
-        pending.sort_by_key(|c| c.origin_seq);
-        pending.truncate(limit);
+        ranked.sort_by_key(|(seq, _)| *seq);
+        ranked.truncate(limit);
+        let mut pending = Vec::with_capacity(ranked.len());
+        for (_, id) in ranked {
+            if let Some(row) = r.get_by_id("sync_outbox", &id)? {
+                pending.push(SyncChangeInput {
+                    origin_seq: cell_i64(&row, "local_seq", 0),
+                    entity_kind: cell_string(&row, "entity_kind"),
+                    entity_id: cell_string(&row, "entity_id"),
+                    operation: cell_string(&row, "operation"),
+                    payload_json: cell_string(&row, "payload_json"),
+                    content_hash: cell_opt_string(&row, "content_hash"),
+                    created_at: format_rfc3339_micros(&cell_string(&row, "created_at")),
+                });
+            }
+        }
         Ok(pending)
     }
 
@@ -659,29 +671,43 @@ impl Store {
                 if local_seq < 1 || primary_seq < 1 {
                     return Err(AppError::config("sync assignments must be positive"));
                 }
+                let seq_key = local_seq.to_string();
                 let mut existing_primary: Option<i64> = None;
-                let mut found = false;
-                tx.scan_each("sync_outbox", |row| {
-                    if cell_i64(row, "local_seq", 0) == local_seq {
-                        found = true;
-                        if let Some(ps) = cell_i64_opt(row, "primary_seq") {
-                            existing_primary =
-                                Some(existing_primary.map_or(ps, |prev| prev.max(ps)));
-                        }
-                    }
-                    Ok(true)
-                })?;
+                let mut matched_id: Option<String> = None;
+                if let Some(row) = tx.get_by_id("sync_outbox", &seq_key)?
+                    && cell_i64(&row, "local_seq", 0) == local_seq
+                {
+                    matched_id = Some(seq_key);
+                    existing_primary = cell_i64_opt(&row, "primary_seq");
+                } else {
+                    tx.scan_each_projected(
+                        "sync_outbox",
+                        &["id", "local_seq", "primary_seq"],
+                        |row| {
+                            if cell_i64(row, "local_seq", 0) == local_seq {
+                                if matched_id.is_none() {
+                                    matched_id = cell_str(row, "id").map(str::to_string);
+                                }
+                                if let Some(ps) = cell_i64_opt(row, "primary_seq") {
+                                    existing_primary =
+                                        Some(existing_primary.map_or(ps, |prev| prev.max(ps)));
+                                }
+                            }
+                            Ok(true)
+                        },
+                    )?;
+                }
                 if existing_primary.is_some_and(|existing| existing != primary_seq) {
                     return Err(AppError::conflict("outbox canonical sequence changed"));
                 }
-                if !found {
+                let Some(row_id) = matched_id else {
                     return Err(AppError::conflict(
                         "outbox acknowledgement has no local event",
                     ));
-                }
+                };
                 let updated = tx.update_where(
                     "sync_outbox",
-                    lin::query::pred::eq("local_seq", local_seq),
+                    lin::query::pred::eq("id", row_id.as_str()),
                     RecBuilder::new()
                         .str("sent_at", &now_s)
                         .i64("primary_seq", primary_seq)
@@ -732,15 +758,24 @@ impl Store {
         }
         let limit = limit.clamp(1, MAX_SYNC_BATCH);
         let r = self.read()?;
-        let mut out: Vec<SyncChange> = Vec::new();
-        r.scan_each("sync_changes", |row| {
-            if cell_i64(row, "primary_seq", 0) > after {
-                out.push(row_to_sync_change(row));
+        let mut ranked: Vec<(i64, String)> = Vec::new();
+        r.scan_each_projected("sync_changes", &["id", "primary_seq"], |row| {
+            let seq = cell_i64(row, "primary_seq", 0);
+            if seq > after
+                && let Some(id) = cell_str(row, "id")
+            {
+                ranked.push((seq, id.to_string()));
             }
             Ok(true)
         })?;
-        out.sort_by_key(|c| c.primary_seq);
-        out.truncate(limit);
+        ranked.sort_by_key(|(seq, _)| *seq);
+        ranked.truncate(limit);
+        let mut out = Vec::with_capacity(ranked.len());
+        for (_, id) in ranked {
+            if let Some(row) = r.get_by_id("sync_changes", &id)? {
+                out.push(row_to_sync_change(&row));
+            }
+        }
         Ok(out)
     }
 
@@ -806,7 +841,7 @@ impl Store {
         });
 
         let mut pending_outbox = 0i64;
-        r.scan_each("sync_outbox", |row| {
+        r.scan_each_projected("sync_outbox", &["sent_at"], |row| {
             if cell_nonempty_string(row, "sent_at").is_none() {
                 pending_outbox += 1;
             }

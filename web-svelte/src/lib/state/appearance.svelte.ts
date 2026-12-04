@@ -5,6 +5,28 @@ export type Theme = 'dark' | 'light' | 'system'
 const THEME_KEY = 'rag-theme'
 const LOCALE_KEY = 'rag-locale'
 
+const VALID_THEMES: readonly Theme[] = ['dark', 'light', 'system']
+
+function isTheme(value: unknown): value is Theme {
+  return typeof value === 'string' && VALID_THEMES.includes(value as Theme)
+}
+
+function readStorage(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function writeStorage(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // Ignore storage failures in restricted contexts.
+  }
+}
+
 /** Colour theme and interface language, persisted in localStorage. */
 export class Appearance {
   theme = $state<Theme>('dark')
@@ -17,14 +39,14 @@ export class Appearance {
 
   /** Restore the saved theme and locale and apply them to the document. */
   hydrate() {
-    const saved = localStorage.getItem(THEME_KEY) as Theme | null
-    if (saved) this.theme = saved
+    const saved = readStorage(THEME_KEY)
+    if (isTheme(saved)) this.theme = saved
     this.applyTheme()
     this.hydrateLocale()
   }
 
   hydrateLocale() {
-    const saved = localStorage.getItem(LOCALE_KEY)
+    const saved = readStorage(LOCALE_KEY)
     if (saved === 'en' || saved === 'ru') this.locale = saved
     setActiveLocale(this.locale)
   }
@@ -32,12 +54,13 @@ export class Appearance {
   setLocale(next: Locale) {
     this.locale = next
     setActiveLocale(next)
-    localStorage.setItem(LOCALE_KEY, next)
+    writeStorage(LOCALE_KEY, next)
   }
 
   setTheme(next: Theme) {
-    this.theme = next
-    localStorage.setItem(THEME_KEY, next)
+    const safeNext: Theme = isTheme(next) ? next : 'dark'
+    this.theme = safeNext
+    writeStorage(THEME_KEY, safeNext)
     this.applyTheme()
   }
 

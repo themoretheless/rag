@@ -12,6 +12,14 @@ impl Store {
         self.corpus_mutation_lane.clone()
     }
 
+    /// Process-local serialization mutex for `source_sync` runs across store clones.
+    ///
+    /// Unlike [`Self::corpus_mutation_lane`], holding this lock serializes
+    /// concurrent syncs without blocking concurrent reads or wiki/ingest writes.
+    pub fn source_sync_lane(&self) -> Arc<tokio::sync::Mutex<()>> {
+        self.source_sync_lane.clone()
+    }
+
     /// Acquire the exclusive side of the corpus lane without waiting.
     ///
     /// A writer can be blocked by another corpus mutation or by an admitted

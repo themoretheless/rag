@@ -45,16 +45,20 @@ fn relative(path: &str) -> bool {
             .components()
             .all(|p| matches!(p, Component::Normal(_)))
 }
+fn has_file_name(path: &str, name: &str) -> bool {
+    Path::new(path).file_name().and_then(|n| n.to_str()) == Some(name)
+}
+
 fn input(path: &str) -> bool {
     path.ends_with(".rs")
-        || path.ends_with("Cargo.toml")
-        || path.ends_with("Cargo.lock")
-        || path.ends_with("rust-toolchain.toml")
+        || has_file_name(path, "Cargo.toml")
+        || has_file_name(path, "Cargo.lock")
+        || has_file_name(path, "rust-toolchain.toml")
         || (path == ".cargo/config.toml" || path.ends_with("/.cargo/config.toml"))
 }
 pub(super) fn config_input(path: &str) -> bool {
-    path.ends_with("Cargo.lock")
-        || path.ends_with("rust-toolchain.toml")
+    has_file_name(path, "Cargo.lock")
+        || has_file_name(path, "rust-toolchain.toml")
         || (path == ".cargo/config.toml" || path.ends_with("/.cargo/config.toml"))
 }
 pub(super) fn decode(source: &str) -> Result<Artifact> {
@@ -570,5 +574,17 @@ mod tests {
             }
             assert!(decode(&v.to_string()).is_err(), "{mode}");
         }
+    }
+
+    #[test]
+    fn manifest_and_config_input_require_path_boundaries() {
+        assert!(input("Cargo.toml"));
+        assert!(input("crates/foo/Cargo.toml"));
+        assert!(!input("fooCargo.toml"));
+        assert!(!input("crates/old_Cargo.lock"));
+        assert!(config_input("Cargo.lock"));
+        assert!(config_input(".cargo/config.toml"));
+        assert!(config_input("crates/sub/.cargo/config.toml"));
+        assert!(!config_input("bad_rust-toolchain.toml"));
     }
 }

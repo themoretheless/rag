@@ -257,6 +257,20 @@ fn line_spans(chars: &[char]) -> Vec<(usize, usize)> {
 // Brace family (rust, javascript, typescript)
 // ---------------------------------------------------------------------------
 
+fn rust_escaped_char_has_closing_quote(chars: &[char], open_idx: usize) -> bool {
+    let mut j = open_idx + 1;
+    let limit = chars.len().min(open_idx + 16);
+    while j < limit {
+        match chars[j] {
+            '\n' => return false,
+            '\\' => j += 2,
+            '\'' => return true,
+            _ => j += 1,
+        }
+    }
+    false
+}
+
 /// Mask comments and string/char/template literals with spaces (newlines are
 /// preserved), so brace depth reflects real structure.
 fn mask_brace_family(chars: &[char], is_rust: bool) -> Vec<char> {
@@ -297,11 +311,13 @@ fn mask_brace_family(chars: &[char], is_rust: bool) -> Vec<char> {
                     state = State::Str('\'');
                 }
                 ('\'', _) if is_rust => {
-                    // Rust: distinguish a `'a'` char literal from a lifetime.
-                    let closing = chars.get(i + 2).copied();
-                    let after_escape = chars.get(i + 3).copied();
-                    let is_char =
-                        closing == Some('\'') || (closing == Some('\\') && after_escape.is_some());
+                    // Rust: distinguish a `'a'` / `'\"'` char literal from a `'static` lifetime.
+                    let after_open = chars.get(i + 1).copied();
+                    let is_char = match after_open {
+                        Some('\\') => rust_escaped_char_has_closing_quote(chars, i),
+                        Some(ch) if ch != '\'' && ch != '\n' => chars.get(i + 2) == Some(&'\''),
+                        _ => false,
+                    };
                     if is_char {
                         out[i] = ' ';
                         state = State::Str('\'');
@@ -895,5 +911,20 @@ pub(crate) const MAX: usize = 3;
         assert!(is_structural_language("rust"));
         assert!(is_structural_language("Python"));
         assert!(!is_structural_language("go"));
+    }
+
+    #[test]
+    fn rust_escaped_quote_char_literal_does_not_swallow_following_functions() {
+        let src = "fn quote_char() -> char { '\\\"' }\n\nfn next_fn() -> usize { 42 }\n";
+        let chunks = structural_code_chunks(src, "rust", 800, 120);
+        let kinds = chunk_symbols(&chunks);
+        assert!(
+            kinds.contains(&(Some("quote_char".into()), Some("function"))),
+            "{kinds:?}"
+        );
+        assert!(
+            kinds.contains(&(Some("next_fn".into()), Some("function"))),
+            "{kinds:?}"
+        );
     }
 }

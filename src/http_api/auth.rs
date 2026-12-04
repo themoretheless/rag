@@ -312,12 +312,31 @@ pub(super) async fn enforce_auth(
     mut request: Request,
     next: Next,
 ) -> Response {
-    let origin = request
-        .headers()
-        .get(header::ORIGIN)
-        .and_then(|v| v.to_str().ok())
-        .map(str::to_owned);
-    let cross_origin = origin.filter(|origin| !same_origin(origin, request.headers()));
+    let mut origin_values = request.headers().get_all(header::ORIGIN).iter();
+    let origin = match (origin_values.next(), origin_values.next()) {
+        (None, _) => None,
+        (Some(_), Some(_)) => {
+            return denied(
+                &request,
+                StatusCode::FORBIDDEN,
+                "ORIGIN_FORBIDDEN",
+                "multiple Origin headers are not allowed",
+            );
+        }
+        (Some(value), None) => match value.to_str() {
+            Ok(s) => Some(s.to_owned()),
+            Err(_) => {
+                return denied(
+                    &request,
+                    StatusCode::FORBIDDEN,
+                    "ORIGIN_FORBIDDEN",
+                    "invalid Origin header",
+                );
+            }
+        },
+    };
+    let cross_origin =
+        origin.filter(|origin| !same_origin(origin, request.headers(), request.uri().scheme_str()));
     if let Some(origin) = cross_origin.as_deref()
         && !auth.origin_allowed(origin)
     {
@@ -400,18 +419,40 @@ fn json_content_type(headers: &axum::http::HeaderMap) -> bool {
         .is_some_and(|mime| mime.trim().eq_ignore_ascii_case("application/json"))
 }
 
-/// True when `origin` names the same authority the request was sent to (`Host`).
-fn same_origin(origin: &str, headers: &axum::http::HeaderMap) -> bool {
-    let Some(authority) = origin
-        .strip_prefix("http://")
-        .or_else(|| origin.strip_prefix("https://"))
-    else {
+/// True when `origin` names the same scheme and authority as the incoming request.
+fn same_origin(
+    origin: &str,
+    headers: &axum::http::HeaderMap,
+    request_scheme: Option<&str>,
+) -> bool {
+    let (origin_scheme, rest) = if let Some(rest) = origin.strip_prefix("http://") {
+        ("http", rest)
+    } else if let Some(rest) = origin.strip_prefix("https://") {
+        ("https", rest)
+    } else {
         return false;
     };
-    headers
-        .get(header::HOST)
-        .and_then(|v| v.to_str().ok())
-        .is_some_and(|host| host.eq_ignore_ascii_case(authority))
+    let expected_scheme = request_scheme.unwrap_or("http");
+    if !origin_scheme.eq_ignore_ascii_case(expected_scheme) {
+        return false;
+    }
+    let authority = rest.strip_suffix('/').unwrap_or(rest);
+    if authority.is_empty()
+        || authority.contains('@')
+        || authority.contains('/')
+        || authority.contains('?')
+        || authority.contains('#')
+    {
+        return false;
+    }
+    let mut hosts = headers.get_all(header::HOST).iter();
+    match (hosts.next(), hosts.next()) {
+        (Some(h), None) => h
+            .to_str()
+            .ok()
+            .is_some_and(|host| host.trim().eq_ignore_ascii_case(authority)),
+        _ => false,
+    }
 }
 
 fn with_cors(mut response: Response, origin: Option<&str>) -> Response {
@@ -633,6 +674,58 @@ mod tests {
                 "{content_type:?} {authorization:?}"
             );
         }
+    }
+
+    #[tokio::test]
+    async fn duplicate_non_utf8_and_scheme_mismatched_origin_or_duplicate_host_are_rejected() {
+        let ok_app = || {
+            axum::Router::new()
+                .route(
+                    "/v1/operations/checkpoint",
+                    axum::routing::post(|| async { "ok" }),
+                )
+                .layer(axum::middleware::from_fn_with_state(
+                    HttpAuth::local_for_tests(),
+                    enforce_auth,
+                ))
+        };
+
+        // Duplicate Origin headers must be rejected with 403 ORIGIN_FORBIDDEN.
+        let dup_origin = Request::builder()
+            .method("POST")
+            .uri("/v1/operations/checkpoint")
+            .header(header::HOST, "127.0.0.1:7432")
+            .header(header::ORIGIN, "http://127.0.0.1:7432")
+            .header(header::ORIGIN, "https://evil.example")
+            .body(Body::empty())
+            .unwrap();
+        let resp = ok_app().oneshot(dup_origin).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+
+        // Non-UTF8 Origin header must not silently bypass Origin check.
+        let bad_utf8 = Request::builder()
+            .method("POST")
+            .uri("/v1/operations/checkpoint")
+            .header(header::HOST, "127.0.0.1:7432")
+            .header(
+                header::ORIGIN,
+                axum::http::HeaderValue::from_bytes(b"http://127.0.0.1:\xff").unwrap(),
+            )
+            .body(Body::empty())
+            .unwrap();
+        let resp = ok_app().oneshot(bad_utf8).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+
+        // `https://` Origin must not match an `http://` request as same-origin.
+        let scheme_mismatch = Request::builder()
+            .method("POST")
+            .uri("/v1/operations/checkpoint")
+            .header(header::HOST, "127.0.0.1:7432")
+            .header(header::ORIGIN, "https://127.0.0.1:7432")
+            .body(Body::empty())
+            .unwrap();
+        let resp = ok_app().oneshot(scheme_mismatch).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN);
     }
 
     #[test]

@@ -307,21 +307,22 @@ impl Store {
         }
         let root = canonical_root.display().to_string();
         let now_s = format_db_timestamp(Utc::now());
-        let mut w = self.write()?;
-        for path in canonical_paths {
-            let Some(existing) = w.get_by_id("source_manifest", path)? else {
-                continue;
-            };
-            if cell_str(&existing, "canonical_root") != Some(root.as_str()) {
-                continue;
+        self.with_tx(|tx| {
+            for path in canonical_paths {
+                let Some(existing) = tx.get_by_id("source_manifest", path)? else {
+                    continue;
+                };
+                if cell_str(&existing, "canonical_root") != Some(root.as_str()) {
+                    continue;
+                }
+                tx.update_where(
+                    "source_manifest",
+                    lin::query::pred::eq("id", path.as_str()),
+                    RecBuilder::new().str("last_seen", &now_s).build(),
+                )?;
             }
-            w.update_where(
-                "source_manifest",
-                lin::query::pred::eq("id", path.as_str()),
-                RecBuilder::new().str("last_seen", &now_s).build(),
-            )?;
-        }
-        Ok(())
+            Ok(())
+        })
     }
 
     /// Return true when `source_manifest` binds `canonical_path` to `document_id`.

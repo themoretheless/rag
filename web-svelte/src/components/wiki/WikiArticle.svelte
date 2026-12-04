@@ -105,8 +105,11 @@
 
   // The marker intentionally makes {@html} replace rendered SVGs when the theme changes,
   // restoring their escaped Mermaid sources for a fresh light/dark render.
+  const safeTheme = $derived(
+    ui.theme === 'dark' || ui.theme === 'light' || ui.theme === 'system' ? ui.theme : 'dark',
+  )
   const html = $derived(
-    bodyHtml ? `${wikiLinks.annotate(bodyHtml)}<!--mermaid-theme:${ui.theme}-->` : '',
+    bodyHtml ? `${wikiLinks.annotate(bodyHtml)}<!--mermaid-theme:${safeTheme}-->` : '',
   )
 
   $effect(() => {

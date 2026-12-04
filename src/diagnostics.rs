@@ -266,15 +266,16 @@ impl<'a> DiagnosticsService<'a> {
         dry_run: bool,
         max_docs: Option<usize>,
     ) -> Result<DoctorRepairReport, AppError> {
-        let mut mutation_guard = if dry_run {
+        let mut scoped_store = if dry_run {
             None
         } else {
             Some(
                 self.store
                     .corpus_lane()
-                    .try_corpus_mutation_guard("doctor repair")?,
+                    .try_corpus_mutation_scope("doctor repair")?,
             )
         };
+        let active_store = scoped_store.as_ref().unwrap_or(self.store);
         let cap = self.config.maint_max_docs.max(1);
         let max_docs = max_docs.unwrap_or(cap).clamp(1, cap);
         let before = crate::util::blocking_section(|| self.doctor())?;
@@ -292,7 +293,7 @@ impl<'a> DiagnosticsService<'a> {
         let mut documents_failed = Vec::new();
         let mut errors = Vec::new();
         if !dry_run {
-            let ingest = IngestService::new(self.store, embedder, self.config);
+            let ingest = IngestService::new(active_store, embedder, self.config);
             // Embed the missing documents in shared provider calls; each one
             // still commits on its own.
             let commands: Vec<IngestCommand> = missing
@@ -327,11 +328,10 @@ impl<'a> DiagnosticsService<'a> {
                 // Repair is a bounded corpus operation. Publish its derived
                 // lexical state before the tool reports a healthy terminal
                 // result instead of charging the next search for the rebuild.
-                let store = self.store.clone();
-                let stemmer = self.config.fts_stemmer.clone();
-                let guard = mutation_guard
+                let store = scoped_store
                     .take()
                     .expect("non-dry doctor repair owns the mutation lane");
+                let stemmer = self.config.fts_stemmer.clone();
                 match tokio::task::spawn_blocking(move || {
                     let refresh_result =
                         std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -352,17 +352,17 @@ impl<'a> DiagnosticsService<'a> {
                             )
                             .message
                     });
-                    (guard, refresh_result)
+                    (store, refresh_result)
                 })
                 .await
                 {
-                    Ok((guard, Ok(()))) => mutation_guard = Some(guard),
-                    Ok((guard, Err(error))) => {
-                        mutation_guard = Some(guard);
+                    Ok((store, Ok(()))) => scoped_store = Some(store),
+                    Ok((store, Err(error))) => {
+                        scoped_store = Some(store);
                         errors.push(error);
                     }
                     Err(error) => {
-                        mutation_guard = None;
+                        scoped_store = None;
                         errors.push(
                             self.store
                                 .corpus_lane()
@@ -396,7 +396,7 @@ impl<'a> DiagnosticsService<'a> {
             after,
         };
         // Keep the guard through checkpoint and the terminal doctor snapshot.
-        let _mutation_guard = mutation_guard;
+        let _scoped_store = scoped_store;
         Ok(report)
     }
 

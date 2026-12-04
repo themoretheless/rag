@@ -58,8 +58,8 @@ if ! mkdir "$LOCK" 2>/dev/null; then
   exit 0
 fi
 TMPBASE=${TMPDIR:-/tmp}
-TMP_REQ=; TMP_RES=; TMP_ERR=
-cleanup() { rmdir "$LOCK" 2>/dev/null || true; rm -f "$TMP_REQ" "$TMP_RES" "$TMP_ERR" 2>/dev/null || true; }
+TMP_REQ=; TMP_RES=; TMP_ERR=; TMP_QUEUE_WORK=; REMAIN=
+cleanup() { rmdir "$LOCK" 2>/dev/null || true; rm -f "$TMP_REQ" "$TMP_RES" "$TMP_ERR" "$TMP_QUEUE_WORK" "$REMAIN" 2>/dev/null || true; }
 trap cleanup EXIT
 trap 'cleanup; exit 1' INT TERM
 
@@ -144,11 +144,14 @@ log "START dry_run=$DRY tools=$(printf '%s\n' "$TOOLS" | wc -l | tr -d ' ')"
 # sessions) are dropped rather than ingested.
 
 if ! skipped flush && [ -s "$QUEUE" ]; then
+  TMP_QUEUE_WORK=$(mktemp "$TMPBASE/ragqwork.XXXXXX")
   REMAIN=$(mktemp "$TMPBASE/ragq.XXXXXX")
+  SNAP_SIZE=$(wc -c <"$QUEUE" | tr -d ' ')
+  head -c "$SNAP_SIZE" "$QUEUE" >"$TMP_QUEUE_WORK" 2>/dev/null || cp "$QUEUE" "$TMP_QUEUE_WORK"
   OK=0
   FAIL=0
   DROP=0
-  while IFS= read -r path; do
+  while IFS= read -r path || [ -n "$path" ]; do
     [ -n "$path" ] || continue
     case "$path" in
       "$ROOT"/*) ;;
@@ -173,11 +176,18 @@ if ! skipped flush && [ -s "$QUEUE" ]; then
       log "  ingest FAILED $path: $res"
       printf '%s\n' "$path" >>"$REMAIN"   # keep for the next run
     fi
-  done <"$QUEUE"
+  done <"$TMP_QUEUE_WORK"
   # Truncate in place instead of renaming $REMAIN onto it: the installed job's
   # queue is a symlink pointing out of ~/Documents, and a rename would leave a
-  # plain file behind that the next launchd run cannot read.
+  # plain file behind that the next launchd run cannot read. Append lines added
+  # concurrently during RPCs before writing back.
+  CUR_SIZE=$(wc -c <"$QUEUE" | tr -d ' ')
+  if [ "$CUR_SIZE" -gt "$SNAP_SIZE" ]; then
+    tail -c +"$((SNAP_SIZE + 1))" "$QUEUE" >>"$REMAIN"
+  fi
   cat "$REMAIN" >"$QUEUE"
+  rm -f "$TMP_QUEUE_WORK" "$REMAIN"
+  TMP_QUEUE_WORK=; REMAIN=
   log "flush ok=$OK failed=$FAIL dropped=$DROP"
 fi
 

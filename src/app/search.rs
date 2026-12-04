@@ -175,17 +175,19 @@ impl SearchUseCase {
 
     /// Source versions for a trace span (one hash lookup for all hits).
     pub fn source_versions(&self, hits: &[SearchHit]) -> Vec<SourceVersion> {
-        source_versions_for_hits(&self.store, hits)
+        crate::util::blocking_section(|| source_versions_for_hits(&self.store, hits))
     }
 
     /// Persist a retrieval trace into `eval_traces`; failures are logged.
     pub fn persist_trace(&self, trace: &RetrievalTrace) {
-        if let Err(error) = crate::db::payload_kv::upsert_payload(
-            &self.store,
-            crate::db::payload_kv::PayloadTable::EvalTraces,
-            &trace.id,
-            trace,
-        ) {
+        if let Err(error) = crate::util::blocking_section(|| {
+            crate::db::payload_kv::upsert_payload(
+                &self.store,
+                crate::db::payload_kv::PayloadTable::EvalTraces,
+                &trace.id,
+                trace,
+            )
+        }) {
             tracing::warn!(%error, "failed to persist retrieval trace");
         }
     }

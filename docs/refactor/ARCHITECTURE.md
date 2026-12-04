@@ -39,17 +39,13 @@ The root crate re-exports every moved module under its old path
 (`rag_mcp::db`, `rag_mcp::models`, `rag_mcp::code_index`, …), so callers and
 docs that name `crate::db::…` still resolve.
 
-The domain modules live in the store crate, not in a crate of their own: the
-store implements DuckDB traits for domain types (`ToSql` / `FromSql` for the
-string-coded enums, `From<duckdb::Error> for AppError`, in
-`crates/rag-store-duckdb/src/db/sql_types.rs`), and the orphan rule allows that
-only in the crate that owns the types.
+The domain modules live in the store crate (`crates/rag-store-duckdb`, kept under that historical crate name) backed by `lin` (`lin_engine.rs`) rather than SQL/DuckDB; row decoding, migrations and `From<lin::Error> for AppError` live in the store crate alongside those domain types.
 
 ## Layers
 
 ```
 domain   models, error, config (values), util, graph, search_pack, tool_spec   [rag-store-duckdb]
-store    db/** (DuckDB)                                       → domain          [rag-store-duckdb]
+store    db/** (Lin)                                          → domain          [rag-store-duckdb]
 intel    code_index, external_db, gate, calibration,
          analysis_tasks                                      → store, domain   [rag-code-intel]
 app      src/app (use cases) and the workflows they call:
@@ -63,10 +59,10 @@ root     src/main.rs, src/bin/*, src/bootstrap.rs,
 | layer | owns | must not know about |
 |---|---|---|
 | domain | plain types (`Document`, `Chunk`, `SearchHit`), `AppError`, config value types, pure functions (link extraction, token packing), the `ToolSpec` table | transports, use cases |
-| store | schema and migrations, SQL, the connection mutex, repositories, vector and FTS search, recovery/backup | code intelligence, use cases, transports |
-| intel | code index, external DB metadata, gate, calibration, analysis tasks; reaches the store through repository types over `Store::with_conn` / `with_tx` | use cases, transports |
+| store | schema and migrations, `lin_engine`, queries, repositories, vector and FTS search, recovery/backup | code intelligence, use cases, transports |
+| intel | code index, external DB metadata, gate, calibration, analysis tasks; reaches the store through repository types over `Store::with_tx` | use cases, transports |
 | app | one use case per operation with typed commands; normalization, limit clamps and defaults live here once | rmcp, axum |
-| edge | MCP tools and HTTP handlers: decode → use case → encode in their own envelope | SQL, each other |
+| edge | MCP tools and HTTP handlers: decode → use case → encode in their own envelope | raw DB internals, each other |
 | root | argument parsing, configuration, wiring, background tasks | — |
 
 Rules: depend only on your own layer or a lower one; never upward; `mcp` and
@@ -95,14 +91,14 @@ root registers:
 
 | concern | location |
 |---|---|
-| store handle, open, lock, transactions | `crates/rag-store-duckdb/src/db/store.rs` (`Store::open`, `with_conn`, `with_tx`; `Store::lock` is `pub(in crate::db)` outside `cfg(any(test, feature = "testkit"))`) |
+| store handle, open, lock, transactions | `crates/rag-store-duckdb/src/db/store.rs` (`Store::open`, `with_tx`, `lin_engine.rs`; `Store::lock` is `pub(in crate::db)` outside `cfg(any(test, feature = "testkit"))`) |
 | repositories | `store.documents()`, `chunks()`, `graph()`, `kg()`, `ops_log()`, `embedding_manifest()`, `wiki_index()`, `sync()`, `corpus_lane()`, `collections()`, `reembed_progress()`, `maintenance()`, `source_manifest()`, `recovery()`; implementations under `crates/rag-store-duckdb/src/db/store/` and `db/*.rs` |
 | methods kept for the UI's direct-db reader | `crates/rag-store-duckdb/src/db/store/ui_compat.rs` (forwarders) |
 | schema, migrations, open-time repairs | `crates/rag-store-duckdb/src/db/schema.rs` (`SCHEMA_VERSION` 26) |
 | vector snapshot cache | `VectorCache` in `crates/rag-store-duckdb/src/db/search.rs`, a field of `Store` shared by clones |
 | lexical search, FTS state | `crates/rag-store-duckdb/src/db/fts.rs` |
 | backup, verification, recovery bundles | `crates/rag-store-duckdb/src/db/recovery.rs`, `db/recovery/{bundle,import,publish}.rs` |
-| SQL helpers, active-document filter | `crates/rag-store-duckdb/src/db/rows.rs`, `db/sql.rs` |
+| row helpers, active-document filter | `crates/rag-store-duckdb/src/db/rows.rs`, `db/lin_engine.rs` |
 | configuration | `crates/rag-store-duckdb/src/config.rs` (`Config::from_env`, `validate`), `config/` (providers, limits) |
 | MCP tool table (role, telemetry group, spine flag) | `crates/rag-store-duckdb/src/tool_spec.rs` |
 | blocking helpers | `crates/rag-store-duckdb/src/util/blocking.rs` (`run_blocking`, `blocking_section`) |
@@ -188,25 +184,9 @@ rule still holds because those modules are in the app layer.
 
 ## Schema v26
 
-- `SCHEMA_VERSION` is 26. `chunks.embedding` is a native, nullable
-  `FLOAT[]` in fresh and migrated databases alike (DuckDB cannot drop a
-  `NOT NULL` while indexes exist, so one shape for both keeps quarantined
-  chunks restorable from a recovery bundle); `embedding_json` is gone. Writers still serialise a
-  vector to JSON for `embedding_digest` and bind it as `CAST(? AS FLOAT[])`;
-  readers decode the Arrow list directly.
-- Migration from v25 runs on the first `Store::open`: add a nullable
-  `embedding FLOAT[]`, backfill from `embedding_json` in batches of 5 000 rows
-  (one transaction each), drop and re-create the chunk indexes around the
-  column drop, record the version last. An interrupted migration resumes on
-  the next open. Core DDL runs only when the stored version differs; schema
-  extensions only when the digest of their DDL is not yet recorded in `meta`.
-  Cheap repairs run behind an `EXISTS` guard on every open.
-- Quarantine: a row whose `embedding_json` cannot become a `FLOAT[]` is copied
-  verbatim into `chunk_embedding_quarantine` (`chunk_id`, `document_id`,
-  `raw_embedding_json`, `reason`, `quarantined_at`); the chunk keeps a NULL
-  embedding, which vector readers skip, and its document is marked for
-  re-embedding. Backup verification (`verify_embedding_contract` in
-  `db/recovery/publish.rs`) accepts those NULLs and reports them as
+- `SCHEMA_VERSION` is 26 backed by `lin::DiskEngineV2`. `chunks.embedding` is stored as a typed vector column (with legacy JSON quarantine preserved on migration); `chunk_embedding_quarantine` holds unparseable legacy vectors (`chunk_id`, `document_id`, `raw_embedding_json`, `reason`, `quarantined_at`), which vector readers skip until re-embedded.
+- Backup verification (`verify_embedding_contract` in
+  `db/recovery/publish.rs`) accepts quarantined NULLs and reports them as
   `quarantined_chunks`; any other NULL or wrong-length vector fails the
   embedding contract. Recovery bundles carry a quarantined chunk with
   `"embedding": []` plus a `quarantine` object (its quarantine row), and

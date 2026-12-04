@@ -18,25 +18,36 @@ function linkResolved(key: string, titles: Set<string>, slugs: Set<string>): boo
 }
 
 function inlineFormat(text: string, titles: Set<string>, slugs: Set<string>): string {
-  let s = escapeHtml(text)
-  // wikilinks [[target|label]] or [[target]]
+  const tokens: string[] = []
+  const stash = (html: string): string => {
+    const idx = tokens.length
+    tokens.push(html)
+    return `\0TOK${idx}\0`
+  }
+
+  let s = text.replace(/\0/g, '')
+  // Protect inline `code` spans before any wikilink / tag / emphasis parsing.
+  s = s.replace(/`([^`]+)`/g, (_m, code: string) => stash(`<code>${escapeHtml(code)}</code>`))
+  // Protect [[target|label]] / [[target]] using unescaped target keys and labels.
   s = s.replace(/\[\[([^\]]+)\]\]/g, (_m, inner: string) => {
     const parts = inner.split('|')
     const key = (parts[0] ?? '').trim()
     const label = (parts[1] ?? key).trim()
     const ok = linkResolved(key, titles, slugs)
     const cls = ok ? 'wikilink' : 'wikilink missing'
-    return `<a href="#" class="${cls}" data-wikilink="${escapeHtml(key)}">${escapeHtml(label)}</a>`
+    return stash(
+      `<a href="#" class="${cls}" data-wikilink="${escapeHtml(key)}">${escapeHtml(label)}</a>`,
+    )
   })
-  // `code`
-  s = s.replace(/`([^`]+)`/g, '<code>$1</code>')
+
+  s = escapeHtml(s)
   // **bold**
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
   // *italic*
   s = s.replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1<em>$2</em>')
-  // #tags (not headings)
+  // #tags (only outside code and wikilink attributes)
   s = s.replace(/(^|\s)#([A-Za-z0-9_/-]+)/g, '$1<span class="tag">#$2</span>')
-  return s
+  return s.replace(/\0TOK(\d+)\0/g, (_m, idx: string) => tokens[Number(idx)] ?? '')
 }
 
 /**
@@ -152,6 +163,38 @@ function slugifyHeading(text: string): string {
   return base || 'section'
 }
 
+function parseFenceOpen(line: string): { ch: '`' | '~'; len: number; lang: string } | null {
+  const m = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/)
+  if (!m) return null
+  const fence = m[1] ?? ''
+  const ch = fence[0] as '`' | '~'
+  const info = (m[2] ?? '').trim()
+  if (ch === '`' && info.includes('`')) return null
+  const langToken = info.split(/\s+/)[0] ?? ''
+  const lang = /^[A-Za-z0-9_+-]+$/.test(langToken) ? langToken.toLowerCase() : ''
+  return { ch, len: fence.length, lang }
+}
+
+function isFenceClose(line: string, ch: '`' | '~', openLen: number): boolean {
+  const trimmed = line.replace(/^ {0,3}/, '')
+  let count = 0
+  while (count < trimmed.length && trimmed[count] === ch) count++
+  if (count < openLen) return false
+  return trimmed.slice(count).trim() === ''
+}
+
+function flushFence(codeBuf: string[], codeLanguage: string): string {
+  const source = escapeHtml(codeBuf.join('\n'))
+  if (codeLanguage === 'mermaid') {
+    // Mermaid is rendered after Svelte mounts the escaped article HTML. Keeping the
+    // source as text content makes the intermediate DOM safe and gives the renderer a
+    // useful fallback when a diagram has invalid syntax.
+    return `<div class="mermaid-diagram" data-mermaid-source>${source}</div>`
+  }
+  const languageClass = codeLanguage ? ` class="language-${escapeHtml(codeLanguage)}"` : ''
+  return `<pre><code${languageClass}>${source}</code></pre>`
+}
+
 /**
  * Collect # / ## / ### headings from wiki markdown (skips fenced code).
  * Ids are unique per document and match renderWikiHtml anchors.
@@ -160,14 +203,20 @@ export function extractHeadings(content: string): OutlineHeading[] {
   const lines = content.replace(/\r\n/g, '\n').split('\n')
   const out: OutlineHeading[] = []
   const used = new Map<string, number>()
-  let inCode = false
+  let activeFence: { ch: '`' | '~'; len: number } | null = null
 
   for (const line of lines) {
-    if (line.trimStart().startsWith('```')) {
-      inCode = !inCode
+    if (activeFence) {
+      if (isFenceClose(line, activeFence.ch, activeFence.len)) {
+        activeFence = null
+      }
       continue
     }
-    if (inCode) continue
+    const open = parseFenceOpen(line)
+    if (open) {
+      activeFence = { ch: open.ch, len: open.len }
+      continue
+    }
     const m = line.trimEnd().match(/^(#{1,3})\s+(.+)$/)
     if (!m) continue
     const level = (m[1] ?? '').length as 1 | 2 | 3
@@ -234,42 +283,39 @@ export function renderWikiHtml(
 ): string {
   const lines = content.replace(/\r\n/g, '\n').split('\n')
   const out: string[] = []
-  let inCode = false
+  let activeFence: { ch: '`' | '~'; len: number; lang: string } | null = null
   let codeBuf: string[] = []
-  let codeLanguage = ''
+  let listKind: 'ul' | 'ol' | null = null
   let i = 0
   const usedIds = new Map<string, number>()
+
+  const closeList = () => {
+    if (listKind) {
+      out.push(`</${listKind}>`)
+      listKind = null
+    }
+  }
 
   while (i < lines.length) {
     const line = lines[i] ?? ''
 
-    const fence = line.trimStart().match(/^```\s*([A-Za-z0-9_+-]*)\s*$/)
-    if (fence) {
-      if (inCode) {
-        const source = escapeHtml(codeBuf.join('\n'))
-        if (codeLanguage === 'mermaid') {
-          // Mermaid is rendered after Svelte mounts the escaped article HTML. Keeping the
-          // source as text content makes the intermediate DOM safe and gives the renderer a
-          // useful fallback when a diagram has invalid syntax.
-          out.push(`<div class="mermaid-diagram" data-mermaid-source>${source}</div>`)
-        } else {
-          const languageClass = codeLanguage
-            ? ` class="language-${escapeHtml(codeLanguage)}"`
-            : ''
-          out.push(`<pre><code${languageClass}>${source}</code></pre>`)
-        }
+    if (activeFence) {
+      if (isFenceClose(line, activeFence.ch, activeFence.len)) {
+        out.push(flushFence(codeBuf, activeFence.lang))
         codeBuf = []
-        codeLanguage = ''
-        inCode = false
+        activeFence = null
       } else {
-        inCode = true
-        codeLanguage = (fence[1] ?? '').toLowerCase()
+        codeBuf.push(line)
       }
       i++
       continue
     }
-    if (inCode) {
-      codeBuf.push(line)
+
+    const fence = parseFenceOpen(line)
+    if (fence) {
+      closeList()
+      activeFence = fence
+      codeBuf = []
       i++
       continue
     }
@@ -281,6 +327,7 @@ export function renderWikiHtml(
       !isSeparatorRow(line) &&
       isSeparatorRow(lines[i + 1] ?? '')
     ) {
+      closeList()
       const header = splitPipeCells(line)
       const aligns = parseAligns(splitPipeCells(lines[i + 1] ?? ''))
       i += 2
@@ -298,69 +345,62 @@ export function renderWikiHtml(
 
     const t = line.trimEnd()
     if (!t.trim()) {
+      closeList()
       out.push('')
       i++
       continue
     }
-    if (t.startsWith('### ')) {
-      const raw = t.slice(4)
-      const id = nextHeadingId(raw, usedIds)
-      out.push(
-        `<h3 id="${escapeHtml(id)}">${inlineFormat(raw, titles, slugs)}</h3>`,
-      )
-      i++
-      continue
-    }
-    if (t.startsWith('## ')) {
-      const raw = t.slice(3)
-      const id = nextHeadingId(raw, usedIds)
-      out.push(
-        `<h2 id="${escapeHtml(id)}">${inlineFormat(raw, titles, slugs)}</h2>`,
-      )
-      i++
-      continue
-    }
-    if (t.startsWith('# ')) {
-      const raw = t.slice(2)
-      const id = nextHeadingId(raw, usedIds)
-      out.push(
-        `<h1 id="${escapeHtml(id)}">${inlineFormat(raw, titles, slugs)}</h1>`,
-      )
+    const heading = t.match(/^(#{1,3})\s+(.+)$/)
+    if (heading) {
+      closeList()
+      const level = (heading[1] ?? '#').length
+      const raw = heading[2] ?? ''
+      if (plainHeadingText(raw)) {
+        const id = nextHeadingId(raw, usedIds)
+        out.push(
+          `<h${level} id="${escapeHtml(id)}">${inlineFormat(raw, titles, slugs)}</h${level}>`,
+        )
+      } else {
+        out.push(`<h${level}>${inlineFormat(raw, titles, slugs)}</h${level}>`)
+      }
       i++
       continue
     }
     if (t.startsWith('> ')) {
+      closeList()
       out.push(`<blockquote>${inlineFormat(t.slice(2), titles, slugs)}</blockquote>`)
       i++
       continue
     }
     if (t.startsWith('- ') || t.startsWith('* ')) {
+      if (listKind !== 'ul') {
+        closeList()
+        out.push('<ul>')
+        listKind = 'ul'
+      }
       out.push(`<li>${inlineFormat(t.slice(2), titles, slugs)}</li>`)
       i++
       continue
     }
     const num = t.match(/^(\d+)\.\s+(.*)$/)
     if (num) {
+      if (listKind !== 'ol') {
+        closeList()
+        out.push('<ol>')
+        listKind = 'ol'
+      }
       out.push(`<li value="${num[1]}">${inlineFormat(num[2] ?? '', titles, slugs)}</li>`)
       i++
       continue
     }
+    closeList()
     out.push(`<p>${inlineFormat(t, titles, slugs)}</p>`)
     i++
   }
-  if (inCode && codeBuf.length) {
-    const source = escapeHtml(codeBuf.join('\n'))
-    const languageClass = codeLanguage
-      ? ` class="language-${escapeHtml(codeLanguage)}"`
-      : ''
-    out.push(`<pre><code${languageClass}>${source}</code></pre>`)
+  closeList()
+  if (activeFence) {
+    out.push(flushFence(codeBuf, activeFence.lang))
   }
 
-  // wrap consecutive li
-  const joined = out.join('\n')
-  return joined
-    .replace(/(?:<li[\s\S]*?<\/li>\n?)+/g, (block) => {
-      if (block.includes('value=')) return `<ol>${block}</ol>`
-      return `<ul>${block}</ul>`
-    })
+  return out.join('\n')
 }

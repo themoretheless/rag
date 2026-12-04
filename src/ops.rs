@@ -317,12 +317,16 @@ pub fn free_space_bytes(path: &Path) -> Option<u64> {
     }
     // `f_frsize` is the fragment size; some platforms leave it zero and only
     // populate the "optimal transfer" `f_bsize`.
-    let block_size = if stat.f_frsize > 0 {
+    // `libc::statvfs` field types differ across Unix platforms (unsigned u32/u64 vs signed).
+    #[allow(clippy::useless_conversion, clippy::unnecessary_fallible_conversions)]
+    let block_size = u64::try_from(if stat.f_frsize > 0 {
         stat.f_frsize
     } else {
         stat.f_bsize
-    } as u64;
-    Some(stat.f_bavail as u64 * block_size)
+    })
+    .ok()?;
+    #[allow(clippy::useless_conversion, clippy::unnecessary_fallible_conversions)]
+    u64::try_from(stat.f_bavail).ok()?.checked_mul(block_size)
 }
 
 /// Free space is not measured on this platform; always `None`.

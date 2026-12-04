@@ -335,12 +335,34 @@ pub fn l2_normalize(v: &mut [f32]) {
 
 /// Longest provider error body echoed into an error message.
 const MAX_ERROR_BODY_CHARS: usize = 2048;
+/// Maximum bytes buffered when reading an HTTP error response body.
+pub(crate) const MAX_ERROR_BODY_BYTES: usize = 16 * 1024;
+
+/// Stream an HTTP response body up to `max_bytes` using chunked reads.
+pub(crate) async fn read_bounded_error_body(
+    mut response: reqwest::Response,
+    max_bytes: usize,
+) -> std::result::Result<String, String> {
+    let mut buf = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|e| format!("{e}"))? {
+        let remaining = max_bytes.saturating_sub(buf.len());
+        if remaining == 0 {
+            break;
+        }
+        let take = chunk.len().min(remaining);
+        buf.extend_from_slice(&chunk[..take]);
+        if buf.len() >= max_bytes {
+            break;
+        }
+    }
+    Ok(String::from_utf8_lossy(&buf).into_owned())
+}
 
 /// Read a failed response's body for an error message, capped so a provider
 /// (or a proxy in front of it) cannot push megabytes into logs, MCP errors
 /// and job records.
 pub(crate) async fn error_body_excerpt(response: reqwest::Response) -> String {
-    match response.text().await {
+    match read_bounded_error_body(response, MAX_ERROR_BODY_BYTES).await {
         Ok(body) => clip_error_body(&body),
         Err(_) => String::from("<unreadable body>"),
     }

@@ -40,9 +40,19 @@ pub fn apply_settings_profile(
         query.max_chunks_per_document = Some(max_chunks);
     }
     if let Some(rrf_k) = profile.rrf_k {
+        if !rrf_k.is_finite() || rrf_k <= 0.0 {
+            return Err(AppError::invalid(
+                "settings rrf_k must be finite and greater than zero",
+            ));
+        }
         query.rrf_k = rrf_k;
     }
     if let Some(half_life) = profile.recency_half_life_days {
+        if !half_life.is_finite() || half_life <= 0.0 {
+            return Err(AppError::invalid(
+                "settings recency_half_life_days must be finite and greater than zero",
+            ));
+        }
         query.recency_half_life_days = Some(half_life);
     }
     Ok(query)

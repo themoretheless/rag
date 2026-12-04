@@ -46,6 +46,7 @@ impl OpenAiEmbedder {
         let client = Client::builder()
             .connect_timeout(CONNECT_TIMEOUT)
             .timeout(REQUEST_TIMEOUT)
+            .redirect(reqwest::redirect::Policy::none())
             .build()
             .map_err(|e| AppError::embeddings(format!("failed to build HTTP client: {e}")))?;
 

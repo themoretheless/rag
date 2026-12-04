@@ -58,3 +58,25 @@ describe('Mermaid syntax used by the wiki', () => {
     })
   }
 })
+
+describe('Inline escaping, headings, and lists', () => {
+  it('resolves wikilinks with & without double-escaping and keeps #tags out of attributes', () => {
+    const html = renderWikiHtml(
+      'See [[R&D|R&D Team]] and [[Notes #v2]] plus `a #b *c*` and **ok**.',
+      new Set(['R&D', 'Notes #v2']),
+      new Set(),
+    )
+    expect(html).toContain('data-wikilink="R&amp;D">R&amp;D Team</a>')
+    expect(html).not.toContain('&amp;amp;')
+    expect(html).toContain('data-wikilink="Notes #v2"')
+    expect(html).not.toContain('data-wikilink="Notes <span')
+    expect(html).toContain('<code>a #b *c*</code>')
+    expect(html).toContain('<strong>ok</strong>')
+  })
+
+  it('keeps unordered lists with value= separate from ordered lists', () => {
+    const html = renderWikiHtml('- key value=1\n\n1. first', emptySet, emptySet)
+    expect(html).toContain('<ul>\n<li>key value=1</li>\n</ul>')
+    expect(html).toContain('<ol>\n<li value="1">first</li>\n</ol>')
+  })
+})

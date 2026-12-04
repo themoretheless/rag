@@ -277,6 +277,60 @@ async fn store_clones_serialize_source_sync_runs() {
 }
 
 #[tokio::test]
+async fn search_runs_concurrently_during_source_sync() {
+    let root = tempfile::tempdir().unwrap();
+    let db = tempfile::tempdir().unwrap();
+    std::fs::write(root.path().join("README.md"), "# SyncConcurrent").unwrap();
+    let config = Arc::new(Config {
+        db_path: db.path().join("concurrent.duckdb"),
+        ingest_roots: vec![root.path().to_path_buf()],
+        embedding_dims: 16,
+        ..Config::for_tests()
+    });
+    let store = Arc::new(crate::testkit::open_test_store(&config.db_path).unwrap());
+    let entered = Arc::new(tokio::sync::Notify::new());
+    let release = Arc::new(tokio::sync::Notify::new());
+    let sync_embedder: Arc<dyn EmbeddingProvider> = Arc::new(GatedEmbedder {
+        inner: MockEmbedder::new(16),
+        calls: AtomicUsize::new(0),
+        entered: entered.clone(),
+        release: release.clone(),
+    });
+    let search_embedder = MockEmbedder::new(16);
+
+    let command = SourceSyncCommand::new(root.path().to_path_buf());
+    let sync_task = {
+        let store = store.clone();
+        let config = config.clone();
+        let embedder = sync_embedder.clone();
+        tokio::spawn(async move {
+            SourceSyncService::new(store.as_ref(), &embedder, config.as_ref())
+                .sync(command)
+                .await
+        })
+    };
+    tokio::time::timeout(std::time::Duration::from_secs(30), entered.notified())
+        .await
+        .expect("sync reached embedding");
+
+    // While source_sync is blocked in embedding, hybrid search proceeds instead of failing STORE_BUSY.
+    let cmd = crate::retrieval::SearchRequest {
+        query: "SyncConcurrent".into(),
+        mode: Some("hybrid".into()),
+        ..crate::retrieval::SearchRequest::default()
+    }
+    .into_command(&config);
+    let hits = crate::retrieval::execute_search(store.as_ref(), &search_embedder, &config, cmd)
+        .await
+        .expect("concurrent search should succeed during source_sync");
+    assert!(hits.is_empty());
+
+    release.notify_one();
+    sync_task.await.unwrap().unwrap();
+    assert_eq!(store.documents().list_documents().unwrap().len(), 1);
+}
+
+#[tokio::test]
 async fn small_documents_share_one_embedding_call_and_keep_path_mapping() {
     let root = tempfile::tempdir().unwrap();
     let db = tempfile::tempdir().unwrap();

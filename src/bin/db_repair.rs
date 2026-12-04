@@ -30,23 +30,37 @@ fn main() -> Result<()> {
         bail!("--out already exists: {}", out.display());
     }
 
-    let snap_file =
-        std::env::temp_dir().join(format!("rag-db-repair-{}.linbak", std::process::id()));
-    let _ = std::fs::remove_file(&snap_file);
+    let out_parent = out
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| std::path::Path::new("."));
+    std::fs::create_dir_all(out_parent).context("create parent directory for --out")?;
+    // Keep both the snapshot and the staged rebuilt store in a private RAII
+    // temp dir on the same filesystem so crashes leave neither /tmp files nor
+    // partial `--out` directories behind.
+    let work_dir = tempfile::Builder::new()
+        .prefix(".rag-db-repair-")
+        .tempdir_in(out_parent)
+        .context("create private repair workspace")?;
+    let snap_file = work_dir.path().join("snapshot.linbak");
+    let staging_dir = work_dir.path().join("rebuilt.lin");
 
     eprintln!("export {} -> {}", db.display(), snap_file.display());
     {
+        // Note: `export_portable_backup` requires a writable `Store` lock (`Store::open_read_only`
+        // refuses `export_backup` per A-35 fail-closed read-only invariant).
         let src = Store::open(&db).context("open source db")?;
         src.export_portable_backup(&snap_file)
             .context("export portable snapshot")?;
     }
 
-    eprintln!("import -> {}", out.display());
-    restore_portable_backup_to_dir(&snap_file, &out).context("restore portable snapshot")?;
+    eprintln!("import -> staging {}", staging_dir.display());
+    restore_portable_backup_to_dir(&snap_file, &staging_dir)
+        .context("restore portable snapshot")?;
     let _ = std::fs::remove_file(&snap_file);
 
     {
-        let dst = Store::open(&out).context("open rebuilt db")?;
+        let dst = Store::open_read_only(&staging_dir).context("open rebuilt db read-only")?;
         let r = dst.read().context("acquire read handle")?;
         let documents = r.count_all("documents")? as i64;
         let chunks = r.count_all("chunks")? as i64;
@@ -94,6 +108,7 @@ fn main() -> Result<()> {
         );
     }
 
+    std::fs::rename(&staging_dir, &out).context("publish rebuilt db to --out")?;
     eprintln!("done: rebuilt store at {}", out.display());
     Ok(())
 }

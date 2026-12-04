@@ -550,50 +550,65 @@ fn apply_with(
     }
     let operation = uuid::Uuid::new_v4().to_string();
     let mut staged = Vec::<Staged>::new();
-    for input in &plan.inputs {
-        if input.edits.is_empty() {
-            continue;
-        }
-        let metadata = std::fs::metadata(&input.path)?;
-        if metadata.permissions().readonly() {
-            return Err(AppError::Invalid(
-                "rename refuses read-only source files".into(),
-            ));
-        }
-        let mut changed = input.source.clone();
-        for edit in input.edits.values().rev() {
-            if changed.get(edit.start_byte..edit.end_byte) != Some(edit.old_text.as_str()) {
+    let stage_result: Result<()> = (|| {
+        for input in &plan.inputs {
+            if input.edits.is_empty() {
+                continue;
+            }
+            let metadata = std::fs::metadata(&input.path)?;
+            if metadata.permissions().readonly() {
                 return Err(AppError::Invalid(
-                    "overlapping or invalid rename spans".into(),
+                    "rename refuses read-only source files".into(),
                 ));
             }
-            changed.replace_range(edit.start_byte..edit.end_byte, &edit.new_text);
+            let mut changed = input.source.clone();
+            for edit in input.edits.values().rev() {
+                if changed.get(edit.start_byte..edit.end_byte) != Some(edit.old_text.as_str()) {
+                    return Err(AppError::Invalid(
+                        "overlapping or invalid rename spans".into(),
+                    ));
+                }
+                changed.replace_range(edit.start_byte..edit.end_byte, &edit.new_text);
+            }
+            if rust_tree(&changed)?.root_node().has_error() {
+                return Err(AppError::Invalid(
+                    "rename produces invalid Rust syntax".into(),
+                ));
+            }
+            let parent = input
+                .path
+                .parent()
+                .ok_or_else(|| AppError::Invalid("source parent missing".into()))?;
+            let stem = format!(".rag-rename-{operation}-{}", staged.len());
+            let backup = parent.join(format!("{stem}.bak"));
+            let temporary = parent.join(format!("{stem}.new"));
+            exclusive(
+                &backup,
+                input.source.as_bytes(),
+                Some(metadata.permissions()),
+            )?;
+            if let Err(err) =
+                exclusive(&temporary, changed.as_bytes(), Some(metadata.permissions()))
+            {
+                let _ = std::fs::remove_file(&backup);
+                return Err(err);
+            }
+            staged.push(Staged {
+                path: input.path.clone(),
+                backup,
+                temporary,
+                old_hash: input.hash.clone(),
+                new_hash: content_hash(&changed),
+            });
         }
-        if rust_tree(&changed)?.root_node().has_error() {
-            return Err(AppError::Invalid(
-                "rename produces invalid Rust syntax".into(),
-            ));
+        Ok(())
+    })();
+    if let Err(err) = stage_result {
+        for item in &staged {
+            let _ = std::fs::remove_file(&item.backup);
+            let _ = std::fs::remove_file(&item.temporary);
         }
-        let parent = input
-            .path
-            .parent()
-            .ok_or_else(|| AppError::Invalid("source parent missing".into()))?;
-        let stem = format!(".rag-rename-{operation}-{}", staged.len());
-        let backup = parent.join(format!("{stem}.bak"));
-        let temporary = parent.join(format!("{stem}.new"));
-        exclusive(
-            &backup,
-            input.source.as_bytes(),
-            Some(metadata.permissions()),
-        )?;
-        exclusive(&temporary, changed.as_bytes(), Some(metadata.permissions()))?;
-        staged.push(Staged {
-            path: input.path.clone(),
-            backup,
-            temporary,
-            old_hash: input.hash.clone(),
-            new_hash: content_hash(&changed),
-        });
+        return Err(err);
     }
     let first = staged
         .first()
@@ -1014,5 +1029,38 @@ mod tests {
             crate::access::required_tool_role("apply_rename"),
             Some(crate::access::AccessRole::Admin)
         );
+    }
+
+    #[test]
+    fn rename_apply_pre_journal_failure_cleans_up_staged_files() {
+        let f = Fixture::new();
+        let preview = f.preview();
+        let last_path = f
+            .plan()
+            .inputs
+            .into_iter()
+            .rfind(|i| !i.edits.is_empty())
+            .unwrap()
+            .path;
+        let orig_perms = std::fs::metadata(&last_path).unwrap().permissions();
+        let mut ro_perms = orig_perms.clone();
+        ro_perms.set_readonly(true);
+        std::fs::set_permissions(&last_path, ro_perms).unwrap();
+        let apply = RenameApply {
+            query: f.query(),
+            plan_token: preview["plan_token"].as_str().unwrap().into(),
+        };
+        let res = f
+            .store
+            .code_rename_apply(&apply, std::slice::from_ref(&f.root));
+        let _ = std::fs::set_permissions(&last_path, orig_perms);
+        assert!(res.is_err());
+        let leftover: Vec<_> = std::fs::read_dir(f.root.join("src"))
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|n| n.starts_with(".rag-rename-"))
+            .collect();
+        assert!(leftover.is_empty(), "leftover staging files: {leftover:?}");
     }
 }

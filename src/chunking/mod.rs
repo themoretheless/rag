@@ -63,14 +63,75 @@ pub fn code_chunks(text: &str, chunk_size: usize, overlap: usize) -> Vec<(String
 ///
 /// The result follows the input chunk order. Each item is `(heading_path, section)`,
 /// where `section` is the leaf heading and unheaded chunks have empty metadata.
+fn strip_commonmark_closing_hashes(raw: &str) -> &str {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return trimmed;
+    }
+    let without_hashes = trimmed.trim_end_matches('#');
+    if without_hashes.is_empty() {
+        // Heading consisted solely of `#` characters -> empty title per CommonMark.
+        ""
+    } else if without_hashes.len() < trimmed.len()
+        && without_hashes
+            .chars()
+            .last()
+            .is_some_and(|c| c == ' ' || c == '\t')
+    {
+        without_hashes.trim_end()
+    } else {
+        trimmed
+    }
+}
+
+fn parse_fence_open(trimmed: &str) -> Option<(char, usize)> {
+    let first = trimmed.chars().next()?;
+    if first != '`' && first != '~' {
+        return None;
+    }
+    let count = trimmed.chars().take_while(|&c| c == first).count();
+    if count < 3 {
+        return None;
+    }
+    let info = &trimmed[first.len_utf8() * count..];
+    if first == '`' && info.contains('`') {
+        return None;
+    }
+    Some((first, count))
+}
+
+fn is_fence_close(trimmed: &str, ch: char, open_len: usize) -> bool {
+    let count = trimmed.chars().take_while(|&c| c == ch).count();
+    if count < open_len {
+        return false;
+    }
+    trimmed[ch.len_utf8() * count..].trim().is_empty()
+}
+
 pub fn markdown_sections(
     text: &str,
     chunks: &[(String, i32, i32)],
 ) -> Vec<(Vec<String>, Option<String>)> {
     let mut headings: Vec<(i32, usize, String)> = Vec::new();
     let mut char_offset = 0i32;
+    let mut active_fence: Option<(char, usize)> = None;
     for line in text.split_inclusive('\n') {
+        let leading_spaces = line.bytes().take_while(|&b| b == b' ').count();
         let trimmed = line.trim_start();
+        if let Some((fence_ch, fence_len)) = active_fence {
+            if leading_spaces <= 3 && is_fence_close(trimmed, fence_ch, fence_len) {
+                active_fence = None;
+            }
+            char_offset += line.chars().count() as i32;
+            continue;
+        }
+        if leading_spaces <= 3
+            && let Some(fence) = parse_fence_open(trimmed)
+        {
+            active_fence = Some(fence);
+            char_offset += line.chars().count() as i32;
+            continue;
+        }
         let hashes = trimmed.bytes().take_while(|b| *b == b'#').count();
         if (1..=6).contains(&hashes)
             && trimmed
@@ -78,7 +139,7 @@ pub fn markdown_sections(
                 .get(hashes)
                 .is_some_and(|b| b.is_ascii_whitespace())
         {
-            let title = trimmed[hashes..].trim().trim_end_matches('#').trim();
+            let title = strip_commonmark_closing_hashes(&trimmed[hashes..]);
             if !title.is_empty() {
                 headings.push((char_offset, hashes, title.to_string()));
             }

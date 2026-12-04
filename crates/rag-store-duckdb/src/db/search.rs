@@ -518,7 +518,9 @@ fn finalize_hits(
                     .max(0) as f64
                     / 86_400.0;
                 let freshness = 2f64.powf(-age_days / half_life_days) as f32;
-                hit.score *= 1.0 + freshness;
+                if hit.score > 0.0 {
+                    hit.score *= 1.0 + freshness;
+                }
             }
         }
         hits.sort_by(stable_score_order);
@@ -662,25 +664,37 @@ fn apply_field_boosts(
     let mut uri_matches: HashMap<&str, bool> = HashMap::new();
     for hit in hits {
         let mut reasons = Vec::new();
+        let boostable = hit.score > 0.0;
         if let Some(document) = ranking.get(&hit.document_id) {
             if document.title.trim().eq_ignore_ascii_case(raw) {
-                hit.score *= 1.35;
+                if boostable {
+                    hit.score *= 1.35;
+                }
                 reasons.push("exact_title_boost".into());
             }
             let uri_match = *uri_matches.entry(document.uri.as_str()).or_insert_with(|| {
+                if terms.is_empty() {
+                    return false;
+                }
                 let uri = document.uri.to_lowercase();
                 terms.iter().all(|term| uri.contains(term.as_str()))
             });
             if uri_match {
-                hit.score *= 1.15;
+                if boostable {
+                    hit.score *= 1.15;
+                }
                 reasons.push("uri_match_boost".into());
             }
             if document.pinned {
-                hit.score *= 1.20;
+                if boostable {
+                    hit.score *= 1.20;
+                }
                 reasons.push("pinned_document_boost".into());
             }
             if (document.boost - 1.0).abs() > f64::EPSILON {
-                hit.score *= document.boost.max(0.0) as f32;
+                if boostable {
+                    hit.score *= document.boost.max(0.0) as f32;
+                }
                 reasons.push("document_boost".into());
             }
         }
@@ -689,7 +703,9 @@ fn apply_field_boosts(
             .as_ref()
             .is_some_and(|path| path.iter().any(|h| h.to_lowercase().contains(&needle)))
         {
-            hit.score *= 1.15;
+            if boostable {
+                hit.score *= 1.15;
+            }
             reasons.push("heading_match_boost".into());
         }
         let explanation = hit
@@ -863,7 +879,7 @@ pub fn attach_context(
     Ok(())
 }
 
-fn section_metadata(metadata_json: &str) -> (Option<Vec<String>>, Option<String>) {
+pub(super) fn section_metadata(metadata_json: &str) -> (Option<Vec<String>>, Option<String>) {
     let value = serde_json::from_str::<serde_json::Value>(metadata_json).ok();
     let heading_path = value
         .as_ref()
@@ -2231,6 +2247,12 @@ fn merge_score_fields(dst: &mut SearchHit, src: &SearchHit) {
     }
     if dst.char_end.is_none() {
         dst.char_end = src.char_end;
+    }
+    if dst.heading_path.is_none() {
+        dst.heading_path = src.heading_path.clone();
+    }
+    if dst.section.is_none() {
+        dst.section = src.section.clone();
     }
     if dst.document_title.is_empty() && !src.document_title.is_empty() {
         dst.document_title = src.document_title.clone();

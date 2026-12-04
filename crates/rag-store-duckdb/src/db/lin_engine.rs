@@ -183,6 +183,19 @@ pub fn rag_default_indexed_fields() -> std::collections::BTreeMap<String, Vec<St
         "collection_dependencies".into(),
         vec!["document_id".into(), "depends_on_document_id".into()],
     );
+    m.insert(
+        "sync_changes".into(),
+        vec![
+            "primary_seq".into(),
+            "origin_node".into(),
+            "origin_seq".into(),
+        ],
+    );
+    m.insert(
+        "sync_outbox".into(),
+        vec!["local_seq".into(), "sent_at".into(), "entity_id".into()],
+    );
+    m.insert("sync_nodes".into(), vec!["node_id".into()]);
     m
 }
 

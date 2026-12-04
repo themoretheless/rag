@@ -324,6 +324,7 @@ impl ReqwestGatewayClient {
             headers.insert(reqwest::header::AUTHORIZATION, value);
         }
         reqwest::blocking::Client::builder()
+            .connect_timeout(timeout.min(Duration::from_secs(10)))
             .timeout(timeout)
             .default_headers(headers)
             // API routes do not redirect. Never forward credentials to a
@@ -426,9 +427,11 @@ mod tests {
         let (request, response) = capture_request(Some("test-access-token"), 200);
         assert_eq!(response.status, 200);
         assert!(request.starts_with("GET /health HTTP/1.1\r\n"));
-        assert!(request
-            .to_ascii_lowercase()
-            .contains("authorization: bearer test-access-token\r\n"));
+        assert!(
+            request
+                .to_ascii_lowercase()
+                .contains("authorization: bearer test-access-token\r\n")
+        );
         assert_eq!(request.matches("test-access-token").count(), 1);
     }
 
@@ -463,11 +466,10 @@ mod tests {
 
     #[test]
     fn bearer_token_grammar_accepts_padding_and_rejects_invalid_values() {
-        assert!(ReqwestGatewayClient::with_token(
-            Duration::from_secs(1),
-            Some(" abc.DEF_012~+/-== ")
-        )
-        .is_ok());
+        assert!(
+            ReqwestGatewayClient::with_token(Duration::from_secs(1), Some(" abc.DEF_012~+/-== "))
+                .is_ok()
+        );
         for token in ["with space", "a=b", "=", "é", "private#token"] {
             assert!(ReqwestGatewayClient::with_token(Duration::from_secs(1), Some(token)).is_err());
         }

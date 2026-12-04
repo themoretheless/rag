@@ -34,10 +34,13 @@ pub fn score_ranked_titles(
     hits: &[RankedTitle],
     top_k: usize,
 ) -> ScoredQuery {
-    let label_map: HashMap<&str, u32> = labels
-        .iter()
-        .map(|(title, relevance)| (title.as_str(), *relevance))
-        .collect();
+    let mut label_map: HashMap<&str, u32> = HashMap::new();
+    for (title, relevance) in labels {
+        label_map
+            .entry(title.as_str())
+            .and_modify(|existing| *existing = (*existing).max(*relevance))
+            .or_insert(*relevance);
+    }
     let mut seen = HashSet::new();
     let results: Vec<_> = hits
         .iter()
@@ -61,18 +64,23 @@ pub fn score_ranked_titles(
         .collect();
     let reciprocal_rank = results
         .iter()
-        .find(|h| h.relevance > 0)
-        .map(|h| 1.0 / h.rank as f64)
+        .position(|h| h.relevance > 0)
+        .map(|idx| 1.0 / (idx + 1) as f64)
         .unwrap_or(0.0);
     let dcg = gain(results.iter().map(|h| h.relevance));
-    let mut ideal: Vec<_> = labels.iter().map(|(_, r)| *r).collect();
+    let mut ideal: Vec<u32> = label_map.values().copied().filter(|&r| r > 0).collect();
+    let relevant_count = ideal.len();
     ideal.sort_unstable_by(|a, b| b.cmp(a));
     ideal.truncate(top_k);
     let idcg = gain(ideal.into_iter());
-    let labeled = labels.len().max(1) as f64;
+    let recall_at_k = if relevant_count == 0 {
+        0.0
+    } else {
+        results.iter().filter(|h| h.relevance > 0).count() as f64 / relevant_count as f64
+    };
     ScoredQuery {
         id: query_id.to_string(),
-        recall_at_k: results.iter().filter(|h| h.relevance > 0).count() as f64 / labeled,
+        recall_at_k,
         reciprocal_rank,
         ndcg_at_k: if idcg == 0.0 { 0.0 } else { dcg / idcg },
         results,
@@ -82,7 +90,10 @@ pub fn score_ranked_titles(
 fn gain(values: impl Iterator<Item = u32>) -> f64 {
     values
         .enumerate()
-        .map(|(i, r)| (2_f64.powi(r as i32) - 1.0) / ((i + 2) as f64).log2())
+        .map(|(i, r)| {
+            let capped = r.min(30) as i32;
+            (2_f64.powi(capped) - 1.0) / ((i + 2) as f64).log2()
+        })
         .sum()
 }
 
@@ -136,5 +147,23 @@ mod tests {
         assert_eq!(scored.recall_at_k, 1.0);
         assert_eq!(scored.reciprocal_rank, 1.0);
         assert!(scored.ndcg_at_k > 0.99);
+    }
+
+    #[test]
+    fn zero_relevance_duplicate_labels_and_large_grades_stay_bounded() {
+        let labels = vec![
+            ("a.md".into(), 2),
+            ("a.md".into(), 100),   // duplicate takes max (100), capped in gain
+            ("noise.md".into(), 0), // zero relevance must not dilute recall
+        ];
+        let hits = vec![RankedTitle {
+            rank: 0, // ignored in favor of 1-based slice position
+            document_title: "a.md".into(),
+            score: 1.0,
+        }];
+        let scored = score_ranked_titles("q2", &labels, &hits, 5);
+        assert_eq!(scored.recall_at_k, 1.0);
+        assert_eq!(scored.reciprocal_rank, 1.0);
+        assert!(scored.ndcg_at_k.is_finite() && (scored.ndcg_at_k - 1.0).abs() < 1e-9);
     }
 }

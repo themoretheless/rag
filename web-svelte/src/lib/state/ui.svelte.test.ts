@@ -35,10 +35,13 @@ describe('ui store', () => {
     expect(ui.locale).toBe('en')
   })
 
-  it('ignores unknown persisted locales', async () => {
+  it('ignores unknown persisted locales and themes', async () => {
     localStorage.setItem('rag-locale', 'de')
+    localStorage.setItem('rag-theme', '--><img src=x onerror=alert(1)>')
     const ui = await freshUi()
+    ui.hydrateTheme()
     ui.hydrateLocale()
+    expect(ui.theme).toBe('dark')
     expect(ui.locale).toBe('ru')
   })
 

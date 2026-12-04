@@ -14,7 +14,6 @@ use uuid::Uuid;
 use crate::chunking::{Chunker, from_config};
 use crate::config::Config;
 use crate::db::Store;
-use crate::db::graph::resolve::rebuild_document_graph;
 use crate::embeddings::EmbeddingProvider;
 use crate::error::{AppError, Result};
 use crate::models::{
@@ -198,11 +197,20 @@ pub async fn diary_write(
         ..Default::default()
     };
 
-    crate::util::blocking_section(|| store.documents().upsert_document(&doc))?;
-
-    let chunk_count = embed_and_store_chunks(store, embedder, config, &doc).await?;
-    let (node_id, edge_count) =
-        crate::util::blocking_section(|| rebuild_document_graph(store, &doc))?;
+    let _embedding_guard = store
+        .corpus_lane()
+        .try_embedding_write_guard(config, "diary write")?;
+    let chunks = build_diary_chunks(embedder, config, &doc).await?;
+    let chunk_count = chunks.len();
+    let write = crate::util::blocking_section(|| {
+        store.documents().write_document_atomic(
+            &doc,
+            None,
+            crate::db::store::DocumentDerivedWrite::ReplaceChunksAndGraph(&chunks),
+        )
+    })?;
+    let node_id = write.node_id.unwrap_or_default();
+    let edge_count = write.edge_count;
 
     let mut ops_log_id = None;
     if command.log_ops {
@@ -375,16 +383,15 @@ pub async fn checkpoint(
     })
 }
 
-async fn embed_and_store_chunks(
-    store: &Store,
+async fn build_diary_chunks(
     embedder: &Arc<dyn EmbeddingProvider>,
     config: &Config,
     doc: &Document,
-) -> Result<usize> {
+) -> Result<Vec<Chunk>> {
     let chunker = from_config(config.chunk_size, config.chunk_overlap);
     let pieces: Vec<(String, i32, i32)> = Chunker::chunk(&chunker, &doc.content);
     if pieces.is_empty() {
-        return Ok(0);
+        return Ok(Vec::new());
     }
     let texts: Vec<String> = pieces.iter().map(|(c, _, _)| c.clone()).collect();
     let embeddings = crate::embeddings::embed_exact(embedder.as_ref(), &texts).await?;
@@ -403,9 +410,7 @@ async fn embed_and_store_chunks(
             metadata_json: "{}".into(),
         });
     }
-    let n = chunks.len();
-    crate::util::blocking_section(|| store.chunks().insert_chunks(&chunks))?;
-    Ok(n)
+    Ok(chunks)
 }
 
 #[cfg(test)]
@@ -661,5 +666,78 @@ mod tests {
         let report2 = wake_up(&store, status, Some("alice"), 5, 20).expect("wake2");
         assert!(report2.schema.is_some());
         assert!(report2.schema.as_ref().unwrap().content.contains("be kind"));
+    }
+
+    struct FailingEmbedder(usize);
+
+    #[async_trait::async_trait]
+    impl crate::embeddings::EmbeddingProvider for FailingEmbedder {
+        async fn embed(&self, _: &[String]) -> crate::error::Result<Vec<Vec<f32>>> {
+            Err(crate::error::AppError::embeddings(
+                "simulated embed failure",
+            ))
+        }
+
+        fn dimensions(&self) -> usize {
+            self.0
+        }
+    }
+
+    #[tokio::test]
+    async fn diary_write_respects_mutation_guard_and_stays_atomic_on_embed_failure() {
+        let dir = tempfile::tempdir().unwrap();
+        let cfg = crate::config::Config {
+            db_path: dir.path().join("diary-atomic.lin"),
+            embedding_dims: 8,
+            ..crate::config::Config::for_tests()
+        };
+        let store = crate::testkit::open_test_store(&cfg.db_path).unwrap();
+
+        let guard = store
+            .corpus_lane()
+            .try_corpus_mutation_guard("test lock")
+            .unwrap();
+        let mock: std::sync::Arc<dyn crate::embeddings::EmbeddingProvider> =
+            std::sync::Arc::new(crate::embeddings::MockEmbedder::new(8));
+        let err = super::diary_write(
+            &store,
+            &mock,
+            &cfg,
+            super::DiaryWriteCommand {
+                agent_name: "alice".into(),
+                content: "locked out".into(),
+                topic: None,
+                title: None,
+                wing: None,
+                log_ops: false,
+            },
+        )
+        .await
+        .unwrap_err();
+        assert!(matches!(err, crate::error::AppError::Busy(_)), "{err}");
+        drop(guard);
+
+        let failing: std::sync::Arc<dyn crate::embeddings::EmbeddingProvider> =
+            std::sync::Arc::new(FailingEmbedder(8));
+        let err = super::diary_write(
+            &store,
+            &failing,
+            &cfg,
+            super::DiaryWriteCommand {
+                agent_name: "alice".into(),
+                content: "must not leave orphan document".into(),
+                topic: None,
+                title: None,
+                wing: None,
+                log_ops: false,
+            },
+        )
+        .await
+        .unwrap_err();
+        assert!(
+            matches!(err, crate::error::AppError::Embeddings(_)),
+            "{err}"
+        );
+        assert!(store.documents().list_documents().unwrap().is_empty());
     }
 }

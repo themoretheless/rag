@@ -74,3 +74,37 @@ fn markdown_section_metadata_encodes_sections_as_json() {
         vec!["{}"]
     );
 }
+
+#[test]
+fn markdown_sections_ignores_code_fences_and_preserves_trailing_sharp_names() {
+    let text = "\
+# C# Guide
+```python
+# not a heading
+~~~
+```
+body after fence
+~~~markdown
+# still fenced
+~~~
+## F# Deep ###
+after_tail
+";
+    let sections = markdown_sections(
+        text,
+        &[
+            chunk_at(offset_of(text, "body after fence")),
+            chunk_at(offset_of(text, "after_tail")),
+        ],
+    );
+    assert_eq!(
+        sections,
+        vec![
+            (vec!["C# Guide".into()], Some("C# Guide".into())),
+            (
+                vec!["C# Guide".into(), "F# Deep".into()],
+                Some("F# Deep".into())
+            ),
+        ]
+    );
+}

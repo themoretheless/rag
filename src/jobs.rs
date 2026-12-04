@@ -179,21 +179,21 @@ impl JobRegistry {
         // progress write cloned before a concurrent cancel or status change
         // could land after it. Writes are serialized here and each stores the
         // job's newest in-memory state, so the persisted row never goes back.
-        let _order = self
-            .inner
-            .persist_order
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        let latest = self
-            .jobs()
-            .get(&snapshot.id)
-            .map(|entry| entry.snapshot.clone());
-        // A job pruned from the map was deleted from the store too; writing
-        // the caller's clone would bring the row back.
-        let Some(snapshot) = latest.as_ref() else {
-            return Ok(());
-        };
         crate::util::blocking_section(|| {
+            let _order = self
+                .inner
+                .persist_order
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            let latest = self
+                .jobs()
+                .get(&snapshot.id)
+                .map(|entry| entry.snapshot.clone());
+            // A job pruned from the map was deleted from the store too; writing
+            // the caller's clone would bring the row back.
+            let Some(snapshot) = latest.as_ref() else {
+                return Ok(());
+            };
             crate::db::payload_kv::upsert_payload(
                 store,
                 crate::db::payload_kv::PayloadTable::BackgroundJobs,
@@ -210,12 +210,12 @@ impl JobRegistry {
         };
         // Same order lock as `persist`: a write that already checked the map
         // cannot land after this delete and bring the row back.
-        let _order = self
-            .inner
-            .persist_order
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
         crate::util::blocking_section(|| {
+            let _order = self
+                .inner
+                .persist_order
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
             crate::db::payload_kv::delete_payload(
                 store,
                 crate::db::payload_kv::PayloadTable::BackgroundJobs,

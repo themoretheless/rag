@@ -32,55 +32,53 @@ impl Store {
                 "create_tunnel weight must be finite and > 0",
             ));
         }
-        if self.find_node_by_id(source_id)?.is_none() {
-            return Err(AppError::not_found(format!(
-                "source node not found: {source_id}"
-            )));
-        }
-        if self.find_node_by_id(target_id)?.is_none() {
-            return Err(AppError::not_found(format!(
-                "target node not found: {target_id}"
-            )));
-        }
+        let ctx = context.map(str::trim).filter(|s| !s.is_empty());
+        self.with_tx(|tx| {
+            if load_node_locked(tx, source_id)?.is_none() {
+                return Err(AppError::not_found(format!(
+                    "source node not found: {source_id}"
+                )));
+            }
+            if load_node_locked(tx, target_id)?.is_none() {
+                return Err(AppError::not_found(format!(
+                    "target node not found: {target_id}"
+                )));
+            }
 
-        if let Some(existing) = self.find_tunnel_between(source_id, target_id)? {
-            let mut w = self.write()?;
-            let ctx = context.map(str::trim).filter(|s| !s.is_empty());
-            let pred = lin::query::pred::and(
-                lin::query::pred::eq("id", existing.id.as_str()),
-                lin::query::pred::eq("rel_type", REL_TUNNEL),
-            );
-            w.update_where(
-                "graph_edges",
-                pred,
-                RecBuilder::new()
-                    .f64("weight", weight)
-                    .opt_str("context", ctx)
-                    .build(),
-            )?;
-            return Ok(GraphEdge {
-                id: existing.id,
-                source_id: existing.source_id,
-                target_id: existing.target_id,
+            if let Some(existing) = find_tunnel_between_locked(tx, source_id, target_id)? {
+                let pred = lin::query::pred::and(
+                    lin::query::pred::eq("id", existing.id.as_str()),
+                    lin::query::pred::eq("rel_type", REL_TUNNEL),
+                );
+                tx.update_where(
+                    "graph_edges",
+                    pred,
+                    RecBuilder::new()
+                        .f64("weight", weight)
+                        .opt_str("context", ctx)
+                        .build(),
+                )?;
+                return Ok(GraphEdge {
+                    id: existing.id,
+                    source_id: existing.source_id,
+                    target_id: existing.target_id,
+                    rel_type: REL_TUNNEL.into(),
+                    weight,
+                    context: ctx.map(str::to_string),
+                });
+            }
+
+            let edge = GraphEdge {
+                id: Uuid::new_v4().to_string(),
+                source_id: source_id.to_string(),
+                target_id: target_id.to_string(),
                 rel_type: REL_TUNNEL.into(),
                 weight,
                 context: ctx.map(str::to_string),
-            });
-        }
-
-        let edge = GraphEdge {
-            id: Uuid::new_v4().to_string(),
-            source_id: source_id.to_string(),
-            target_id: target_id.to_string(),
-            rel_type: REL_TUNNEL.into(),
-            weight,
-            context: context
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .map(str::to_string),
-        };
-        self.insert_graph_edges(std::slice::from_ref(&edge))?;
-        Ok(edge)
+            };
+            insert_graph_edges_locked(tx, std::slice::from_ref(&edge))?;
+            Ok(edge)
+        })
     }
 
     /// List tunnel edges, optionally incident to `node_id`.
@@ -235,19 +233,17 @@ impl Store {
         }
         Ok(out)
     }
+}
 
-    /// Existing tunnel edge between two nodes (either direction), if any.
-    pub(super) fn find_tunnel_between(&self, a: &str, b: &str) -> Result<Option<GraphEdge>> {
-        let r = self.read()?;
-        let mut matches = Vec::new();
-        for row in r.find_by_eq("graph_edges", "rel_type", REL_TUNNEL)? {
-            let s = cell_str(&row, "source_id");
-            let t = cell_str(&row, "target_id");
-            if (s == Some(a) && t == Some(b)) || (s == Some(b) && t == Some(a)) {
-                matches.push(rows::graph_edge(&row)?);
-            }
+fn find_tunnel_between_locked(r: &impl LinReader, a: &str, b: &str) -> Result<Option<GraphEdge>> {
+    let mut matches = Vec::new();
+    for row in r.find_by_eq("graph_edges", "rel_type", REL_TUNNEL)? {
+        let s = cell_str(&row, "source_id");
+        let t = cell_str(&row, "target_id");
+        if (s == Some(a) && t == Some(b)) || (s == Some(b) && t == Some(a)) {
+            matches.push(rows::graph_edge(&row)?);
         }
-        matches.sort_by(|x, y| x.id.cmp(&y.id));
-        Ok(matches.into_iter().next())
     }
+    matches.sort_by(|x, y| x.id.cmp(&y.id));
+    Ok(matches.into_iter().next())
 }

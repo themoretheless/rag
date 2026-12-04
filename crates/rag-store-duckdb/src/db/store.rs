@@ -61,6 +61,7 @@ pub struct Store {
     store_id: usize,
     path: PathBuf,
     corpus_mutation_lane: Arc<tokio::sync::RwLock<()>>,
+    source_sync_lane: Arc<tokio::sync::Mutex<()>>,
     // Present only on an explicitly scoped clone used by a bulk workflow.
     // Clones keep the lease alive if nested work outlives its transport request.
     corpus_mutation_guard: Option<Arc<CorpusMutationGuard>>,
@@ -267,6 +268,7 @@ impl Store {
             store_id: NEXT_STORE_ID.fetch_add(1, Ordering::Relaxed),
             path: path.to_path_buf(),
             corpus_mutation_lane: Arc::new(tokio::sync::RwLock::new(())),
+            source_sync_lane: Arc::new(tokio::sync::Mutex::new(())),
             corpus_mutation_guard: None,
         };
         store.ensure_schema_extensions(extensions)?;
@@ -337,6 +339,7 @@ impl Store {
             store_id: NEXT_STORE_ID.fetch_add(1, Ordering::Relaxed),
             path: path.to_path_buf(),
             corpus_mutation_lane: Arc::new(tokio::sync::RwLock::new(())),
+            source_sync_lane: Arc::new(tokio::sync::Mutex::new(())),
             corpus_mutation_guard: None,
         })
     }

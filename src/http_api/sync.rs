@@ -272,6 +272,7 @@ pub(super) fn spawn_worker(st: HttpState, tasks: &crate::background::BackgroundT
     let client = match reqwest::Client::builder()
         .default_headers(headers)
         .redirect(reqwest::redirect::Policy::none())
+        .connect_timeout(SYNC_HTTP_TIMEOUT.min(std::time::Duration::from_secs(10)))
         .timeout(SYNC_HTTP_TIMEOUT)
         .build()
     {

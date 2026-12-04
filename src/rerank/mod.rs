@@ -150,11 +150,7 @@ impl OpenAiCompatReranker {
                 "RAG_RERANK_MODEL must be non-empty when RAG_RERANK_PROVIDER=openai_compat",
             ));
         }
-        let client = Client::builder()
-            .connect_timeout(std::time::Duration::from_secs(10))
-            .timeout(std::time::Duration::from_secs(timeout_secs.max(1)))
-            .build()
-            .map_err(|e| AppError::llm(format!("failed to build HTTP client: {e}")))?;
+        let client = crate::llm::shared_http_client(timeout_secs)?;
         Ok(Self {
             client,
             url: format!("{base_url}/rerank"),
@@ -206,10 +202,7 @@ impl RerankProvider for OpenAiCompatReranker {
         let status = response.status();
         if !status.is_success() {
             let status_code = status.as_u16();
-            let body_text = response
-                .text()
-                .await
-                .unwrap_or_else(|_| String::from("<unreadable body>"));
+            let body_text = crate::embeddings::error_body_excerpt(response).await;
             return Err(AppError::llm(format!(
                 "rerank API returned HTTP {status_code}: {body_text}"
             )));
@@ -276,11 +269,7 @@ impl OllamaReranker {
                 "RAG_RERANK_MODEL must be non-empty when RAG_RERANK_PROVIDER=ollama",
             ));
         }
-        let client = Client::builder()
-            .connect_timeout(std::time::Duration::from_secs(10))
-            .timeout(std::time::Duration::from_secs(timeout_secs.max(1)))
-            .build()
-            .map_err(|e| AppError::llm(format!("failed to build HTTP client: {e}")))?;
+        let client = crate::llm::shared_http_client(timeout_secs)?;
         Ok(Self {
             client,
             url: format!("{base_url}/api/chat"),
@@ -393,10 +382,7 @@ impl RerankProvider for OllamaReranker {
         let status = response.status();
         if !status.is_success() {
             let status_code = status.as_u16();
-            let body_text = response
-                .text()
-                .await
-                .unwrap_or_else(|_| String::from("<unreadable body>"));
+            let body_text = crate::embeddings::error_body_excerpt(response).await;
             return Err(AppError::llm(format!(
                 "ollama rerank returned HTTP {status_code}: {body_text}"
             )));
