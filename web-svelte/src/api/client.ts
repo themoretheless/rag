@@ -7,6 +7,7 @@
  *   spell a `/v1/...` path or an inline response type themselves.
  */
 import { agentsApi } from './endpoints/agents'
+import { codeApi } from './endpoints/code'
 import { corpusApi } from './endpoints/corpus'
 import { evalApi } from './endpoints/eval'
 import { graphApi } from './endpoints/graph'
@@ -29,6 +30,7 @@ export { documentsQuery } from './endpoints/corpus'
 export { wikiListQuery } from './endpoints/wiki'
 
 export const api = {
+  ...codeApi,
   ...systemApi,
   ...agentsApi,
   ...corpusApi,

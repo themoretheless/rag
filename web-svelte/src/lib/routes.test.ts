@@ -25,6 +25,7 @@ describe('route table', () => {
       'corpus',
       'search',
       'graph',
+      'code',
       'wiki',
       'agents',
       'sync',

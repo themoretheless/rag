@@ -33,6 +33,7 @@ mod activity;
 mod admin;
 mod auth;
 mod bind;
+mod code_intelligence;
 mod error;
 mod eval_ops;
 mod feedback;
@@ -454,6 +455,7 @@ fn api_router(state: HttpState) -> Router {
         .merge(ingest::routes())
         .merge(activity::routes())
         .merge(graph::routes())
+        .merge(code_intelligence::routes())
         .merge(jobs::routes())
         .merge(ops::routes())
         .merge(retrieval::routes())

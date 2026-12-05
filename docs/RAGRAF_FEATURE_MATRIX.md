@@ -1,5 +1,18 @@
 # RAGRAF transfer and improvement acceptance matrix
 
+2026-12-05 current-runtime checkpoint: format95 adds bounded execution/component
+maps, a dedicated source/graph/impact/path explorer and Git investigation, an
+explicit per-test LLVM collector with guarded affected_tests admission, and a
+restricted single-library compiler test view. Real browser checks9/9 and frontend
+272/272 pass. Fresh itoa/Ryu/memchr captures preserve all1183 labels and552/570
+compiler positives with zero false local targets; a separate fresh Rustc THIR
+audit independently confirms96/100 common pairs, retaining four unconfirmed.
+These additions do not establish full reference parity or new peer superiority.
+Peers were not recaptured in this checkpoint; controlled cold/change/RSS and
+broader independent configuration acceptance remain open. See the
+[gap-close evidence and full requirement ledger](qualification/code-intelligence-gap-close-2026-12-05/README.md).
+
+
 2026-11-29 check_cfg follow-up: Ryu compiler capture is now admitted after actual
 offline Cargo build-script verification. All1183 native/MCP labels retain
 502 ->552/570 positives with zero lost hits/false local targets. Three-repeat

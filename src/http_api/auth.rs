@@ -247,6 +247,11 @@ fn non_admin_http_role(method: &Method, path: &str) -> Option<AccessRole> {
                 | "/v1/projects"
                 | "/v1/project-home"
                 | "/v1/graph"
+                | "/v1/code/map"
+                | "/v1/code/source"
+                | "/v1/code/impact"
+                | "/v1/code/path"
+                | "/v1/code/changes"
                 | "/v1/neighbors"
                 | "/v1/find"
                 | "/v1/document"
@@ -1147,6 +1152,145 @@ mod tests {
                 .find_by_uri("wiki://auth-page")
                 .unwrap()
                 .is_some()
+        );
+    }
+}
+
+#[cfg(test)]
+mod code_navigation_policy_tests {
+    use super::*;
+    use axum::body::Body;
+    use tower::ServiceExt;
+    #[test]
+    fn captured_code_routes_are_explicitly_read_only() {
+        for path in [
+            "/v1/code/map",
+            "/v1/code/source",
+            "/v1/code/impact",
+            "/v1/code/path",
+            "/v1/code/changes",
+        ] {
+            assert_eq!(
+                non_admin_http_role(&Method::GET, path),
+                Some(AccessRole::Read)
+            );
+            assert_eq!(
+                non_admin_http_role(&Method::HEAD, path),
+                Some(AccessRole::Read)
+            );
+            assert_ne!(
+                non_admin_http_role(&Method::POST, path),
+                Some(AccessRole::Read)
+            );
+        }
+    }
+
+    /// The pure role table above does not prove the routes are reachable behind the
+    /// listener's bearer layer, so drive the mounted gateway the way the binary does.
+    #[tokio::test]
+    async fn captured_code_routes_enforce_bearer_roles_through_the_gateway() {
+        const READ_TOKEN: &str = "code-read-credential-for-tests-0000";
+        let directory = tempfile::tempdir().unwrap();
+        let outside = directory.path().join("not-a-repository");
+        std::fs::create_dir(&outside).unwrap();
+        let config = crate::config::Config {
+            db_path: directory.path().join("code-auth.lin"),
+            ingest_roots: vec![directory.path().to_path_buf()],
+            ..Default::default()
+        };
+        let store = std::sync::Arc::new(crate::testkit::open_test_store(&config.db_path).unwrap());
+        store
+            .upsert_document(&crate::models::Document {
+                id: "demo".into(),
+                uri: "file:///demo.rs".into(),
+                source_file: Some("/demo.rs".into()),
+                content: "pub fn start(){leaf();}\nfn leaf(){}".into(),
+                wing: Some("demo".into()),
+                ..Default::default()
+            })
+            .unwrap();
+        crate::code_index::CodeIndex::new(&store)
+            .index_code()
+            .unwrap();
+        let auth = HttpAuth::from_tokens(Some(READ_TOKEN), None, None, None).unwrap();
+        let state = crate::http_api::HttpState::from_context(
+            crate::context::AppContext {
+                store,
+                config: std::sync::Arc::new(config.clone()),
+                embedder: crate::embeddings::build_provider(&config).unwrap(),
+                llm: None,
+            },
+            false,
+        )
+        .with_auth_posture(auth.posture());
+        let app = crate::http_api::authenticated_gateway_layers(
+            crate::http_api::api_router(state),
+            crate::config::configured_http_allowed_hosts(&config, None),
+            auth,
+        );
+        async fn status(
+            app: &axum::Router,
+            method: &Method,
+            uri: &str,
+            token: Option<&str>,
+        ) -> StatusCode {
+            let mut builder = Request::builder()
+                .method(method.clone())
+                .uri(uri)
+                .header(header::HOST, "127.0.0.1:7432");
+            if let Some(token) = token {
+                builder = builder.header(header::AUTHORIZATION, format!("Bearer {token}"));
+            }
+            app.clone()
+                .oneshot(builder.body(Body::empty()).unwrap())
+                .await
+                .unwrap()
+                .status()
+        }
+        for uri in [
+            "/v1/code/map?project=demo",
+            "/v1/code/source?project=demo&symbol=leaf&max_chars=1000",
+            "/v1/code/impact?project=demo&symbol=leaf",
+            "/v1/code/path?project=demo&from=start&to=leaf",
+        ] {
+            assert_eq!(
+                status(&app, &Method::GET, uri, None).await,
+                StatusCode::UNAUTHORIZED,
+                "unauthenticated GET {uri} reached a code route"
+            );
+            assert_eq!(
+                status(&app, &Method::GET, uri, Some(READ_TOKEN)).await,
+                StatusCode::OK,
+                "read token rejected on {uri}"
+            );
+            assert_eq!(
+                status(&app, &Method::POST, uri, Some(READ_TOKEN)).await,
+                StatusCode::FORBIDDEN,
+                "read token mutated {uri}"
+            );
+        }
+        // The Git route is Read-classified too, but its own allowlist and repository
+        // checks live in the handler, so only the auth-layer decisions are asserted here.
+        let changes = format!(
+            "/v1/code/changes?repository={}&scope=working_tree",
+            outside.display()
+        );
+        assert_eq!(
+            status(&app, &Method::GET, &changes, None).await,
+            StatusCode::UNAUTHORIZED,
+            "unauthenticated GET reached the Git route"
+        );
+        assert_eq!(
+            status(&app, &Method::POST, &changes, Some(READ_TOKEN)).await,
+            StatusCode::FORBIDDEN,
+            "read token mutated the Git route"
+        );
+        assert!(
+            !matches!(
+                status(&app, &Method::GET, &changes, Some(READ_TOKEN)).await,
+                StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN
+            ),
+            "read token was stopped by the auth layer on the Git route"
         );
     }
 }

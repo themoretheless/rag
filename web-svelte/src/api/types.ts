@@ -55,8 +55,6 @@ export interface ResourcesResponse {
     bytes: number
     wal_bytes: number
     wal_warn_bytes: number
-    threads: number
-    memory_limit?: string | null
   }
   runtime: {
     version: string
@@ -608,3 +606,131 @@ export interface EvalFeedbackRun {
   mrr?: number
   empty_result_for_no_answer?: boolean
 }
+
+/** Captured code navigation. Edges are static candidates, never runtime traces. */
+export interface CodeSymbol {
+  project?: string | null
+  id: string
+  name: string
+  qualified_name: string
+  path: string
+  start_line: number
+  end_line: number
+  kind: string
+}
+export interface CodeReference { path: string; line: number; column: number; expression?: string }
+export interface CodeEdge {
+  source: string
+  target: string
+  ambiguous: boolean
+  reference: CodeReference
+  provenance?: string
+  resolution_basis?: string
+}
+export interface CodeDiagnostics {
+  index_rev?: number | null
+  stale_documents?: string[]
+  unindexed_documents?: string[]
+  parse_errors?: string[]
+  truncated?: boolean
+  work_exhausted?: boolean
+  nodes_truncated?: boolean
+  edges_truncated?: boolean
+  depth_limit_reached?: boolean
+  depth_limited?: boolean
+  error?: string
+}
+export interface CodeMap extends CodeDiagnostics {
+  seed_candidates?: CodeSymbol[]
+  seed_candidates_total?: number
+  status?: string
+  view?: string
+  map?: string
+  nodes?: CodeSymbol[]
+  edges?: CodeEdge[]
+  components?: { id: string; symbol_ids: string[] }[]
+  runtime_execution_proven?: boolean
+  architecture_verified?: boolean
+}
+export interface CodeSourceSegment { start_line: number; end_line: number; code: string }
+export interface CodeSourceItem { symbol?: CodeSymbol; path?: string; segments: CodeSourceSegment[] }
+export interface CodeSource extends CodeDiagnostics {
+  found: boolean
+  ambiguous?: boolean
+  candidates?: CodeSymbol[]
+  code?: string
+  symbol?: CodeSymbol
+  source_ranges?: { start_line: number; end_line: number }[]
+  items?: CodeSourceItem[]
+  next_cursor?: string | null
+  filesystem_read?: boolean
+}
+export interface CodeEvidence { reference?: CodeReference; path?: string; line?: number; provenance?: string; resolution_basis?: string }
+export interface CodeImpact extends CodeDiagnostics {
+  items: { symbol: CodeSymbol; depth: number; via_kind?: string; via?: CodeEvidence }[]
+  matched_symbols: number
+  runtime_impact_proven: boolean
+  program_impact_complete?: boolean
+}
+export interface CodePaths extends CodeDiagnostics {
+  status: string
+  paths: { symbols: CodeSymbol[]; steps: { source: CodeSymbol; target: CodeSymbol; relation: string; reversed?: boolean; ambiguous_target?: boolean; evidence?: CodeEvidence }[] }[]
+  from: { candidates: CodeSymbol[]; total: number }
+  to: { candidates: CodeSymbol[]; total: number }
+  runtime_path_proven: boolean
+  absence_proven: boolean
+}
+
+export type CodeGitScope = 'working_tree' | 'staged' | 'all' | 'commits'
+export interface CodeTestCommand { kind?: string; argv: string[]; executed?: boolean; configuration_review_required?: boolean }
+export interface CodeWitness {
+  symbols: CodeSymbol[]
+  steps: { source_symbol_id: string; target_symbol_id: string; relation?: string; evidence?: CodeEvidence }[]
+  complete_to_seed?: boolean
+}
+export interface CodeRelatedTests extends CodeDiagnostics {
+  items: { symbol: CodeSymbol; path?: CodeWitness; commands: CodeTestCommand[]; command_status?: string }[]
+  coverage_complete: boolean
+  safe_to_skip_unlisted_tests: boolean
+  fallback_commands?: CodeTestCommand[]
+  test_discovery_complete?: boolean
+  runtime_coverage_measured?: boolean
+}
+export interface CodeGitSide extends CodeDiagnostics {
+  items: { symbol: CodeSymbol; depth: number; path: CodeWitness }[]
+  affected_tests?: CodeRelatedTests
+  direct_changed_symbols?: { symbol: CodeSymbol; change_key?: string }[]
+  seeds_truncated?: boolean
+  program_impact_complete?: boolean
+}
+export interface CodeGitChange {
+  change_key: string
+  kind: string
+  before: (CodeSymbol & { signature?: string | null })[]
+  after: (CodeSymbol & { signature?: string | null })[]
+  api_change?: { status: string; signature_changed: boolean | null; body_changed: boolean | null; public_api_verified: boolean; breaking_change_proven: boolean }
+  candidates_truncated?: boolean
+}
+export interface CodeGitReport {
+  status: string
+  scope: CodeGitScope
+  repository: string
+  project?: string
+  changes: CodeGitChange[]
+  changed_symbol_groups_total: number
+  changes_truncated: boolean
+  files_truncated: boolean
+  before_impact: CodeGitSide
+  after_impact: CodeGitSide
+  before_graph?: CodeGitGraph
+  after_graph?: CodeGitGraph
+  runtime_impact_proven: boolean
+  persistent_index_used: boolean
+  program_impact_complete: boolean
+  before?: CodeGitCapture
+  after?: CodeGitCapture
+  limitations?: string[]
+}
+
+export interface CodeGitCapture { git?: { commit?: string }; capture_id?: string; unavailable_inputs_total?: number; unsupported_paths_total?: number }
+export interface CodeGitGraph { parse_error_documents_total?: number; binding_diagnostics_total?: number; source_mapping_complete_within_supported_inputs?: boolean; runtime_semantics_complete?: boolean }

@@ -67,6 +67,13 @@ export const ROUTES = [
     crumb: { title: 'Граф', layer: 'L2 · граф объектов', color: 'var(--l2)' },
   },
   {
+    name: 'code',
+    path: '/code',
+    load: () => import('@/views/CodeExplorerView.svelte'),
+    nav: { label: 'Код', icon: 'graph', layer: 'l2' },
+    crumb: { title: 'Обозреватель кода', layer: 'L2 · исходники и связи', color: 'var(--l2)' },
+  },
+  {
     name: 'wiki',
     path: '/wiki',
     param: true,
