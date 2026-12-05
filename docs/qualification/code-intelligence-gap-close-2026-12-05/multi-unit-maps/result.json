@@ -1,0 +1,309 @@
+{
+  "status": "passed",
+  "mcp": {
+    "cross_unit_callers": {
+      "binding_diagnostics": [],
+      "index_rev": 1,
+      "items": [
+        {
+          "candidates": [
+            "b90f4efe-b8d7-4627-92a4-e644b6a4819f:0:shared"
+          ],
+          "provenance": "derived",
+          "reference": {
+            "caller": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa:0:main",
+            "column": 20,
+            "content_hash": "e3feaa0e5775725aa8cc8fb5dbbdc9cb557891d75e65cca21ec7785b58e174f0",
+            "document_id": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa",
+            "expression": "core::shared",
+            "is_call": true,
+            "line": 2,
+            "name": "shared",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-multi-unit-0rurtxnj/ws/app/src/main.rs",
+            "revision": 1,
+            "start_byte": 25
+          },
+          "resolution": "resolved_static",
+          "resolution_basis": "module_path"
+        }
+      ],
+      "matched_symbols": 1,
+      "parse_errors": [],
+      "resolution": "conservative_static_bindings",
+      "rust_build_contexts": [],
+      "rust_build_contexts_total": 0,
+      "stale_documents": [],
+      "total": 1,
+      "truncated": false,
+      "unindexed_documents": [],
+      "view": "fresh_subset_of_revision_inputs"
+    },
+    "unscoped_callers": {
+      "binding_diagnostics": [],
+      "index_rev": 1,
+      "items": [
+        {
+          "candidates": [
+            "1014dda3-9b46-4719-a03d-46f145edd0c1:0:shared"
+          ],
+          "provenance": "derived",
+          "reference": {
+            "caller": "1014dda3-9b46-4719-a03d-46f145edd0c1:28:foreign_main",
+            "column": 33,
+            "content_hash": "37c96b55d1a564ea095aea418310b997afbf296488b90da68df2642be5cb197a",
+            "document_id": "1014dda3-9b46-4719-a03d-46f145edd0c1",
+            "expression": "shared",
+            "is_call": true,
+            "line": 2,
+            "name": "shared",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-multi-unit-0rurtxnj/foreign.rs",
+            "revision": 1,
+            "start_byte": 60
+          },
+          "resolution": "resolved_static",
+          "resolution_basis": "lexical"
+        },
+        {
+          "candidates": [
+            "b90f4efe-b8d7-4627-92a4-e644b6a4819f:0:shared"
+          ],
+          "provenance": "derived",
+          "reference": {
+            "caller": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa:0:main",
+            "column": 20,
+            "content_hash": "e3feaa0e5775725aa8cc8fb5dbbdc9cb557891d75e65cca21ec7785b58e174f0",
+            "document_id": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa",
+            "expression": "core::shared",
+            "is_call": true,
+            "line": 2,
+            "name": "shared",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-multi-unit-0rurtxnj/ws/app/src/main.rs",
+            "revision": 1,
+            "start_byte": 25
+          },
+          "resolution": "resolved_static",
+          "resolution_basis": "module_path"
+        }
+      ],
+      "matched_symbols": 2,
+      "parse_errors": [],
+      "resolution": "conservative_static_bindings",
+      "rust_build_contexts": [],
+      "rust_build_contexts_total": 0,
+      "stale_documents": [],
+      "total": 2,
+      "truncated": false,
+      "unindexed_documents": [],
+      "view": "fresh_subset_of_revision_inputs"
+    },
+    "dyn_dispatch_callers": {
+      "binding_diagnostics": [],
+      "index_rev": 1,
+      "items": [
+        {
+          "candidates": [
+            "b90f4efe-b8d7-4627-92a4-e644b6a4819f:48:greet"
+          ],
+          "provenance": "derived",
+          "reference": {
+            "caller": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa:0:main",
+            "column": 16,
+            "content_hash": "e3feaa0e5775725aa8cc8fb5dbbdc9cb557891d75e65cca21ec7785b58e174f0",
+            "document_id": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa",
+            "expression": "g.greet",
+            "is_call": true,
+            "line": 4,
+            "name": "greet",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-multi-unit-0rurtxnj/ws/app/src/main.rs",
+            "revision": 1,
+            "start_byte": 99
+          },
+          "resolution": "resolved_static",
+          "resolution_basis": "rust_trait_declaration"
+        }
+      ],
+      "matched_symbols": 2,
+      "parse_errors": [],
+      "resolution": "conservative_static_bindings",
+      "rust_build_contexts": [],
+      "rust_build_contexts_total": 0,
+      "stale_documents": [],
+      "total": 1,
+      "truncated": false,
+      "unindexed_documents": [],
+      "view": "fresh_subset_of_revision_inputs"
+    },
+    "execution_map": {
+      "absence_proven": false,
+      "ambiguous_calls_excluded": 0,
+      "architecture_verified": false,
+      "boundary_targets_excluded": 0,
+      "budget_scope": "symbol_and_call_candidate_inspection_then_traversal; snapshot_loading_and_sorting_excluded",
+      "component_algorithm": "weakly_connected_returned_call_graph",
+      "components": [],
+      "components_complete": false,
+      "components_truncated": false,
+      "contract_version": 1,
+      "depth_limit_reached": false,
+      "diagnostics_truncated": false,
+      "edge_semantics": "captured_call_target_candidates",
+      "edges": [
+        {
+          "ambiguous": false,
+          "context_evidence": null,
+          "id": "6520cb8f845c164f2aad743c476f6ac9fcdcaccd811ac9e24643cdd4c0cabea6",
+          "provenance": "derived",
+          "reference": {
+            "caller": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa:0:main",
+            "column": 20,
+            "content_hash": "e3feaa0e5775725aa8cc8fb5dbbdc9cb557891d75e65cca21ec7785b58e174f0",
+            "document_id": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa",
+            "expression": "core::shared",
+            "is_call": true,
+            "line": 2,
+            "name": "shared",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-multi-unit-0rurtxnj/ws/app/src/main.rs",
+            "revision": 1,
+            "start_byte": 25
+          },
+          "resolution_basis": "module_path",
+          "source": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa:0:main",
+          "target": "b90f4efe-b8d7-4627-92a4-e644b6a4819f:0:shared"
+        },
+        {
+          "ambiguous": false,
+          "context_evidence": null,
+          "id": "ede646820df60357aed337a3fd360cb808af91ed7c9b8648c86417f2cfb13317",
+          "provenance": "derived",
+          "reference": {
+            "caller": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa:0:main",
+            "column": 16,
+            "content_hash": "e3feaa0e5775725aa8cc8fb5dbbdc9cb557891d75e65cca21ec7785b58e174f0",
+            "document_id": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa",
+            "expression": "g.greet",
+            "is_call": true,
+            "line": 4,
+            "name": "greet",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-multi-unit-0rurtxnj/ws/app/src/main.rs",
+            "revision": 1,
+            "start_byte": 99
+          },
+          "resolution_basis": "rust_trait_declaration",
+          "source": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa:0:main",
+          "target": "b90f4efe-b8d7-4627-92a4-e644b6a4819f:48:greet"
+        }
+      ],
+      "edges_between_returned_nodes": 2,
+      "edges_in_examined_scope": 2,
+      "edges_truncated": false,
+      "filesystem_checked": false,
+      "include_ambiguous": false,
+      "index_rev": 1,
+      "invalid_source_calls_excluded": 0,
+      "limitations": [
+        "static candidates only; call order, branch feasibility and runtime dispatch are not proven",
+        "weak components are graph structure, not verified architectural or semantic communities",
+        "unknown targets and incomplete capture prevent absence and exhaustive flow claims",
+        "node limits and edge/work/depth limits can split components; no source bodies are returned"
+      ],
+      "limits": {
+        "depth": 6,
+        "edges": 2000,
+        "nodes": 100,
+        "work": 20000
+      },
+      "nodes": [
+        {
+          "build_context": null,
+          "content_hash": "e3feaa0e5775725aa8cc8fb5dbbdc9cb557891d75e65cca21ec7785b58e174f0",
+          "document_id": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa",
+          "end_byte": 111,
+          "end_line": 5,
+          "id": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa:0:main",
+          "kind": "function_item",
+          "name": "main",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-multi-unit-0rurtxnj/ws/app/src/main.rs",
+          "project": "ws",
+          "qualified_name": "main",
+          "revision": 1,
+          "start_byte": 0,
+          "start_line": 1
+        },
+        {
+          "build_context": null,
+          "content_hash": "46935ea2423d9b0057279062aac61b98c8a179eab3bfd561177e659b2d19f724",
+          "document_id": "b90f4efe-b8d7-4627-92a4-e644b6a4819f",
+          "end_byte": 27,
+          "end_line": 1,
+          "id": "b90f4efe-b8d7-4627-92a4-e644b6a4819f:0:shared",
+          "kind": "function_item",
+          "name": "shared",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-multi-unit-0rurtxnj/ws/core/src/lib.rs",
+          "project": "ws",
+          "qualified_name": "shared",
+          "revision": 1,
+          "start_byte": 0,
+          "start_line": 1
+        },
+        {
+          "build_context": null,
+          "content_hash": "46935ea2423d9b0057279062aac61b98c8a179eab3bfd561177e659b2d19f724",
+          "document_id": "b90f4efe-b8d7-4627-92a4-e644b6a4819f",
+          "end_byte": 70,
+          "end_line": 2,
+          "id": "b90f4efe-b8d7-4627-92a4-e644b6a4819f:48:greet",
+          "kind": "function_signature_item",
+          "name": "greet",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-multi-unit-0rurtxnj/ws/core/src/lib.rs",
+          "project": "ws",
+          "qualified_name": "Greeter::greet",
+          "revision": 1,
+          "start_byte": 48,
+          "start_line": 2
+        }
+      ],
+      "nodes_in_examined_scope": 6,
+      "nodes_truncated": false,
+      "outline_text_budgets_applicable": false,
+      "ownerless_calls_excluded": 0,
+      "parse_errors": [],
+      "parse_errors_total": 0,
+      "path_prefix": null,
+      "project": "ws",
+      "runtime_execution_proven": false,
+      "seed_candidates": [
+        {
+          "build_context": null,
+          "content_hash": "e3feaa0e5775725aa8cc8fb5dbbdc9cb557891d75e65cca21ec7785b58e174f0",
+          "document_id": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa",
+          "end_byte": 111,
+          "end_line": 5,
+          "id": "b6e45d38-e2f1-4644-8ff9-91054bde7eaa:0:main",
+          "kind": "function_item",
+          "name": "main",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-multi-unit-0rurtxnj/ws/app/src/main.rs",
+          "project": "ws",
+          "qualified_name": "main",
+          "revision": 1,
+          "start_byte": 0,
+          "start_line": 1
+        }
+      ],
+      "seed_candidates_total": 1,
+      "seed_direction": "forward",
+      "seeds": [
+        "b6e45d38-e2f1-4644-8ff9-91054bde7eaa:0:main"
+      ],
+      "snapshot_view": "fresh_subset_of_revision_inputs",
+      "stale_documents": [],
+      "stale_documents_total": 0,
+      "status": "graph",
+      "unindexed_documents": [],
+      "unindexed_documents_total": 0,
+      "unknown_calls_examined": 0,
+      "view": "execution",
+      "work": 12,
+      "work_exhausted": false
+    }
+  }
+}
