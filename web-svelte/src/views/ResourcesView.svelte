@@ -105,8 +105,6 @@
           <dd class:danger-text={data.database.wal_bytes >= data.database.wal_warn_bytes}>
             {fmtBytes(data.database.wal_bytes)}{#if data.database.wal_bytes >= data.database.wal_warn_bytes} ⚠{/if}
           </dd>
-          <dt>threads</dt><dd>{data.database.threads > 0 ? data.database.threads : 'по умолчанию (все ядра)'}</dd>
-          <dt>memory_limit</dt><dd>{data.database.memory_limit ?? 'не задан'}</dd>
         </dl>
       </section>
 
@@ -124,10 +122,8 @@
         <dl>
           <dt>RAG_WORKER_THREADS</dt><dd>{data.runtime.worker_threads_env ?? 'не задано (= ядра)'}</dd>
           <dt>RAG_EMBED_CONCURRENCY</dt><dd>{data.embedder.concurrency_limit}</dd>
-          <dt>RAG_DB_THREADS</dt><dd>{data.database.threads > 0 ? data.database.threads : 'не задано'}</dd>
-          <dt>RAG_DB_MEMORY_LIMIT</dt><dd>{data.database.memory_limit ?? 'не задано'}</dd>
         </dl>
-        <p class="hint">Переменные читаются при старте процесса; перезапустите rag-mcp после изменения.</p>
+        <p class="hint">Переменные читаются при старте процесса; перезапустите rag-mcp после изменения. RAG_DB_THREADS/RAG_DB_MEMORY_LIMIT не показываются: движок lin их не применяет.</p>
       </section>
     </div>
   {:else if !error}

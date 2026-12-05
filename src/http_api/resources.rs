@@ -30,8 +30,6 @@ async fn resources(State(st): State<HttpState>) -> impl IntoResponse {
             "bytes": db_bytes,
             "wal_bytes": wal_bytes,
             "wal_warn_bytes": st.config.wal_warn_bytes,
-            "threads": db_threads_setting(),
-            "memory_limit": std::env::var("RAG_DB_MEMORY_LIMIT").ok(),
         },
         "runtime": {
             "version": env!("CARGO_PKG_VERSION"),
@@ -39,13 +37,4 @@ async fn resources(State(st): State<HttpState>) -> impl IntoResponse {
             "worker_threads_env": std::env::var("RAG_WORKER_THREADS").ok(),
         },
     }))
-}
-
-/// DuckDB `threads` PRAGMA value actually applied at open (0 = DuckDB default).
-fn db_threads_setting() -> usize {
-    std::env::var("RAG_DB_THREADS")
-        .ok()
-        .and_then(|value| value.parse::<usize>().ok())
-        .filter(|value| *value > 0)
-        .unwrap_or(0)
 }
