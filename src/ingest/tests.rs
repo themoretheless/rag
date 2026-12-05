@@ -722,3 +722,113 @@ async fn ingest_rejects_active_corpus_mutation_guard_with_busy() {
         .unwrap_err();
     assert!(matches!(err, AppError::Busy(_)), "{err}");
 }
+
+/// Marker the mid-batch failing embedder refuses.
+const POISON_MARKER: &str = "poison-mid-batch-marker";
+
+struct FailOnMarkerEmbedder {
+    inner: MockEmbedder,
+}
+
+#[async_trait]
+impl EmbeddingProvider for FailOnMarkerEmbedder {
+    async fn embed(&self, texts: &[String]) -> crate::error::Result<Vec<Vec<f32>>> {
+        // The grouped batch call fails as a whole when the poisoned document
+        // is inside; the per-document retry then isolates that document.
+        if texts.iter().any(|text| text.contains(POISON_MARKER)) {
+            return Err(AppError::embeddings("injected provider failure"));
+        }
+        self.inner.embed(texts).await
+    }
+
+    fn dimensions(&self) -> usize {
+        self.inner.dimensions()
+    }
+}
+
+#[tokio::test]
+async fn provider_failure_mid_batch_leaves_no_partial_document_state() {
+    let temp = tempfile::tempdir().expect("tempdir");
+    let config = test_config(temp.path().join("batch-atomic.lin"));
+    let store = crate::testkit::open_test_store(&config.db_path).expect("store");
+    let embedder: Arc<dyn EmbeddingProvider> = Arc::new(FailOnMarkerEmbedder {
+        inner: MockEmbedder::new(8),
+    });
+    let service = IngestService::new(&store, &embedder, &config);
+
+    let mut good_first = command("First clean body linking [[Shared target]].");
+    good_first.title = Some("Batch first".into());
+    good_first.uri = Some("wiki://batch-first".into());
+    let poisoned_body = format!("Second body carries the {POISON_MARKER}.");
+    let mut poisoned = command(&poisoned_body);
+    poisoned.title = Some("Batch poisoned".into());
+    poisoned.uri = Some("wiki://batch-poisoned".into());
+    let mut good_last = command("Third clean body linking [[Shared target]].");
+    good_last.title = Some("Batch third".into());
+    good_last.uri = Some("wiki://batch-third".into());
+
+    let results = service
+        .ingest_many(vec![good_first, poisoned, good_last])
+        .await;
+    assert_eq!(results.len(), 3);
+    let first_id = results[0]
+        .as_ref()
+        .expect("first document ingests")
+        .document_id
+        .clone();
+    let error = results[1]
+        .as_ref()
+        .expect_err("poisoned document must fail alone");
+    assert!(error.to_string().contains("injected provider failure"));
+    let last_id = results[2]
+        .as_ref()
+        .expect("last document ingests")
+        .document_id
+        .clone();
+
+    // Provider failure on the middle member of a bounded batch must not leave
+    // a pending/half-committed row behind: no document, no chunks, no node.
+    assert!(
+        store
+            .documents()
+            .find_by_uri("wiki://batch-poisoned")
+            .unwrap()
+            .is_none(),
+        "no document row may survive a failed batch member"
+    );
+    assert!(
+        store
+            .graph()
+            .find_node_by_uri("wiki://batch-poisoned")
+            .unwrap()
+            .is_none(),
+        "no graph node may survive a failed batch member"
+    );
+    let persisted = store.documents().list_documents().unwrap();
+    assert_eq!(persisted.len(), 2, "only the two good documents persist");
+    assert!(
+        persisted
+            .iter()
+            .all(|document| !document.content.contains(POISON_MARKER)),
+        "poisoned content must not appear in any persisted document"
+    );
+
+    // The good neighbours committed fully, each at its own atomic boundary.
+    for (id, uri) in [
+        (first_id, "wiki://batch-first"),
+        (last_id, "wiki://batch-third"),
+    ] {
+        assert!(
+            !store
+                .chunks()
+                .list_chunks_for_document(&id)
+                .unwrap()
+                .is_empty(),
+            "committed document {uri} keeps its chunks"
+        );
+        assert!(
+            store.graph().find_node_by_uri(uri).unwrap().is_some(),
+            "committed document {uri} keeps its graph node"
+        );
+    }
+}
