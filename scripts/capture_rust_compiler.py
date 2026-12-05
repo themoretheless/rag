@@ -114,7 +114,7 @@ class Lsp:
 def byte_to_lsp(text, line, column, encoding):
     if line < 0 or column < 0:
         raise ValueError("negative source position")
-    data = text.splitlines()[line].encode()
+    data = text.split('\n')[line].encode()
     prefix = data[:column].decode()
     if len(prefix.encode()) != column:
         raise ValueError("invalid UTF-8 source column")
@@ -124,7 +124,7 @@ def byte_to_lsp(text, line, column, encoding):
 def lsp_to_byte(text, line, column, encoding):
     if line < 0 or column < 0:
         raise ValueError("negative target position")
-    data = text.splitlines()[line]
+    data = text.split('\n')[line]
     if encoding == "utf-8":
         data.encode()[:column].decode()
         if column > len(data.encode()):
@@ -136,13 +136,15 @@ def lsp_to_byte(text, line, column, encoding):
     return len(raw[:column * 2].decode("utf-16-le").encode())
 
 
-def validate_configuration(configuration, cfg):
+def validate_configuration(configuration, cfg, view="normal"):
     """Reject captured views that this bounded producer cannot reproduce."""
     if not configuration:
         return
     if configuration['target_kind'] != 'lib':
         raise ValueError('compiler capture currently qualifies library targets only')
-    flags = {item for item in cfg if '=' not in item} - {'test', 'miri'}
+    if view not in {'normal', 'tests'}:
+        raise ValueError('unsupported compiler capture view')
+    flags = {item for item in cfg if '=' not in item} - ({'miri'} if view == 'tests' else {'test', 'miri'})
     if set(configuration['flags']) != flags:
         raise ValueError('captured flags disagree with compiler; build/custom cfg unsupported')
     values = {}
@@ -239,6 +241,130 @@ def prepare_excluded_targets(mirror):
     return placeholders
 
 
+def isolated_test_project(mirror, texts, metadata, cfg, sysroot, target):
+    """One root library gets cfg(test); sysroot crates retain their own cfg."""
+    mirror = mirror.resolve()
+    manifest = tomllib.loads(texts['Cargo.toml'])
+    if any(manifest.get(name) for name in ('dependencies', 'dev-dependencies', 'build-dependencies', 'target')):
+        raise ValueError('test capture package dependencies are unsupported')
+    workspace = manifest.get('workspace', {})
+    if workspace.get('members') or workspace.get('dependencies'):
+        raise ValueError('test capture workspace members/dependencies are unsupported')
+    lib = manifest.get('lib', {})
+    if lib.get('proc-macro') or lib.get('harness') is False or lib.get('test') is False:
+        raise ValueError('test capture requires an ordinary library test harness')
+    if any(value not in ('lib', 'rlib') for value in lib.get('crate-type', ['lib'])):
+        raise ValueError('test capture library crate type unsupported')
+    packages = metadata.get('packages', [])
+    if len(packages) != 1 or Path(packages[0]['manifest_path']).resolve() != mirror / 'Cargo.toml':
+        raise ValueError('test capture requires a single root library package')
+    package = packages[0]
+    for build_target in [item for item in package['targets'] if 'custom-build' in item['kind']]:
+        build_path = Path(build_target['src_path']).resolve()
+        if not build_path.is_relative_to(mirror) or build_path.relative_to(mirror).as_posix() not in texts:
+            raise ValueError('test build script escaped captured sources')
+    targets = [item for item in package['targets'] if set(item['kind']) <= {'lib', 'rlib'}]
+    if len(targets) != 1 or targets[0].get('test') is False:
+        raise ValueError('selected library test target unavailable')
+    selected = targets[0]
+    path = Path(selected['src_path']).resolve()
+    if not path.is_relative_to(mirror) or path.relative_to(mirror).as_posix() not in texts:
+        raise ValueError('test library target escaped captured sources')
+    edition = package.get('edition')
+    if edition not in ('2015', '2018', '2021', '2024') or 'test' not in cfg:
+        raise ValueError('test project requires a supported edition and actual test cfg')
+    environment = dict(CARGO_MANIFEST_DIR=str(mirror), CARGO_MANIFEST_PATH=str(mirror / 'Cargo.toml'),
+                       CARGO_PKG_NAME=package['name'], CARGO_PKG_VERSION=package['version'],
+                       CARGO_CRATE_NAME=selected['name'])
+    for key in ('description', 'homepage', 'repository', 'license', 'license_file'):
+        environment['CARGO_PKG_' + key.upper()] = package.get(key) or ''
+    environment['CARGO_PKG_AUTHORS'] = ':'.join(package.get('authors', []))
+    version, _, pre = package['version'].split('+', 1)[0].partition('-')
+    for key, value in zip(('MAJOR', 'MINOR', 'PATCH'), version.split('.')):
+        environment['CARGO_PKG_VERSION_' + key] = value
+    environment['CARGO_PKG_VERSION_PRE'] = pre
+    crate = dict(display_name=selected['name'], root_module=str(path), edition=edition,
+                 deps=[], cfg=sorted(set(cfg)), env=environment, is_workspace_member=True,
+                 source=dict(include_dirs=[str(mirror)], exclude_dirs=[str(mirror / 'target')]))
+    if target:
+        crate['target'] = target
+    return dict(sysroot=str(sysroot), sysroot_src=str(Path(sysroot) / 'lib/rustlib/src/rust/library'), crates=[crate])
+
+
+def rebase_test_settings(settings, mirror, source):
+    """Normalize only logical source paths, never rewrite actual cfg values."""
+    saved = json.loads(json.dumps(settings))
+    def rebase(value):
+        path = Path(value)
+        return str(source / path.relative_to(mirror)) if path.is_relative_to(mirror) else value
+    for project in saved.get('linkedProjects', []):
+        for crate in project.get('crates', []):
+            crate['root_module'] = rebase(crate['root_module'])
+            for key in ('include_dirs', 'exclude_dirs'):
+                crate['source'][key] = [rebase(path) for path in crate['source'][key]]
+            for key in ('CARGO_MANIFEST_DIR', 'CARGO_MANIFEST_PATH'):
+                crate['env'][key] = rebase(crate['env'][key])
+    return saved
+
+
+def capture_test_configuration(mirror, before, options, env, args):
+    manifest = tomllib.loads(before['texts']['Cargo.toml'])
+    build = manifest.get('package', {}).get('build')
+    script_enabled = build is not False and (isinstance(build, str) or 'build.rs' in before['texts'])
+    require_build_scripts_opt_in({'build.rs'} if script_enabled else set(), args.allow_build_scripts)
+    placeholders = prepare_excluded_targets(mirror)
+    metadata = json.loads(subprocess.check_output(
+        ['cargo', 'metadata', '--offline', '--no-deps', '--format-version=1'], cwd=mirror,
+        env=env, timeout=args.prepare_timeout))
+    # Validate the model before compilation can run any package's build script.
+    sysroot = subprocess.check_output(['rustup', 'run', args.toolchain, 'rustc', '--print', 'sysroot'],
+                                     env=env, text=True, timeout=30).strip()
+    project = isolated_test_project(mirror, before['texts'], metadata, ['test'], sysroot,
+                                    options[options.index('--target') + 1] if '--target' in options else None)
+    if not Path(project['sysroot_src']).is_dir():
+        raise ValueError('isolated test capture requires rust-src for the selected toolchain')
+    root = metadata['packages'][0]
+    # Cargo applies trailing rustc arguments only to the selected lib test unit.
+    # --profile test already supplies --test; adding it again is an error.
+    query = ['cargo', 'rustc', '--offline', '--lib', '--profile', 'test', '--message-format=json', *options, '--', '--print', 'cfg']
+    compile_command = ['cargo', 'test', '--offline', '--lib', '--no-run', '--message-format=json', *options]
+    compile_env = dict(env, CARGO_TARGET_DIR=str(mirror / 'target'), CARGO_BUILD_JOBS='1')
+    queried = run_build_check(query, mirror, compile_env, args.prepare_timeout)
+    if queried.returncode:
+        raise ValueError('selected test cfg query failed: ' + queried.stderr[-4000:])
+    cfg = []
+    for line in queried.stdout.splitlines():
+        if not line or line.startswith('{'):
+            continue
+        key, separator, value = line.partition('=')
+        if not key.isidentifier() or (separator and not isinstance(json.loads(value), str)):
+            raise ValueError('unexpected selected test cfg output')
+        cfg.append(line)
+    if 'test' not in cfg:
+        raise ValueError('selected Cargo test cfg probe did not activate test')
+    compiled = run_build_check(compile_command, mirror, compile_env, args.prepare_timeout)
+    if compiled.returncode:
+        raise ValueError('selected library test compilation failed: ' + compiled.stderr[-4000:])
+    messages = [json.loads(line) for line in compiled.stdout.splitlines() if line.startswith('{')]
+    unit = [message for message in messages if message.get('reason') == 'compiler-artifact'
+            and message.get('package_id') == root['id'] and message.get('profile', {}).get('test') is True
+            and set(message.get('target', {}).get('kind', [])) <= {'lib', 'rlib'}]
+    if len(unit) != 1 or not unit[0].get('executable'):
+        raise ValueError('actual selected library test unit was not compiled')
+    script_outputs = [message for message in messages if message.get('reason') == 'build-script-executed'
+                      and message.get('package_id') == root['id']]
+    emitted = checked_build_cfgs(messages, root['id']) if script_outputs else []
+    for value in emitted:
+        if value not in cfg:
+            raise ValueError('build-script cfg disagrees with selected test compiler query')
+    project['crates'][0]['cfg'] = sorted(set(cfg))
+    evidence = dict(command=compile_command, cfg_query_command=query, root_only_cfg=True,
+                    root_package=dict(name=root['name'], version=root['version'], manifest='Cargo.toml'),
+                    cfgs=emitted, selected_test_unit_compiled=True, tests_executed=False,
+                    excluded_target_placeholders=placeholders)
+    return cfg, project, evidence
+
+
 def main():
     started = time.monotonic()
     parser = argparse.ArgumentParser(description=__doc__)
@@ -247,6 +373,7 @@ def main():
     parser.add_argument("--prepare-binary", type=Path, required=True)
     parser.add_argument("--rust-analyzer", type=Path, required=True)
     parser.add_argument("--toolchain", default="stable")
+    parser.add_argument("--view", choices=("normal", "tests"), default="normal", help="selected library compilation view")
     parser.add_argument("--timeout", type=float, default=180)
     parser.add_argument("--prepare-timeout", type=float, default=60, help="deadline for each native source preparation")
     parser.add_argument("--syntax-cache", type=int, default=128, choices=(128, 256, 512, 1024), help="rust-analyzer syntax-tree LRU capacity")
@@ -257,7 +384,7 @@ def main():
     if args.output.exists() or not str(args.output).endswith(".rust-semantics.json"):
         raise ValueError("output must be a new .rust-semantics.json file")
     executable = args.rust_analyzer.resolve()
-    prepare = [str(args.prepare_binary.resolve()), "prepare", str(args.root.resolve())]
+    prepare = [str(args.prepare_binary.resolve()), "prepare-tests" if args.view == "tests" else "prepare", str(args.root.resolve())]
     prepare_started = time.monotonic()
     before = json.loads(subprocess.check_output(prepare, timeout=args.prepare_timeout))
     prepare_seconds = time.monotonic() - prepare_started
@@ -265,6 +392,7 @@ def main():
            ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER", "CARGO_BUILD_TARGET", "CARGO_TARGET_DIR")}
     env["RUSTUP_TOOLCHAIN"] = args.toolchain
     env["CARGO_NET_OFFLINE"] = "true"
+    env["CARGO_BUILD_JOBS"] = "1"
     version = subprocess.check_output([str(executable), "--version"], env=env, text=True, timeout=10).strip()
     options = before["cargo_options"]
     features = options[options.index("--features") + 1].split(",") if "--features" in options else []
@@ -290,7 +418,15 @@ def main():
         # accept metadata assertions alone. Execute only in the disposable mirror.
         custom = set(configuration.get("flags", [])) - {x for x in cfg if '=' not in x} if configuration else set()
         effective_cfg = list(cfg)
-        if custom:
+        if args.view == 'tests':
+            if before.get('view') != 'tests':
+                raise ValueError('native prepare did not select the requested test view')
+            test_started = time.monotonic()
+            effective_cfg, project, build_evidence = capture_test_configuration(mirror, before, options, env, args)
+            build_seconds = time.monotonic() - test_started
+            settings['cargo']['cfgs'] = []
+            settings['linkedProjects'] = [project]
+        elif custom:
             require_build_scripts_opt_in(custom, args.allow_build_scripts)
             build_started = time.monotonic()
             placeholders = prepare_excluded_targets(mirror)
@@ -313,8 +449,9 @@ def main():
                                   root_package=dict(name=root_package["name"], version=root_package["version"], manifest="Cargo.toml"),
                                   cfgs=emitted, excluded_target_placeholders=placeholders)
             build_seconds = time.monotonic() - build_started
-        validate_configuration(configuration, effective_cfg)
-        cargo['cfgs'] += sorted(set(effective_cfg) - set(cfg))
+        validate_configuration(configuration, effective_cfg, view=args.view)
+        if args.view == 'normal':
+            cargo['cfgs'] += sorted(set(effective_cfg) - set(cfg))
         with args.output.with_suffix(".stderr.log").open("xb") as log:
             initialization_started = time.monotonic()
             lsp = Lsp(executable, mirror, settings, log, args.timeout, env)
@@ -376,8 +513,11 @@ def main():
     artifact = dict(kind="rag.rust.compiler.v1", root=before["root"], provider="rust-analyzer", provider_version=version,
                     provider_sha256=hashlib.sha256(executable.read_bytes()).hexdigest(), files=before["files"],
                     cargo_options=options, configuration=configuration, sites=sites,
-                    capture=dict(position_encoding=encoding, workspace_health=health, settings=settings,
+                    capture=dict(position_encoding=encoding, workspace_health=health,
+                                 settings=rebase_test_settings(settings, mirror, Path(before["root"])) if args.view == "tests" else settings,
                                  toolchain=args.toolchain, compiler_cfg=cfg, build_script=build_evidence, source_mirror=True, external_dependencies_complete=False))
+    if args.view == "tests":
+        artifact["view"] = "tests"
     with args.output.open("x") as output:
         json.dump(artifact, output, indent=2)
         output.write("\n")

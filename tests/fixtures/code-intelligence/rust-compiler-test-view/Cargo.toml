@@ -1,0 +1,10 @@
+[package]
+name = "compiler_test_view_fixture"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[features]
+default = ["fast"]
+fast = []

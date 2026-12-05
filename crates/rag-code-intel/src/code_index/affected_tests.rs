@@ -22,6 +22,8 @@ pub struct AffectedTestsQuery {
     pub relations: Option<PathRelations>,
     /// Include captured PHP test-host/base/trait availability dependencies (default true), separately from call mode.
     pub include_host_dependencies: Option<bool>,
+    /// Include admitted source-pinned per-test LLVM observations (default true).
+    pub include_runtime_coverage: Option<bool>,
 }
 pub(super) fn query(snapshot: &CodeSnapshot, q: &AffectedTestsQuery) -> Result<Value> {
     if q.symbols.is_empty() || q.symbols.len() > 1000 || q.symbols.iter().any(|s| s.is_empty()) {
@@ -71,6 +73,18 @@ pub(super) fn query(snapshot: &CodeSnapshot, q: &AffectedTestsQuery) -> Result<V
         result["status"] = "ambiguous_seeds".into();
     } else if unavailable {
         result["status"] = "seed_unavailable".into();
+    }
+    if q.include_runtime_coverage.unwrap_or(true) && !ambiguous && !unavailable {
+        let ids = selected.iter().map(|s| s.id.clone()).collect::<Vec<_>>();
+        let coverage = runtime_coverage::query(
+            snapshot,
+            &ids,
+            q.project.as_deref(),
+            q.limit.unwrap_or(100).clamp(1, 500),
+            q.max_work.unwrap_or(50000).clamp(1, 200000),
+        );
+        result["runtime_coverage_measured"] = coverage["available"].clone();
+        result["runtime_coverage"] = coverage;
     }
     Ok(result)
 }
@@ -442,7 +456,8 @@ pub(super) fn selection(
         "unresolved_reference_sites":unresolved,"ambiguous_reference_sites":ambiguous,"ambiguous_candidates_included":true,
         "stale_documents":snapshot.stale_documents.iter().take(50).collect::<Vec<_>>(),"stale_documents_total":snapshot.stale_documents.len(),"unindexed_documents":snapshot.unindexed_documents.iter().take(50).collect::<Vec<_>>(),"unindexed_documents_total":snapshot.unindexed_documents.len(),"parse_errors":snapshot.parse_errors.iter().take(50).collect::<Vec<_>>(),"parse_errors_total":snapshot.parse_errors.len(),
         "binding_diagnostics":snapshot.binding_diagnostics.iter().take(50).collect::<Vec<_>>(),"binding_diagnostics_total":snapshot.binding_diagnostics.len(),"rust_build_contexts":snapshot.rust_build_contexts.iter().take(50).collect::<Vec<_>>(),"rust_build_contexts_total":snapshot.rust_build_contexts.len(),
-        "limitations":["static relationships only; generated/dynamic/unsupported tests may be absent","unknown cfg stays uncertain; explicit features/target retain captured scope","test executors and build success are not verified by this query","Rust commands use substring filters; custom harness commands are unfiltered","no historical command is safe to run against a different source state"]});
+        "limitations":["static witness paths; admitted runtime line observations are reported separately; generated/dynamic/unsupported tests may be absent","unknown cfg stays uncertain; explicit features/target retain captured scope","test executors and build success are not verified by this query","Rust commands use substring filters; custom harness commands are unfiltered","no historical command is safe to run against a different source state"]});
+    report["rust_compiler"] = snapshot.rust_compiler.clone();
     report["host_dependency_traversal"] = host_walk.diagnostics;
     report["host_invocation_match_work"] = host_match_work.into();
     report["direct_test_host_matches"] = direct_host_matches.into();

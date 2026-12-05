@@ -19,7 +19,10 @@ The explicit client reads Rust sources and Cargo/configuration inputs, parses
 request occurrences with the native AST adapter, and captures definitions through
 LSP in a disposable source mirror. LSP build scripts and procedural macros remain
 disabled; Cargo is offline. When captured flags include custom cfg, an explicit
-`cargo check --lib --message-format=json` runs in the disposable mirror first.
+`cargo check --lib --message-format=json` runs in the disposable mirror first,
+only with explicit `--allow-build-scripts`. Captures without this opt-in reject
+custom flags before executing the build script. The benchmark CLI accepts and
+forwards the same opt-in; it never grants it implicitly.
 Only root-package boolean `build-script-executed.cfgs` augment the compiler cfg;
 custom cfg values and environment/link/generated-file effects are rejected; the exact
 captured flags/values must still match. The snapshot records that evidence and
@@ -39,7 +42,7 @@ Artifact roots and query paths use canonical absolute source paths.
 - All captured inputs must exist once, in the same project and root, with exact
   content hashes. Newly indexed source/configuration inputs invalidate capture.
 - Root manifest configuration and Cargo command options must agree. Overlapping
-  artifact roots in a project are rejected rather than resolved by iteration order.
+  artifact roots in a project are rejected within the same view rather than resolved by iteration order.
 - A local LSP definition must match exactly one existing symbol name anchor in the
   captured source. Definitions are never fabricated. UTF-16 LSP positions are
   converted to UTF-8 byte columns before admission.
@@ -50,7 +53,7 @@ Artifact roots and query paths use canonical absolute source paths.
   contributes no compiler edges. A content-identical restoration can readmit it.
 - Limits: 4096 inputs/32 MiB capture, 20000 occurrences, 8 MiB artifact, 16
   definitions per site, 128 artifacts; duplicate occurrences and unsafe paths
-  are rejected. Tests view explicitly reports compiler backend unavailable.
+  are rejected. Artifacts are admitted only into their selected normal/tests view.
 
 ## Limits
 
@@ -140,3 +143,93 @@ external competing jobs and dispersion keep performance qualification open.
 Build-script evidence persists stable root package name/version/manifest identity;
 Cargo IDs containing random temporary mirror paths are used only for matching
 actual output, not retained as volatile snapshot provenance.
+
+
+For a reviewed library such as the pinned Ryu fixture that needs build-script
+boolean cfg, add `--allow-build-scripts` to the capture command above. For a full
+paired capture run, pass that same flag explicitly:
+
+```sh
+python3 scripts/bench_rust_compiler_capture.py --sources /absolute/fixtures \
+  --output /absolute/new-capture-run --prepare /absolute/rag-rust-compiler \
+  --rust-analyzer /absolute/toolchain/bin/rust-analyzer --toolchain stable \
+  --allow-build-scripts
+```
+
+Rust source positions use LF line boundaries, including CRLF source files.
+Unicode line separators inside Rust literals remain part of the same source
+line and retain exact UTF-8/UTF-16 column conversion.
+
+
+## Reproducing and auditing final controls
+
+The current reusable driver replaces manual edits to historical qualification
+scripts. It captures twice, checks exact source/configuration/definition parity
+against the timed reference, requires byte-identical artifacts and runs the real
+native/MCP quality scenario:
+
+```sh
+python3 scripts/qualify_rust_compiler_determinism.py \
+  --source /absolute/fixtures/ryu --output /absolute/new-run/determinism \
+  --reference /absolute/paired-run/ryu-0-w16.rust-semantics.json \
+  --prepare /absolute/rag-rust-compiler --rust-analyzer /absolute/rust-analyzer \
+  --binary /absolute/rag-mcp --native /absolute/code_quality_capture \
+  --oracle /absolute/ryu-oracle.json --toolchain stable --allow-build-scripts \
+  --request-window 16 --syntax-cache 512
+```
+
+`qualify_real_rust_compiler.py` retains `ast-parity.json` and
+`compiler-parity.json` with the actual per-site MCP candidates. Before creating
+its output directory, the report builder verifies both actual control artifact
+hashes and bytes, their definition/input identity against the timed cohort,
+source/runtime identities, recomputed native scores, compiler admission and
+per-site MCP/native equality. A success boolean in `checks.json` or `summary.json`
+is not sufficient evidence. Historical reports and archives remain unchanged;
+legacy controls without raw parity rows require a new qualification run before
+passing this stricter audit.
+
+
+Newly generated reports describe the observed `status.versions.index_format`
+from all quality/control runs and the recorded `host.json` values. Conflicting
+or missing index-format evidence is rejected. Generation time is labelled UTC;
+no previous report's date, format92 or M4 Max host is substituted as current
+measurement context. `baseline-versions.json` is explicitly historical reference
+metadata, while current runtime identity comes from the actual quality hashes.
+
+
+## Isolated compiler test view (format95)
+
+Format95 adds optional artifact `view`: `normal` (the default for legacy artifacts)
+or `tests`. `prepare ROOT` preserves normal preparation; `prepare-tests ROOT`
+prepares the selected library with cfg(test). Capture it explicitly:
+
+```sh
+python3 scripts/capture_rust_compiler.py /absolute/crate /absolute/tests.rust-semantics.json \
+  --view tests --prepare-binary /absolute/rag-rust-compiler \
+  --rust-analyzer /absolute/toolchain/bin/rust-analyzer --toolchain stable
+```
+
+This bounded test view accepts one ordinary root library without package, dev or
+build dependencies, workspace members, proc macros or custom test harnesses.
+Cargo's actual root `rustc --lib --profile test -- --print cfg` supplies cfg(test)
+and the selected feature closure. `cargo test --lib --no-run` verifies compilation;
+capture never executes tests. A root build script always requires explicit
+`--allow-build-scripts`, including when no custom cfg flag is requested. Existing
+bounded execution and build-script effect restrictions apply.
+
+The provider uses a rust-project JSON model with cfg(test) on the selected root
+crate only, normal sysroot configuration, and no global `cargo.cfgs` test flag.
+Unsupported scopes fail closed. Normal captures and their Cargo provider model
+remain available independently. Normal and test artifacts may share a root;
+overlap rejection applies within each view. Stale inputs exclude the matching
+snapshot in both views. `affected_tests.rust_compiler` exposes test-view admission;
+`index_status.capabilities.rust_compiler` describes the normal view.
+
+The [2026-12-05 compiler qualification](../qualification/code-intelligence-gap-close-2026-12-05/compiler/README.md)
+records actual format95 binaries and paired normal/test captures. Ten lifecycle
+checks verify AST-unresolved receiver recovery, test-only admission, compiler
+witness provenance, paired-root isolation, warm no-op, stale exclusion and
+restoration through real stdio MCP. An independent copy executes one Rust unit
+test successfully. This is a functional fixture qualification, not a new real
+repository accuracy cohort or performance claim. The earlier unavailable-tests
+boundary is superseded only for this explicitly bounded opt-in scope.

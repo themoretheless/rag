@@ -209,6 +209,14 @@ impl Git {
         entries: BTreeMap<String, Entry>,
         identity: Value,
     ) -> Result<Capture> {
+        self.capture_objects(entries, identity, true)
+    }
+    fn capture_objects(
+        &mut self,
+        entries: BTreeMap<String, Entry>,
+        identity: Value,
+        count_files: bool,
+    ) -> Result<Capture> {
         let mut result = Capture {
             identity,
             entries,
@@ -227,11 +235,13 @@ impl Git {
                 result.unavailable.push(serde_json::json!({"path":path,"reason":"non_regular_git_input","mode":entry.mode}));
                 continue;
             }
-            self.files += 1;
-            if self.files > self.max_files {
-                return Err(AppError::config(
-                    "Git source-file budget exceeded; no partial graph published",
-                ));
+            if count_files {
+                self.files += 1;
+                if self.files > self.max_files {
+                    return Err(AppError::config(
+                        "Git source-file budget exceeded; no partial graph published",
+                    ));
+                }
             }
             selected.push((path.clone(), entry.clone()));
         }
@@ -384,9 +394,12 @@ impl Git {
             result.missing.push(path);
         }
         if !virtual_entries.is_empty() {
-            let virtual_capture = self.objects(
+            // The working inventory already charged these paths. Reading their
+            // index blobs charges source bytes, but must not charge files twice.
+            let virtual_capture = self.capture_objects(
                 virtual_entries,
                 json!({"kind":"absent_skip_worktree_projection"}),
+                false,
             )?;
             for (path, mut source) in virtual_capture.sources {
                 source.evidence["working_projection"] = "absent_skip_worktree_index_blob".into();

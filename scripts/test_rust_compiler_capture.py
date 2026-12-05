@@ -5,7 +5,7 @@ from pathlib import Path
 from capture_rust_compiler import (
     byte_to_lsp, lsp_to_byte, validate_configuration, Lsp,
     prepare_excluded_targets, checked_build_cfgs, populate_mirror,
-    require_build_scripts_opt_in,
+    require_build_scripts_opt_in, isolated_test_project, rebase_test_settings,
 )
 
 
@@ -17,6 +17,23 @@ class Coordinates(unittest.TestCase):
             position = byte_to_lsp(text, 0, byte_column, encoding)
             self.assertEqual(lsp_to_byte(text, 0, position, encoding), byte_column)
         self.assertNotEqual(byte_to_lsp(text, 0, byte_column, 'utf-16'), byte_column)
+
+    def test_unicode_line_separators_inside_rust_string_keep_lf_coordinates(self):
+        text = 'pub fn target() {}\npub fn run() { let _s = "a\u2028b\u2029c\x85d"; target(); }\n'
+        source_line = text.split('\n')[1]
+        column = source_line.encode().index(b'target();')
+        for encoding in ('utf-8', 'utf-16'):
+            position = byte_to_lsp(text, 1, column, encoding)
+            expected = column if encoding == 'utf-8' else len(source_line.encode()[:column].decode().encode('utf-16-le')) // 2
+            self.assertEqual(position, expected)
+            self.assertEqual(lsp_to_byte(text, 1, position, encoding), column)
+
+    def test_crlf_preserves_identifier_positions(self):
+        text = 'pub fn target() {}\r\npub fn run() { target(); }\r\n'
+        column = text.split('\n')[1].index('target();')
+        for encoding in ('utf-8', 'utf-16'):
+            self.assertEqual(byte_to_lsp(text, 1, column, encoding), column)
+            self.assertEqual(lsp_to_byte(text, 1, column, encoding), column)
 
     def test_refuses_split_codepoints(self):
         with self.assertRaises(UnicodeDecodeError):
@@ -140,6 +157,52 @@ class MirrorSafety(unittest.TestCase):
         require_build_scripts_opt_in({'check_cfg'}, True)
         with self.assertRaises(ValueError):
             require_build_scripts_opt_in({'check_cfg'}, False)
+
+
+class TestViewIsolation(unittest.TestCase):
+    def fixture(self, root):
+        root = root.resolve()
+        (root / 'src').mkdir()
+        texts = {'Cargo.toml': '[package]\nname="app"\nversion="0.1.0"\n', 'src/lib.rs': 'pub fn f() {}\n'}
+        for path, text in texts.items():
+            (root / path).write_text(text)
+        metadata = dict(packages=[dict(id='root', name='app', version='0.1.0', edition='2021',
+            manifest_path=str(root / 'Cargo.toml'), targets=[dict(kind=['lib'], crate_types=['lib'], test=True,
+            name='app', src_path=str(root / 'src/lib.rs'))])])
+        return root, texts, metadata
+
+    def test_test_cfg_is_only_on_selected_root_and_paths_rebase(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root, texts, metadata = self.fixture(Path(temporary))
+            project = isolated_test_project(root, texts, metadata, ['unix', 'test', 'feature="fast"'], '/toolchain', 'host-triple')
+            self.assertEqual(len(project['crates']), 1)
+            self.assertIn('test', project['crates'][0]['cfg'])
+            self.assertEqual(project['crates'][0]['deps'], [])
+            self.assertNotIn('cfg', {k: v for k, v in project.items() if k != 'crates'})
+            settings = dict(cargo=dict(cfgs=[]), linkedProjects=[project])
+            saved = rebase_test_settings(settings, root, Path('/captured/source'))
+            self.assertEqual(settings['cargo']['cfgs'], [])
+            self.assertEqual(saved['linkedProjects'][0]['crates'][0]['root_module'], '/captured/source/src/lib.rs')
+            self.assertEqual(saved['linkedProjects'][0]['sysroot'], '/toolchain')
+            self.assertIn('feature="fast"', saved['linkedProjects'][0]['crates'][0]['cfg'])
+
+    def test_dependencies_and_outside_target_are_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root, texts, metadata = self.fixture(Path(temporary))
+            outside = dict(metadata, packages=[dict(metadata['packages'][0], targets=[dict(kind=['lib'], crate_types=['lib'], test=True,
+                name='app', src_path=str(root.parent / 'outside.rs'))])])
+            for unsupported in (dict(texts, **{'Cargo.toml': texts['Cargo.toml'] + '[dependencies]\nother="1"\n'}),
+                                dict(texts, **{'Cargo.toml': texts['Cargo.toml'] + '[workspace]\nmembers=["other"]\n'})):
+                with self.assertRaises(ValueError):
+                    isolated_test_project(root, unsupported, metadata, ['test'], '/toolchain', None)
+            with self.assertRaises(ValueError):
+                isolated_test_project(root, texts, outside, ['test'], '/toolchain', None)
+
+    def test_tests_configuration_keeps_test_flag(self):
+        view = dict(target_kind='lib', flags=['unix', 'test'], values={})
+        validate_configuration(view, ['unix', 'test'], view='tests')
+        with self.assertRaises(ValueError):
+            validate_configuration(view, ['unix'], view='tests')
 
 
 if __name__ == '__main__':

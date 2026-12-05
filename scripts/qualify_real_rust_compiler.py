@@ -81,6 +81,11 @@ def main():
                     admitted=status['capabilities']['rust_compiler']['artifacts']
                     assert len(admitted)==1 and admitted[0]['status']=='applied' and admitted[0]['accepted_sites']>0,admitted
             for key,expected in expected_by_site.items():assert sorted(observed[key])==expected,(mode,key,expected,observed[key])
+            # Retain actual MCP candidates so the report auditor can recheck
+            # parity, rather than trusting the summary's success boolean.
+            parity=[dict(path=key[0],line=key[1],column=key[2],candidates=sorted(observed[key]))
+                    for key in sorted(expected_by_site)]
+            (args.output/(mode+'-parity.json')).write_text(json.dumps(parity,indent=2)+'\n')
             (args.output/(mode+'-scored.json')).write_text(json.dumps(scored,indent=2)+'\n')
             report=dict(mode=mode,metrics=scored['metrics'],metrics_by_syntax=scored['metrics_by_syntax'],parity_sites=len(expected_by_site),
                         native_mcp_parity=True,indexed=indexed,status=status,requests=requests)

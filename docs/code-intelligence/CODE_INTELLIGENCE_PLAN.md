@@ -62,6 +62,25 @@ entrypoints or partial implementations do not by themselves qualify them:
 Each milestone needs implementation-specific runtime evidence and comparative
 tasks before completion; none is closed by the narrow receiver milestones below.
 
+
+## Gap-close tracker — 2026-12-05
+
+Completion means connected runtime behavior, native/real-MCP/HTTP/UI evidence,
+current workspace checks, and no unsupported quality/performance promotion.
+Historical checkpoints below describe their own frozen inputs, not current HEAD.
+
+- [x] S-01 / G-01 — Compiler capture coordinates, build-script opt-in propagation, reproducible final controls and report re-audit; actual Cargo/RA/native/MCP integration.
+- [x] S-02 / G-02 — Source-backed bounded execution and structural subsystem maps; project/stale/ambiguity/work guards and native/MCP evidence.
+- [x] S-03 / G-03 — Explicit native per-test LLVM collector, admitted source/config-pinned coverage selection and stale/missing fallback through affected_tests; actual instrumented Rust tests and MCP evidence.
+- [x] S-04 / G-04 — Dedicated code graph/source/impact/path HTTP endpoints and navigable visual explorer; auth, UI tests, production build and rendered workflow.
+- [x] S-05 / G-05 — Sparse Git capture counts each projected source once; before-fix regression, exact boundary and overflow guards.
+- [x] S-06 — Final current-source workspace/Clippy/Python/frontend checks and repeated end-to-end gap audit.
+- [x] S-07 — MCP callers/callees now honor exact project scoping (CodeQuery.project scopes the snapshot read); multi-unit Cargo workspace qualification with cross-unit module_path resolution, foreign-wing exclusion and dyn-dispatch honesty: [multi-unit maps](../qualification/code-intelligence-gap-close-2026-12-05/multi-unit-maps/README.md).
+- [ ] G-06 — Controlled equivalent-work change/RSS and compiler/peer performance qualification; requires admitted quiet-host controls, never the historical busy-host medians.
+- [ ] G-07 — Broader independently labelled Rust configuration/corpus acceptance, preserving the original1183labels and18inactive positive sites; do not turn same-provider correspondence into independent compiler truth.
+
+Current checkpoint evidence: [gap-close report](../qualification/code-intelligence-gap-close-2026-12-05/README.md) and its 2026-12-06 final re-gate section. Workspace 1883 passed, 0 failed, 4 ignored; frontend 273 passed; strict workspace/all-target and UI no-default Clippy, 14 Python script suites, 3 retrieval gates and `rustfmt --check` over every changed Rust file passed. G-06/G-07 remain open; no whole-plan completion.
+
 ## Status
 
 2026-11-29 compiler check_cfg follow-up: Ryu now verifies actual root-package

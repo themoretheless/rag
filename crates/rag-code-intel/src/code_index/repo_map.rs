@@ -1,6 +1,16 @@
 //! Bounded deterministic file-graph ranking and a fair, compact source map.
 use super::*;
 use std::collections::{BTreeMap, BTreeSet};
+mod graph;
+
+#[derive(Debug, Default, Clone, Copy, serde::Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum RepoMapView {
+    #[default]
+    Outline,
+    Execution,
+    Subsystems,
+}
 
 /// Repository-map selection and explicit payload budgets.
 #[derive(Debug, Default, serde::Deserialize, schemars::JsonSchema)]
@@ -13,9 +23,17 @@ pub struct RepoMapQuery {
     pub path_prefix: Option<String>,
     /// Optional map-text token estimate budget (1..8192). JSON metadata is outside it.
     pub budget_tokens: Option<usize>,
+    /// outline (default), captured static execution graph, or structural components.
+    pub view: Option<RepoMapView>,
+    /// Execution seed traversal depth, 1..20 (default 6); not a runtime trace.
+    pub max_depth: Option<usize>,
+    /// Shared graph inspection/traversal budget, 1..200000 (default 20000).
+    pub max_work: Option<usize>,
+    /// Retain explicitly labelled uncertain call alternatives (default false).
+    pub include_ambiguous: Option<bool>,
 }
 impl RepoMapQuery {
-    fn includes(&self, snapshot: &CodeSnapshot, document_id: &str, path: &str) -> bool {
+    pub(super) fn includes(&self, snapshot: &CodeSnapshot, document_id: &str, path: &str) -> bool {
         self.project.as_deref().is_none_or(|project| {
             snapshot
                 .document_scopes
@@ -30,6 +48,9 @@ impl RepoMapQuery {
 impl CodeSnapshot {
     /// Map the fresh, explicitly selected project/path graph and its coverage.
     pub fn repo_map(&self, q: &RepoMapQuery) -> serde_json::Value {
+        if !matches!(q.view.unwrap_or_default(), RepoMapView::Outline) {
+            return graph::query(self, q);
+        }
         let selected: Vec<_> = self
             .symbols
             .iter()

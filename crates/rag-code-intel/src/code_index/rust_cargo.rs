@@ -19,6 +19,8 @@ pub(super) fn configure_reexports(
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub(super) struct Manifest {
     valid: bool,
+    #[serde(default)]
+    compiler_test_scope: bool,
     workspace_root: bool,
     package: Option<String>,
     targets: Vec<Target>,
@@ -117,6 +119,71 @@ fn dependencies(table: Option<&toml_edit::Item>, dev: bool) -> BTreeMap<String, 
         })
         .collect()
 }
+fn compiler_test_manifest_supported(parsed: &toml_edit::DocumentMut) -> bool {
+    let has_entries = |item: Option<&toml_edit::Item>| {
+        item.is_some_and(|item| item.as_table_like().is_none_or(|table| !table.is_empty()))
+    };
+    if [
+        "dependencies",
+        "dev-dependencies",
+        "build-dependencies",
+        "target",
+    ]
+    .iter()
+    .any(|key| has_entries(parsed.get(key)))
+        || has_entries(
+            parsed
+                .get("workspace")
+                .and_then(|workspace| workspace.get("dependencies")),
+        )
+        || parsed
+            .get("workspace")
+            .and_then(|workspace| workspace.get("members"))
+            .is_some_and(|members| members.as_array().is_none_or(|members| !members.is_empty()))
+    {
+        return false;
+    }
+    let lib = parsed.get("lib");
+    if lib
+        .and_then(|lib| lib.get("proc-macro"))
+        .and_then(toml_edit::Item::as_bool)
+        == Some(true)
+        || ["harness", "test"].iter().any(|key| {
+            lib.and_then(|lib| lib.get(key))
+                .and_then(toml_edit::Item::as_bool)
+                == Some(false)
+        })
+    {
+        return false;
+    }
+    if let Some(path) = lib
+        .and_then(|lib| lib.get("path"))
+        .and_then(toml_edit::Item::as_str)
+    {
+        if path.contains('\\')
+            || !Path::new(path)
+                .components()
+                .all(|part| matches!(part, Component::Normal(_) | Component::CurDir))
+        {
+            return false;
+        }
+    }
+    lib.and_then(|lib| lib.get("crate-type"))
+        .is_none_or(|types| {
+            types.as_array().is_some_and(|types| {
+                types
+                    .iter()
+                    .all(|value| matches!(value.as_str(), Some("lib" | "rlib")))
+            })
+        })
+}
+
+pub(super) fn compiler_test_capture_supported(doc: &IndexedDocument) -> bool {
+    doc.cargo.as_ref().is_some_and(|manifest| {
+        manifest.valid && manifest.package.is_some() && manifest.compiler_test_scope
+    })
+}
+
 pub(super) fn parse_manifest(source: &str, out: &mut IndexedDocument) {
     let Ok(parsed) = source.parse::<toml_edit::DocumentMut>() else {
         out.cargo = Some(Manifest::default());
@@ -136,6 +203,7 @@ pub(super) fn parse_manifest(source: &str, out: &mut IndexedDocument) {
     };
     let mut result = Manifest {
         valid: package.is_none() || name.is_some(),
+        compiler_test_scope: compiler_test_manifest_supported(&parsed),
         workspace_root: parsed.get("workspace").is_some(),
         package: name.map(str::to_string),
         autolib: flag("autolib"),

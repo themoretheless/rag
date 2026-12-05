@@ -23,9 +23,19 @@ pub struct Site {
     pub definitions: Vec<Definition>,
     pub state: String,
 }
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CaptureView {
+    #[default]
+    Normal,
+    Tests,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Artifact {
+    #[serde(default)]
+    pub view: CaptureView,
     pub kind: String,
     pub root: String,
     pub provider: String,
@@ -119,6 +129,10 @@ pub(super) fn anchors(root: Node, symbols: &[Symbol]) -> HashMap<usize, [usize; 
 
 /// Explicit client-side capture preparation; unlike graph queries this reads files.
 pub fn prepare(root: &Path) -> Result<Value> {
+    prepare_for_view(root, CaptureView::Normal)
+}
+
+pub fn prepare_for_view(root: &Path, view: CaptureView) -> Result<Value> {
     let root = root.canonicalize()?;
     let mut todo = vec![root.clone()];
     let mut texts = BTreeMap::new();
@@ -170,11 +184,30 @@ pub fn prepare(root: &Path) -> Result<Value> {
     let manifest = docs
         .get("Cargo.toml")
         .ok_or_else(|| AppError::config("capture requires root Cargo.toml"))?;
-    let (options, configuration) = match rust_cargo::build_input(manifest) {
+    let (options, mut configuration) = match rust_cargo::build_input(manifest) {
         Some(Ok(input)) => (input.command_options(), serde_json::to_value(input)?),
         Some(Err(_)) => return Err(AppError::config("invalid captured Rust configuration")),
         None => (vec![], Value::Null),
     };
+    if view == CaptureView::Tests {
+        if files
+            .keys()
+            .filter(|path| has_file_name(path, "Cargo.toml"))
+            .count()
+            != 1
+            || !rust_cargo::compiler_test_capture_supported(manifest)
+            || configuration.get("target_kind").and_then(Value::as_str) != Some("lib")
+        {
+            return Err(AppError::config(
+                "compiler test capture requires one configured ordinary library without package dependencies",
+            ));
+        }
+        rust_cfg::prepare_test_view(&mut docs);
+        configuration = rust_cargo::build_input(docs.get("Cargo.toml").unwrap())
+            .and_then(|input| input.as_ref().ok())
+            .and_then(|input| serde_json::to_value(input).ok())
+            .ok_or_else(|| AppError::config("compiler test configuration unavailable"))?;
+    }
     rust_cfg::apply(&mut docs);
     let mut sites = BTreeMap::new();
     for (path, d) in &docs {
@@ -202,7 +235,7 @@ pub fn prepare(root: &Path) -> Result<Value> {
         return Err(AppError::config("compiler capture occurrence limit"));
     }
     Ok(
-        json!({"root":root,"files":files,"texts":texts,"sites":sites.into_values().collect::<Vec<_>>(),"cargo_options":options,"configuration":configuration}),
+        json!({"view":view,"root":root,"files":files,"texts":texts,"sites":sites.into_values().collect::<Vec<_>>(),"cargo_options":options,"configuration":configuration}),
     )
 }
 
@@ -213,9 +246,11 @@ pub(super) fn apply(
     edges: &mut [CallEdge],
     test_view: bool,
 ) -> Value {
-    if test_view {
-        return json!({"backend":"rust_analyzer_snapshot","status":"unavailable_in_test_view"});
-    }
+    let selected_view = if test_view {
+        CaptureView::Tests
+    } else {
+        CaptureView::Normal
+    };
     let mut reports = vec![];
     let artifacts: Vec<_> = docs
         .iter()
@@ -223,6 +258,18 @@ pub(super) fn apply(
         .collect();
     if artifacts.len() > 128 {
         return json!({"status":"artifact_limit_exceeded","artifact_count":artifacts.len()});
+    }
+    let artifacts: Vec<_> = artifacts
+        .into_iter()
+        .filter(|(_, document)| {
+            document
+                .rust_compiler
+                .as_ref()
+                .is_some_and(|artifact| artifact.view == selected_view)
+        })
+        .collect();
+    if test_view && artifacts.is_empty() {
+        return json!({"backend":"rust_analyzer_snapshot","view":selected_view,"status":"unavailable_in_test_view","artifacts":[]});
     }
     for (artifact_id, d) in &artifacts {
         let a = d.rust_compiler.as_ref().unwrap();
@@ -276,10 +323,19 @@ pub(super) fn apply(
             })
             .count()
             > 1;
-        if !stale.is_empty() || !config_matches || overlapping {
+        let test_scope_supported = !test_view
+            || (a
+                .files
+                .keys()
+                .filter(|path| has_file_name(path, "Cargo.toml"))
+                .count()
+                == 1
+                && manifest.is_some_and(rust_cargo::compiler_test_capture_supported)
+                && configuration.get("target_kind").and_then(Value::as_str) == Some("lib"));
+        if !stale.is_empty() || !config_matches || overlapping || !test_scope_supported {
             let count = stale.len();
             stale.truncate(128);
-            reports.push(json!({"artifact_id":artifact_id,"status":"rejected","stale_inputs":stale,"stale_input_count":count,"configuration_matches":config_matches,"overlapping_artifacts":overlapping}));
+            reports.push(json!({"artifact_id":artifact_id,"status":"rejected","stale_inputs":stale,"stale_input_count":count,"configuration_matches":config_matches,"overlapping_artifacts":overlapping,"view":a.view,"test_scope_supported":test_scope_supported}));
             continue;
         }
         let mut definitions: HashMap<(String, usize, usize), Vec<String>> = HashMap::new();
@@ -349,9 +405,9 @@ pub(super) fn apply(
             edge.resolution_basis = "rust_analyzer_definition".into();
             accepted += 1;
         }
-        reports.push(json!({"artifact_id":artifact_id,"artifact_hash":d.hash,"status":"applied","provider":a.provider,"provider_version":a.provider_version,"accepted_sites":accepted,"unmapped_sites":unmapped,"disagreements":disagreements,"disagreement_count":disagreement_count,"disagreements_truncated":disagreement_count>disagreements.len()}));
+        reports.push(json!({"artifact_id":artifact_id,"artifact_hash":d.hash,"status":"applied","view":a.view,"provider":a.provider,"provider_version":a.provider_version,"accepted_sites":accepted,"unmapped_sites":unmapped,"disagreements":disagreements,"disagreement_count":disagreement_count,"disagreements_truncated":disagreement_count>disagreements.len()}));
     }
-    json!({"backend":"rust_analyzer_snapshot","artifacts":reports,"runtime_dispatch_verified":false,"external_dependency_freshness_verified":false,"queries_execute_compiler":false})
+    json!({"backend":"rust_analyzer_snapshot","view":selected_view,"artifacts":reports,"runtime_dispatch_verified":false,"external_dependency_freshness_verified":false,"queries_execute_compiler":false})
 }
 
 #[cfg(test)]
@@ -374,6 +430,7 @@ mod tests {
         }
         let symbols = docs.values().flat_map(|d| d.symbols.clone()).collect();
         let artifact = Artifact {
+            view: CaptureView::Normal,
             kind: "rag.rust.compiler.v1".into(),
             root: "/fixture".into(),
             provider: "rust-analyzer".into(),
@@ -470,6 +527,105 @@ mod tests {
             assert!(edges.iter().all(|e| e.provenance != "compiler_snapshot"));
         }
     }
+    #[test]
+    fn compiler_normal_and_test_roots_are_isolated_and_overlap_is_per_view() {
+        let (mut docs, _, mut normal) = fixture();
+        let metadata = "[package]\nname='fixture'\nversion='0.1.0'\n[package.metadata.rag.graph]\nversion=1\ntarget_kind='lib'\ndefault_features=true\nfeatures=[]\ncfg_flags=[]\n";
+        let mut manifest = parse("manifest", "/fixture/Cargo.toml", metadata, 1).unwrap();
+        manifest.project = Some("fixture".into());
+        normal
+            .files
+            .insert("Cargo.toml".into(), manifest.hash.clone());
+        normal.configuration = serde_json::to_value(
+            rust_cargo::build_input(&manifest)
+                .unwrap()
+                .as_ref()
+                .unwrap(),
+        )
+        .unwrap();
+        docs.insert("manifest".into(), manifest);
+        let mut configured_tests = docs.clone();
+        rust_cfg::prepare_test_view(&mut configured_tests);
+        let mut tests = normal.clone();
+        tests.view = CaptureView::Tests;
+        tests.configuration = serde_json::to_value(
+            rust_cargo::build_input(&configured_tests["manifest"])
+                .unwrap()
+                .as_ref()
+                .unwrap(),
+        )
+        .unwrap();
+        tests.sites[0].definitions[0].line = 1;
+        insert(&mut docs, &normal, "normal_capture");
+        insert(&mut docs, &tests, "test_capture");
+        let symbols: Vec<_> = docs
+            .values()
+            .flat_map(|document| document.symbols.clone())
+            .collect();
+        let first = symbols
+            .iter()
+            .find(|symbol| symbol.name == "first")
+            .unwrap();
+        let second = symbols
+            .iter()
+            .find(|symbol| symbol.name == "second")
+            .unwrap();
+        let mut normal_edges = resolve::references(&symbols, &docs);
+        let normal_report = apply(&symbols, &docs, &mut normal_edges, false);
+        assert_eq!(normal_report["artifacts"].as_array().unwrap().len(), 1);
+        assert_eq!(normal_report["artifacts"][0]["status"], "applied");
+        assert_eq!(normal_edges[0].candidates, vec![first.id.clone()]);
+        let mut test_docs = docs.clone();
+        rust_cfg::prepare_test_view(&mut test_docs);
+        let mut test_edges = resolve::references(&symbols, &test_docs);
+        let test_report = apply(&symbols, &test_docs, &mut test_edges, true);
+        assert_eq!(test_report["artifacts"].as_array().unwrap().len(), 1);
+        assert_eq!(test_report["artifacts"][0]["status"], "applied");
+        assert_eq!(test_report["artifacts"][0]["view"], "tests");
+        assert_eq!(test_edges[0].candidates, vec![second.id.clone()]);
+        assert_eq!(test_edges[0].provenance, "compiler_snapshot");
+        insert(&mut test_docs, &tests, "duplicate_test_capture");
+        let rejected = apply(&symbols, &test_docs, &mut test_edges, true);
+        assert!(
+            rejected["artifacts"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|artifact| artifact["status"] == "rejected"
+                    && artifact["overlapping_artifacts"] == true)
+        );
+        let untouched = apply(&symbols, &docs, &mut normal_edges, false);
+        assert_eq!(untouched["artifacts"][0]["status"], "applied");
+    }
+
+    #[test]
+    fn compiler_test_prepare_rejects_package_dependencies_but_normal_is_unchanged() {
+        let root = tempfile::tempdir().unwrap();
+        std::fs::create_dir(root.path().join("src")).unwrap();
+        std::fs::write(root.path().join("src/lib.rs"), "pub fn api() {}\n").unwrap();
+        std::fs::write(root.path().join("Cargo.toml"), "[package]\nname='fixture'\nversion='0.1.0'\n[dependencies]\nother='1'\n[package.metadata.rag.graph]\nversion=1\ntarget_kind='lib'\n").unwrap();
+        assert!(prepare(root.path()).is_ok());
+        assert!(prepare_for_view(root.path(), CaptureView::Tests).is_err());
+    }
+
+    #[test]
+    fn compiler_artifact_accepts_explicit_test_view_and_legacy_defaults_normal() {
+        let (_, _, artifact) = fixture();
+        let mut value = serde_json::to_value(artifact).unwrap();
+        value["view"] = json!("tests");
+        assert!(
+            decode(&value.to_string()).is_ok(),
+            "explicit selected test view is part of the capture contract"
+        );
+        value.as_object_mut().unwrap().remove("view");
+        assert_eq!(
+            serde_json::to_value(decode(&value.to_string()).unwrap()).unwrap()["view"],
+            "normal"
+        );
+        value["view"] = json!("unsupported");
+        assert!(decode(&value.to_string()).is_err());
+    }
+
     #[test]
     fn compiler_overlay_does_not_invent_unmapped_definitions_or_cross_projects() {
         let (mut docs, symbols, mut a) = fixture();

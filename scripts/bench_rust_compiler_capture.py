@@ -21,6 +21,8 @@ def main():
     parser.add_argument('--toolchain', default='nightly')
     parser.add_argument('--repeats', type=int, default=3)
     parser.add_argument('--windows', type=int, nargs='+', default=[1, 16])
+    parser.add_argument('--allow-build-scripts', action='store_true',
+                        help='explicitly allow Cargo build.rs checks in every capture')
     args = parser.parse_args()
     if args.repeats < 1 or any(not 1 <= w <= 64 for w in args.windows):
         parser.error('positive repeats and request windows in 1..64 required')
@@ -40,6 +42,8 @@ def main():
                     '--prepare-binary', str(args.prepare.resolve()), '--rust-analyzer', str(args.rust_analyzer.resolve()),
                     '--toolchain', args.toolchain, '--timeout', '600', '--prepare-timeout', '240',
                     '--request-window', str(window), '--syntax-cache', '128' if window == 1 else '512']
+                if args.allow_build_scripts:
+                    command.append('--allow-build-scripts')
                 environment_before = environment()
                 started = time.monotonic()
                 with (output / (label + '.stdout')).open('x') as stdout, (output / (label + '.stderr')).open('x') as stderr:

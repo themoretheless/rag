@@ -3,8 +3,9 @@
 `affected_tests` finds static paths from test entrypoints to selected changed
 symbols. It returns evidence and suggested argument vectors. It does not execute
 commands or authorize skipping tests. `coverage_complete`,
-`runtime_coverage_measured`, `safe_to_skip_unlisted_tests` and `absence_proven`
-remain false even when a bounded traversal finishes.
+`safe_to_skip_unlisted_tests` and `absence_proven` remain false even when a bounded
+traversal finishes. `runtime_coverage_measured` is true only when the separate
+per-test LLVM observation contract below is admitted for the selected symbols.
 
 ```json
 {
@@ -126,3 +127,37 @@ and can be disabled with `include_host_dependencies=false`. Source-identity join
 for directly selected hosts are independent of graph traversal budget; indirect
 host matching shares the work/depth limits. These witnesses are separate from
 the ordinary calls/references/all selector.
+
+
+## Per-test runtime observations
+
+The explicit Rust CLI `rag-rust-coverage ROOT NEW_OUTPUT --llvm-profdata PATH
+--llvm-cov PATH --toolchain stable` compiles the root library tests offline with
+`-Cinstrument-coverage`, verifies actual harness names against native source test
+anchors, and runs each exact test in a fresh process with its own profile file.
+It retains Cargo messages, test output and LLVM JSON exports. An existing output
+directory is refused; output must be outside the source root. `--max-tests`
+refuses an oversized inventory rather than silently truncating. Ignored tests
+are recorded as skipped unless `--include-ignored` is passed. Failed tests and
+changed source inventories prevent publication. Cargo config/toolchain-file
+effects and non-library targets are currently refused. Tests/build scripts execute
+only in this explicit collector; no server graph query launches a subprocess.
+
+Ingest every file from the generated artifact's `files` map and the
+`coverage.rust-coverage.json` into the same project. Existing `index_code` refreshes
+source facts; coverage is read inside the affected-tests snapshot transaction.
+`include_runtime_coverage=false` disables the extra observations. The separate
+`runtime_coverage.items` contains tests whose actually counted LLVM source-segment
+positions overlap selected symbol spans, with line witnesses and observed argv.
+These observations do not prove concrete function dispatch or expression execution.
+The original `items` remain static graph candidates; the two kinds are not merged.
+
+Admission requires the complete ingested Rust/manifest/config inventory, exact
+BLAKE3 source hashes, matching captured configuration, unique current test
+name/path/line identities and successful per-test runs. Extra, missing, stale,
+parse-error or duplicate inputs and malformed artifacts are rejected. Work/result
+budgets and incomplete observations are explicit. Artifact/client metadata is not
+cryptographic attestation. External dependencies, live filesystem state, complete
+workspace/test discovery and future coverage are unverified. Missing/stale or
+incomplete evidence retains the full relevant-suite fallback. Unlisted tests are
+never automatically declared safe to skip.

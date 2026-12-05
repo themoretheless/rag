@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 import shutil
 import statistics
+from datetime import datetime, timezone
 from qualify_rust_corpus import evaluate
-from real_rust_common_graph import normalize, score
 
 
 def read(path):
@@ -18,6 +18,119 @@ def read(path):
 
 def write(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + '\n')
+
+
+def checked_report_context(host, formats, generated_at=None):
+    """Describe observed inputs without substituting historical host/version claims."""
+    if not formats or any(type(version) is not int or version <= 0 for version in formats):
+        raise ValueError('actual index format evidence missing or invalid')
+    if len(set(formats)) != 1:
+        raise ValueError('actual index format evidence disagrees across runs')
+    cpu = host.get('cpu') or host.get('cpu_model') or 'CPU unrecorded'
+    operating_system = ('macOS ' + str(host['macos']) if host.get('macos') else
+                        host.get('platform') or host.get('os') or 'OS unrecorded')
+    return dict(index_format=formats[0], host_label=f'{cpu} / {operating_system}',
+                generated_at_utc=generated_at or datetime.now(timezone.utc).isoformat())
+
+
+def audit_final_controls(run, baseline):
+    """Recompute final control claims from captures, native graphs and MCP rows."""
+    def require(condition, message):
+        if not condition:
+            raise ValueError(message)
+
+    control = run / 'determinism'
+    receipt = read(control / 'checks.json')
+    artifacts = sorted(control.glob('*.rust-semantics.json'))
+    require(len(artifacts) == 2, 'final controls require exactly two actual artifacts')
+    raw = [path.read_bytes() for path in artifacts]
+    require(raw[0] == raw[1], 'final control artifact bytes differ')
+    records = receipt.get('runs', [])
+    require(len(records) == 2, 'final controls require two capture receipts')
+    by_name = {}
+    for record in records:
+        command = record.get('command', [])
+        require(len(command) >= 4, 'final capture receipt lacks invocation')
+        name = Path(command[3]).name
+        require(name not in by_name, 'duplicate final capture receipt')
+        by_name[name] = record
+    require(set(by_name) == {path.name for path in artifacts}, 'final capture receipt/file mismatch')
+    hashes = {}
+    source = (baseline / 'sources/ryu').resolve()
+    fields = ('root', 'files', 'sites', 'configuration', 'cargo_options', 'provider_sha256')
+    reference = read(run / 'ryu-0-w16.rust-semantics.json')
+    for path, data in zip(artifacts, raw):
+        digest = hashlib.sha256(data).hexdigest()
+        require(by_name[path.name].get('artifact_sha256') == digest, 'final control artifact hash mismatch')
+        artifact = json.loads(data)
+        require(artifact.get('root') == str(source), 'final control artifact root mismatch')
+        require(all(artifact.get(key) == reference.get(key) for key in fields),
+                'final control definition/input parity differs from timed cohort')
+        hashes[path.name] = digest
+    require(receipt.get('identical_artifact_bytes') is True
+            and receipt.get('definition_parity_with_timed_cohort') is True,
+            'final control receipt disagrees with actual artifact verification')
+    quality = control / 'quality-ryu'
+    summary = read(quality / 'summary.json')
+    primary = read(run / 'quality-ryu/summary.json')
+    require(summary.get('source') == str(source), 'final control source mismatch')
+    for key in ('binary_sha256', 'native_sha256', 'inputs'):
+        require(summary.get(key) == primary.get(key), 'final control runtime/source identity mismatch: ' + key)
+    inputs = summary.get('inputs', {})
+    require(bool(inputs), 'final control source inputs missing')
+    for relative, digest in inputs.items():
+        path = (source / relative).resolve()
+        require(path.is_relative_to(source) and path.is_file(), 'final control source path escaped or missing')
+        require(hashlib.sha256(path.read_bytes()).hexdigest() == digest, 'final control source hash mismatch')
+    oracle = read(baseline / 'ryu-oracle.json')
+    modes = summary.get('runs', [])
+    require(len(modes) == 2 and {item.get('mode') for item in modes} == {'ast', 'compiler'},
+            'final control quality modes missing or duplicate')
+    measured = {}
+    formats = []
+    for mode in ('ast', 'compiler'):
+        actual = evaluate(read(quality / (mode + '-native.json')), oracle, source)
+        actual.pop('symbols')
+        saved = read(quality / (mode + '-scored.json'))
+        require(json.dumps(actual, sort_keys=True) == json.dumps(saved, sort_keys=True),
+                'final control native score mismatch: ' + mode)
+        report = read(quality / (mode + '-report.json'))
+        version = report.get('status', {}).get('versions', {}).get('index_format')
+        primary_mode = next((item for item in primary.get('runs', []) if item.get('mode') == mode), {})
+        require(version == primary_mode.get('status', {}).get('versions', {}).get('index_format'),
+                'final control index format differs from primary runtime')
+        formats.append(version)
+        require(report == next(item for item in modes if item['mode'] == mode),
+                'final control report/summary disagreement: ' + mode)
+        require(report.get('metrics') == actual['metrics']
+                and report.get('metrics_by_syntax') == actual['metrics_by_syntax'],
+                'final control native metric mismatch: ' + mode)
+        expected = {(case['path'], *case['range'][:2]): case['observed_candidates'] for case in actual['cases']}
+        require(len(expected) == len(actual['cases']), 'duplicate final control label site')
+        parity_path = quality / (mode + '-parity.json')
+        require(parity_path.is_file(), 'final control MCP parity evidence missing; rerun the current qualifier')
+        rows = read(parity_path)
+        observed = {(row['path'], row['line'], row['column']): row['candidates'] for row in rows}
+        require(len(observed) == len(rows) and observed == expected,
+                'final control MCP parity mismatch: ' + mode)
+        require(report.get('native_mcp_parity') is True and report.get('parity_sites') == len(expected),
+                'final control MCP parity receipt disagreement: ' + mode)
+        if mode == 'compiler':
+            admitted = report.get('status', {}).get('capabilities', {}).get('rust_compiler', {}).get('artifacts', [])
+            require(len(admitted) == 1 and admitted[0].get('status') == 'applied'
+                    and admitted[0].get('accepted_sites', 0) > 0,
+                    'final control compiler artifact not applied')
+            require(actual['metrics']['false_positive'] == 0, 'final control false local targets')
+            before = read(run / 'quality-ryu/compiler-scored.json')['cases']
+            require(len(before) == len(actual['cases']), 'final control label count mismatch')
+            for old, new in zip(before, actual['cases']):
+                require((old['path'], old['range'], old['expected']) == (new['path'], new['range'], new['expected']),
+                        'final control labels changed')
+                require(new['true_positive'] >= old['true_positive'], 'final control lost correct local target')
+        measured[mode] = actual['metrics']
+    observed_format = checked_report_context({}, formats)['index_format']
+    return dict(index_format=observed_format, identical_artifact_bytes=True, definition_parity_with_timed_cohort=True,
+                artifact_sha256=hashes, metrics=measured, native_mcp_parity_sites=len(oracle['cases']))
 
 
 def main():
@@ -30,14 +143,13 @@ def main():
     rag = read(run / 'rag-timing-runs/runs.json')['runs']
     peers = read(run / 'peer-timing-runs/runs.json')['runs']
     assert (len(captures), len(rag), len(peers)) == (18, 36, 54)
-    determinism = read(run / 'determinism/checks.json')
-    assert determinism['identical_artifact_bytes'] and determinism['definition_parity_with_timed_cohort']
-    final_quality = read(run / 'determinism/quality-ryu/summary.json')
-    assert all(r['native_mcp_parity'] for r in final_quality['runs'])
+    final_control_audit = audit_final_controls(run, baseline)
+    from real_rust_common_graph import normalize, score
     out.mkdir(parents=True, exist_ok=False)
     shutil.copyfile(run / 'host.json', out / 'host.json')
-    for reference in ('pins.json', 'versions.json', 'library-inputs.json'):
+    for reference in ('pins.json', 'library-inputs.json'):
         shutil.copyfile(baseline / reference, out / reference)
+    shutil.copyfile(baseline / 'versions.json', out / 'baseline-versions.json')
     final = out / 'final-producer-controls'
     final.mkdir()
     for path in (run / 'determinism').rglob('*'):
@@ -54,6 +166,7 @@ def main():
     scores = {}
     common = collections.defaultdict(list)
     binary_hashes = set()
+    formats = [final_control_audit['index_format']]
     helper = Path(captures[0]['command'][captures[0]['command'].index('--prepare-binary') + 1])
     for name in ('itoa', 'ryu', 'memchr'):
         source = (baseline / 'sources' / name).resolve()
@@ -73,6 +186,7 @@ def main():
             saved = read(quality / (mode + '-scored.json'))
             assert json.dumps(actual, sort_keys=True) == json.dumps(saved, sort_keys=True), (name, mode)
             report = read(quality / (mode + '-report.json'))
+            formats.append(report.get('status', {}).get('versions', {}).get('index_format'))
             assert report['native_mcp_parity'] and report['metrics'] == actual['metrics']
             assert actual['metrics']['false_positive'] == 0
             if mode == 'compiler':
@@ -135,11 +249,12 @@ def main():
                 values = [r['wall_seconds'] for r in rag + peers if r['repo'] == name and r['tool'] == tool and r['phase'] == phase]
                 assert len(values) == 3, (name, tool, phase)
                 index[name][tool][phase] = dict(samples=values, median=statistics.median(values))
+    context = checked_report_context(read(run / 'host.json'), formats)
     peer_quality = {k: v for k, v in read(baseline / 'comparison.json')['common_aggregate'].items() if k in {'cbm', 'gitnexus', 'ragraf'}}
-    result = dict(peer_quality_reference=peer_quality, full_reference=aggregate, common_callable_pairs=common_totals, capture=latency,
+    result = dict(report_context=context, final_control_audit=final_control_audit, peer_quality_reference=peer_quality, full_reference=aggregate, common_callable_pairs=common_totals, capture=latency,
         indexing=index, performance_qualified=False, all_three_compiler_applied=True,
         runtime_sha256=next(iter(binary_hashes)), prepare_sha256=hashlib.sha256(helper.read_bytes()).hexdigest(),
-        scope='Pinned itoa/ryu/memchr library sources; same frozen format92 runtime and original SCIP/CST labels',
+        scope=f"Pinned itoa/ryu/memchr library sources; observed index format{context['index_format']} runtime and original SCIP/CST labels",
         limitation='SCIP/LSP share rust-analyzer lineage. Busy desktop; different tool work; capture costs excluded from index timer.')
     write(out / 'result.json', result)
     write(out / 'capture-runs.json', dict(runs=captures))
@@ -157,12 +272,17 @@ def main():
     for name in ('itoa', 'ryu', 'memchr'):
         before, after = (latency[name][str(w)]['median'] for w in (1, 16))
         rows.append(f'| {name} | {before:.3f} | {after:.3f} | {(1-after/before)*100:.1f}% |')
-    readme = '''# Rust compiler check_cfg and capture scheduling — 2026-11-29
+    readme = f'''# Rust compiler check_cfg and capture scheduling
 
-Same pinned library sources, frozen optimized format92 server, native exporter,
-original 1183 labels and local Apple M4 Max / macOS27.3 environment as
+Report generated at {context['generated_at_utc']} (UTC).
+Observed runtime index format: {context['index_format']}.
+Recorded host: {context['host_label']} (host.json).
+Pinned library sources and original 1183 labels follow
 [the primary peer report](../real-rust-compiler-peers-2026-11-29/README.md).
-No Rust runtime rebuild, production benchmark DB access or executable replacement.
+Runtime binary identities are checked across the quality/control runs. The copied
+baseline-versions.json describes the earlier baseline, not current runtime
+package provenance. Report generation does not rebuild the runtime, open a
+production benchmark database or replace installed executables.
 
 ## Capture
 
@@ -231,14 +351,16 @@ retained here; frozen sources/runtime backup receipt is in the primary report.
     (out / 'PROTOCOL.md').write_text('Three alternating repeats per repository/configuration; fresh process and source mirror each time; OS caches not flushed. Baseline window1/LRU128 versus candidate window16/LRU512. All source/config/provider/definition answers checked for exact parity before accepting each sample. Native/MCP frozen-label quality runs follow the capture cohort, then RAG indexing and peer CLI timings run serially. Current root-package build cfg is verified in an offline Cargo --lib check; no proc-macro/generated-file/env/link semantics accepted. All timing samples and external-process observations retained; busy-host dispersion prevents performance qualification. Peer quality is reused from the prior pinned identical-input report; peer times are repeated here. Original full plan remains open.\n')
     sources = ['capture_rust_compiler.py', 'test_rust_compiler_capture.py', 'bench_rust_compiler_capture.py',
                'bench_real_rust_rag.py', 'bench_real_rust_peers.py', 'qualify_real_rust_compiler.py',
-               'mcp_smoke_client.py', 'summarize_real_rust_comparison.py', 'report_rust_compiler_capture.py']
+               'mcp_smoke_client.py', 'summarize_real_rust_comparison.py', 'report_rust_compiler_capture.py',
+               'test_bench_rust_compiler_capture.py', 'test_report_rust_compiler_capture.py',
+               'qualify_rust_compiler_determinism.py']
     frozen = out / 'harness-sources'
     frozen.mkdir()
     for source in sources:
         shutil.copyfile(Path(__file__).with_name(source), frozen / source)
-    write(out / 'checks.json', dict(status='completed', performance_qualified=False, full_plan_complete=False,
+    write(out / 'checks.json', dict(report_context=context, status='completed', performance_qualified=False, full_plan_complete=False,
         capture_runs=18, final_producer_determinism_captures=2, timed_producer_source_frozen=False,
-        final_producer_byte_stable=True, rag_timing_phases=36, peer_timing_phases=54, native_mcp_parity_sites=1183,
+        final_producer_byte_stable=final_control_audit['identical_artifact_bytes'], rag_timing_phases=36, peer_timing_phases=54, native_mcp_parity_sites=1183,
         compiler_applied_repositories=['itoa','ryu','memchr'],
         harness_sha256={s:hashlib.sha256(Path(__file__).with_name(s).read_bytes()).hexdigest() for s in sources},
         evidence_sha256={str(f.relative_to(out)):hashlib.sha256(f.read_bytes()).hexdigest() for f in out.rglob('*') if f.is_file()}))

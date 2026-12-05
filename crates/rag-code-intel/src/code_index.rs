@@ -54,6 +54,7 @@ mod rename;
 pub use rename::{RenameApply, RenameQuery};
 mod repo_map;
 mod routes;
+pub mod runtime_coverage;
 mod rust_cargo;
 mod rust_cfg;
 pub mod rust_compiler;
@@ -62,7 +63,7 @@ pub use paths::{PathDirection, PathQuery, PathRelations};
 mod timings;
 pub use routes::{RouteKind, RouteQuery};
 pub mod status;
-pub use repo_map::RepoMapQuery;
+pub use repo_map::{RepoMapQuery, RepoMapView};
 mod resolution_cache;
 mod resolve;
 pub use resolution_cache::IndexOptions;
@@ -70,7 +71,7 @@ mod shell;
 pub mod source;
 pub mod sql;
 pub mod styles;
-pub(crate) const INDEX_FORMAT_VERSION: u32 = 94;
+pub(crate) const INDEX_FORMAT_VERSION: u32 = 95;
 use crate::{
     db::{
         Store,
@@ -246,6 +247,10 @@ impl CallEdge {
 #[derive(Debug, Default, Serialize)]
 pub struct CodeSnapshot {
     pub rust_compiler: serde_json::Value,
+    #[serde(skip)]
+    runtime_coverage: runtime_coverage::Evidence,
+    #[serde(skip)]
+    coverage_configurations: HashMap<String, serde_json::Value>,
     #[serde(skip)]
     test_commands: HashMap<String, Vec<serde_json::Value>>,
     #[serde(skip)]
@@ -1011,6 +1016,16 @@ fn snapshot_locked_view(
     for doc_row in raw_docs {
         let id = doc_row.id;
         let path = doc_row.path;
+        if path.ends_with(runtime_coverage::SUFFIX) {
+            if out.runtime_coverage.records.len() >= runtime_coverage::RECORD_CAP {
+                out.runtime_coverage.beyond_cap += 1;
+            } else if let Ok(artifact) = runtime_coverage::decode(&doc_row.content) {
+                out.runtime_coverage.records.push((doc_row.wing, artifact));
+            } else {
+                out.runtime_coverage.rejected += 1;
+            }
+            continue;
+        }
         if !indexable(&path) {
             if doc_row.source_file.is_some() {
                 let hash = source::read(r, &doc_row.content, &doc_row.metadata)
@@ -1106,6 +1121,18 @@ fn snapshot_locked_view(
         out.references.extend(cached.references.clone());
         documents.insert(id, cached);
     }
+    out.coverage_configurations = documents
+        .values()
+        .filter(|d| rust_cargo::manifest(&d.path))
+        .map(|d| {
+            let config = match rust_cargo::build_input(d) {
+                Some(Ok(input)) => serde_json::to_value(input).unwrap_or(serde_json::Value::Null),
+                Some(Err(_)) => serde_json::json!({"invalid":true}),
+                None => serde_json::Value::Null,
+            };
+            (d.path.clone(), config)
+        })
+        .collect();
     let original_ids: HashMap<_, _> = if test_view {
         let mut normal = documents.clone();
         rust_cfg::apply(&mut normal);
@@ -1200,6 +1227,10 @@ pub struct CodeQuery {
     pub symbol: Option<String>,
     /// Exact ingested source path. Does not read the filesystem.
     pub path: Option<String>,
+    /// Exact project/wing; scopes the MCP snapshot read for callers/callees,
+    /// matching the repo_map/entrypoints/trace_path/HTTP contract. Previously
+    /// accepted by clients but silently dropped during deserialization.
+    pub project: Option<String>,
     /// Maximum returned records, clamped to 1..500.
     pub limit: Option<usize>,
     /// Caller traversal depth for impact (1..10, default 3).

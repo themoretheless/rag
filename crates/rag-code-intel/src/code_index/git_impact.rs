@@ -51,6 +51,7 @@ pub struct GitImpactQuery {
 struct Graph {
     snapshot: CodeSnapshot,
     bodies: HashMap<String, String>,
+    declaration_bodies: HashMap<String, Option<String>>,
     contexts: HashMap<String, Option<String>>,
     unavailable_paths: HashSet<String>,
     keys: HashMap<String, String>,
@@ -60,6 +61,7 @@ fn graph(capture: &capture::Capture, root: &Path, project: &str, test_view: bool
     let mut docs = HashMap::new();
     let mut snapshot = CodeSnapshot::default();
     let mut bodies = HashMap::new();
+    let mut declaration_bodies = HashMap::new();
     let mut contexts = HashMap::new();
     let mut unavailable_paths: HashSet<_> = capture
         .unavailable
@@ -161,6 +163,14 @@ fn graph(capture: &capture::Capture, root: &Path, project: &str, test_view: bool
             .get(symbol.start_byte..symbol.end_byte)
             .ok_or_else(|| AppError::config("invalid Git symbol span"))?;
         bodies.insert(symbol.id.clone(), content_hash(body));
+        // Some language adapters cap signatures at512 scalars. An unchanged
+        // captured prefix is not evidence of an unchanged declaration/body.
+        let complete = signature_complete(symbol);
+        let region = complete
+            .then(|| body.trim_start().strip_prefix(symbol.signature.as_str()))
+            .flatten()
+            .map(|suffix| content_hash(suffix.trim_start()));
+        declaration_bodies.insert(symbol.id.clone(), region);
         contexts.insert(symbol.id.clone(), symbol.build_context.clone());
         keys.insert(symbol.id.clone(), key.clone());
         groups.entry(key).or_default().push(symbol.id.clone());
@@ -171,11 +181,77 @@ fn graph(capture: &capture::Capture, root: &Path, project: &str, test_view: bool
     Ok(Graph {
         snapshot,
         bodies,
+        declaration_bodies,
         contexts,
         unavailable_paths,
         keys,
         groups,
     })
+}
+fn signature_complete(symbol: &Symbol) -> bool {
+    symbol.path.ends_with(".rs") || symbol.signature.chars().count() < 512
+}
+fn api_change(
+    kind: &str,
+    before: &[&Symbol],
+    after: &[&Symbol],
+    old: &Graph,
+    new: &Graph,
+) -> Value {
+    let mut result = json!({"status":"unavailable","signature_changed":null,"body_changed":null,
+        "signature_comparison_complete":false,"body_comparison_available":false,
+        "comparison_scope":"captured_declaration_signature_text","public_api_verified":false,
+        "breaking_change_proven":false});
+    let unavailable = matches!(kind, "unavailable_before" | "unavailable_after");
+    if unavailable {
+        return result;
+    }
+    if before.len() > 1 || after.len() > 1 {
+        result["status"] = "ambiguous".into();
+        return result;
+    }
+    let (Some(a), Some(b)) = (before.first(), after.first()) else {
+        result["status"] = if before.is_empty() {
+            "added"
+        } else {
+            "removed"
+        }
+        .into();
+        return result;
+    };
+    let complete = signature_complete(a) && signature_complete(b);
+    let signature_changed = if a.signature != b.signature {
+        Some(true)
+    } else if complete {
+        Some(false)
+    } else {
+        None
+    };
+    let body_changed = old
+        .declaration_bodies
+        .get(&a.id)
+        .and_then(Option::as_ref)
+        .zip(new.declaration_bodies.get(&b.id).and_then(Option::as_ref))
+        .map(|(a, b)| a != b);
+    let status = match signature_changed {
+        Some(true) => "signature_changed",
+        None => "signature_unverified",
+        Some(false)
+            if body_changed == Some(true) && analysis::callable(a) && analysis::callable(b) =>
+        {
+            "body_only"
+        }
+        Some(false) if !analysis::callable(a) || !analysis::callable(b) => {
+            "same_declaration_header"
+        }
+        Some(false) => "same_signature",
+    };
+    result["status"] = status.into();
+    result["signature_changed"] = json!(signature_changed);
+    result["body_changed"] = json!(body_changed);
+    result["signature_comparison_complete"] = complete.into();
+    result["body_comparison_available"] = body_changed.is_some().into();
+    result
 }
 fn bindings(graph: &Graph) -> BTreeMap<&str, Vec<String>> {
     let symbols: HashMap<_, _> = graph
@@ -311,6 +387,7 @@ fn impacts(graph: &Graph, seeds: &[&Symbol], q: &GitImpactQuery) -> Value {
             seeds,
             &AffectedTestsQuery {
                 include_host_dependencies: None,
+                include_runtime_coverage: None,
                 symbols: vec![],
                 path: None,
                 project: None,
@@ -449,7 +526,7 @@ pub fn git_diff_impact(q: &GitImpactQuery, roots: &[PathBuf]) -> Result<Value> {
         let bb: Vec<_> = b.iter().map(|id| new_symbols[id.as_str()]).collect();
         before_seeds.extend(aa.iter().copied());
         after_seeds.extend(bb.iter().copied());
-        changes.push(json!({"change_key":key,"kind":kind,"mapping":"same_relative_path_qualified_name_kind; duplicate_groups_never_paired","before":aa.iter().take(20).collect::<Vec<_>>(),"before_total":aa.len(),"after":bb.iter().take(20).collect::<Vec<_>>(),"after_total":bb.len(),"candidates_truncated":aa.len()>20||bb.len()>20}));
+        changes.push(json!({"change_key":key,"kind":kind,"api_change":api_change(kind,&aa,&bb,&old,&new),"mapping":"same_relative_path_qualified_name_kind; duplicate_groups_never_paired","before":aa.iter().take(20).collect::<Vec<_>>(),"before_total":aa.len(),"after":bb.iter().take(20).collect::<Vec<_>>(),"after_total":bb.len(),"candidates_truncated":aa.len()>20||bb.len()>20}));
     }
     let paths: BTreeSet<_> = before
         .entries
@@ -519,7 +596,7 @@ pub fn git_diff_impact(q: &GitImpactQuery, roots: &[PathBuf]) -> Result<Value> {
         "capture":{"source_bytes":git.bytes,"git_commands":git.commands,"source_bytes_revalidation_additional":matches!(scope,GitScope::All|GitScope::WorkingTree)},
         "working_unsupported_files_checked":false,"rename_detection":false,"complete_cargo_semantics":false,"runtime_impact_proven":false,"absence_proven":false,"program_impact_complete":false,
         "limitations":["supported source and manifest formats only; working unsupported files are not read","no rename pairing across paths","source identity is captured Git/blob or revalidated filesystem evidence, not a stored-index revision","static resolver and depth/return limits apply; no complete runtime impact or absence proof"]});
-    report["analysis_contract"] = json!({"version":2,"binding_change_scope":"captured_targets_and_consumer_contexts","path_witness_scope":"exact_bounded_walk_states","runtime_context_correlation_proven":false});
+    report["analysis_contract"] = json!({"version":2,"api_change_classification":1,"binding_change_scope":"captured_targets_and_consumer_contexts","path_witness_scope":"exact_bounded_walk_states","runtime_context_correlation_proven":false});
     Ok(report)
 }
 
@@ -825,6 +902,32 @@ mod tests {
         assert_eq!(result["files_changed_total"], 0);
         assert!(result["after"]["source_files"].as_u64().unwrap() > 0);
     }
+    #[test]
+    fn sparse_projection_counts_each_source_once_at_exact_file_budget() {
+        let repo = Repo::new();
+        repo.git(&["rm", "Cargo.toml"]);
+        let mut q = repo.query("working_tree");
+        q.max_files = Some(2);
+        let roots = std::slice::from_ref(&repo.root);
+        let mut ordinary = capture::Git::open(&q, roots).unwrap();
+        let (_, entries) = ordinary.index().unwrap();
+        assert_eq!(
+            ordinary.working(entries, b"", roots).unwrap().sources.len(),
+            2
+        );
+        repo.git(&["update-index", "--skip-worktree", "src/worker.rs"]);
+        std::fs::remove_file(repo.root.join("src/worker.rs")).unwrap();
+        let mut sparse = capture::Git::open(&q, roots).unwrap();
+        let (_, entries) = sparse.index().unwrap();
+        assert_eq!(
+            sparse.working(entries, b"", roots).unwrap().sources.len(),
+            2
+        );
+        q.max_files = Some(1);
+        let mut too_small = capture::Git::open(&q, roots).unwrap();
+        let (_, entries) = too_small.index().unwrap();
+        assert!(too_small.working(entries, b"", roots).is_err());
+    }
     fn php_fixture(repo: &Repo, source: &str) {
         repo.write("code.php", source);
         repo.git(&["add", "code.php"]);
@@ -1003,5 +1106,115 @@ mod tests {
             assert_eq!(steps[1]["target_context"], steps[2]["source_context"]);
             assert_ne!(steps[1]["source_context"], steps[1]["target_context"]);
         }
+    }
+    #[test]
+    fn sparse_projection_keeps_file_and_byte_overflow_guards() {
+        let repo = Repo::new();
+        repo.git(&["rm", "Cargo.toml"]);
+        repo.write(
+            "src/worker.rs",
+            &format!("pub fn value()->i32{{1}}\n/*{}*/\n", "x".repeat(2048)),
+        );
+        repo.git(&["add", "src/worker.rs"]);
+        repo.git(&["update-index", "--skip-worktree", "src/worker.rs"]);
+        std::fs::remove_file(repo.root.join("src/worker.rs")).unwrap();
+        let roots = std::slice::from_ref(&repo.root);
+        let mut q = repo.query("working_tree");
+        q.max_files = Some(2);
+        let mut permitted = capture::Git::open(&q, roots).unwrap();
+        let (_, entries) = permitted.index().unwrap();
+        assert_eq!(
+            permitted
+                .working(entries, b"", roots)
+                .unwrap()
+                .sources
+                .len(),
+            2
+        );
+        q.max_files = Some(1);
+        let mut file_limited = capture::Git::open(&q, roots).unwrap();
+        let (_, entries) = file_limited.index().unwrap();
+        assert!(file_limited.working(entries, b"", roots).is_err());
+        q.max_files = Some(2);
+        q.max_bytes = Some(1024);
+        let mut byte_limited = capture::Git::open(&q, roots).unwrap();
+        let (_, entries) = byte_limited.index().unwrap();
+        assert!(byte_limited.working(entries, b"", roots).is_err());
+    }
+
+    #[test]
+    fn api_change_separates_body_signature_and_binding_only_changes() {
+        let repo = Repo::new();
+        repo.write(
+            "src/worker.rs",
+            "pub fn value()->i32{2}\npub fn removed(){}\n",
+        );
+        let body = repo.run(&repo.query("working_tree"));
+        let value = change(&body, "value");
+        assert_eq!(value["kind"], "modified");
+        assert_eq!(value["api_change"]["status"], "body_only");
+        assert_eq!(value["api_change"]["signature_changed"], false);
+        assert_eq!(value["api_change"]["body_changed"], true);
+        repo.write(
+            "src/worker.rs",
+            "pub fn value()->i64{1}\npub fn removed(){}\n",
+        );
+        let signature = repo.run(&repo.query("working_tree"));
+        let value = change(&signature, "value");
+        assert_eq!(value["api_change"]["status"], "signature_changed");
+        assert_eq!(value["api_change"]["signature_changed"], true);
+        assert_eq!(value["api_change"]["body_changed"], false);
+        assert_eq!(value["api_change"]["public_api_verified"], false);
+        assert_eq!(value["api_change"]["breaking_change_proven"], false);
+        repo.write("src/worker.rs", "pub fn added()->i32{3}\n");
+        let removed = repo.run(&repo.query("working_tree"));
+        assert_eq!(change(&removed, "value")["api_change"]["status"], "removed");
+        assert_eq!(change(&removed, "added")["api_change"]["status"], "added");
+        let binding = change(&removed, "api");
+        assert_eq!(binding["kind"], "binding_changed");
+        assert_eq!(binding["api_change"]["status"], "same_signature");
+        assert_eq!(binding["api_change"]["body_changed"], false);
+        assert_eq!(removed["analysis_contract"]["api_change_classification"], 1);
+    }
+
+    #[test]
+    fn api_change_never_pairs_duplicate_or_unavailable_declarations() {
+        let repo = Repo::new();
+        repo.write(
+            "src/worker.rs",
+            "#[cfg(a)]pub fn value()->i32{1}\n#[cfg(b)]pub fn value()->i32{2}\n",
+        );
+        let ambiguous = repo.run(&repo.query("working_tree"));
+        let value = change(&ambiguous, "value");
+        assert_eq!(value["kind"], "ambiguous_changed");
+        assert_eq!(value["api_change"]["status"], "ambiguous");
+        assert!(value["api_change"]["signature_changed"].is_null());
+        repo.write("src/worker.rs", "pub fn value( { invalid");
+        let unavailable = repo.run(&repo.query("working_tree"));
+        let value = change(&unavailable, "value");
+        assert_eq!(value["kind"], "unavailable_after");
+        assert_eq!(value["api_change"]["status"], "unavailable");
+        assert!(value["api_change"]["body_changed"].is_null());
+    }
+
+    #[test]
+    fn api_change_does_not_treat_container_headers_or_truncated_prefixes_as_body_only() {
+        let repo = Repo::new();
+        repo.write("service.py", "class Service:\n def run(self): return 1\n");
+        let parameter = "a".repeat(600);
+        repo.write("long.rb", &format!("def long({parameter})\n 0\nend\n"));
+        repo.git(&["add", "service.py", "long.rb"]);
+        repo.write("service.py", "class Service:\n def run(self): return 2\n");
+        repo.write("long.rb", &format!("def long({parameter}b)\n 0\nend\n"));
+        let report = repo.run(&repo.query("working_tree"));
+        assert_eq!(
+            change(&report, "Service")["api_change"]["status"],
+            "same_declaration_header"
+        );
+        let long = change(&report, "long");
+        assert_eq!(long["api_change"]["status"], "signature_unverified");
+        assert_eq!(long["api_change"]["signature_comparison_complete"], false);
+        assert!(long["api_change"]["signature_changed"].is_null());
+        assert_eq!(long["api_change"]["body_comparison_available"], false);
     }
 }

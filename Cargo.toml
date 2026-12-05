@@ -59,6 +59,10 @@ name = "rag-mcp"
 path = "src/main.rs"
 
 [[bin]]
+name = "rag-rust-coverage"
+path = "src/bin/rag_rust_coverage.rs"
+
+[[bin]]
 name = "rag-rust-compiler"
 path = "src/bin/rag_rust_compiler.rs"
 

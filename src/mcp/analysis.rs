@@ -645,7 +645,7 @@ impl RagServer {
     }
     #[tool(
         name = "affected_tests",
-        description = "Find statically related test entrypoints from unique changed symbol selectors in a fresh project-scoped cfg(test) graph overlay. Retains coherent captured PHP trait frames in per-step source witnesses, includes host-qualified declared/inherited/trait PHPUnit candidates and separately labelled class/base/trait availability witnesses (disable with include_host_dependencies=false for only code dependencies), and suggests command argv for captured Cargo targets/Python candidates. PHPUnit runner/configuration, runtime and exhaustive discovery remain unverified; no PHPUnit command is guessed. Explicit depth/result/work bounds, ambiguity and stale inputs. Coverage is incomplete: unlisted tests are never safe to skip; full-suite candidates are recommended. Read-only source/index; RAG_TOOLS=full."
+        description = "Find statically related test entrypoints from unique changed symbol selectors in a fresh project-scoped cfg(test) graph overlay. Retains coherent captured PHP trait frames in per-step source witnesses, includes host-qualified declared/inherited/trait PHPUnit candidates and separately labelled class/base/trait availability witnesses (disable with include_host_dependencies=false for only code dependencies), and suggests command argv for captured Cargo targets/Python candidates. PHPUnit runner/configuration, runtime and exhaustive discovery remain unverified; no PHPUnit command is guessed. Optional include_runtime_coverage (default true) reports separately admitted per-test LLVM source-line observations pinned to the full captured Rust/config inventory, with missing/stale/ambiguous/budget fallback. Never runs test commands. Explicit depth/result/work bounds, ambiguity and stale inputs. Coverage is incomplete: unlisted tests are never safe to skip; full-suite candidates are recommended. Read-only source/index; RAG_TOOLS=full."
     )]
     pub(super) async fn affected_tests(
         &self,
@@ -688,7 +688,7 @@ impl RagServer {
     }
     #[tool(
         name = "repo_map",
-        description = "Return a compact ranked definition map scoped by project and component-aware path_prefix, within budget_chars and optional estimated budget_tokens. Only fresh bindings affect ranking; reports omissions and scoped coverage. Requires index_code and RAG_TOOLS=full."
+        description = "Return a compact ranked definition outline (default), or view=execution/subsystems for a bounded captured call graph and deterministic weak structural components. Graph views retain source-bound edge evidence, explicit seed ambiguity, project/path scope, stale exclusions and work/node/edge/depth limits; they do not prove runtime execution or architecture. Outline budgets cover map text only. Requires index_code and RAG_TOOLS=full."
     )]
     pub(super) async fn repo_map(
         &self,
@@ -772,24 +772,28 @@ impl RagServer {
     }
     #[tool(
         name = "callers",
-        description = "Find call sites targeting indexed symbols using conservative lexical/import/receiver-type binding. Returns resolution_basis; ambiguous and unresolved cases remain explicit. Requires index_code and RAG_TOOLS=full. Stale documents are omitted and reported."
+        description = "Find call sites targeting indexed symbols using conservative lexical/import/receiver-type binding. Returns resolution_basis; ambiguous and unresolved cases remain explicit. project restricts the corpus read to that wing before any source is decoded. Requires index_code and RAG_TOOLS=full. Stale documents are omitted and reported."
     )]
     pub(super) async fn callers(
         &self,
         Parameters(params): Parameters<crate::code_index::CodeQuery>,
     ) -> Result<CallToolResult, McpError> {
-        let snapshot = self.code_snapshot().await?;
+        let snapshot = self
+            .code_snapshot_in_project(params.project.as_deref())
+            .await?;
         Self::json_result(&snapshot.query("callers", &params))
     }
     #[tool(
         name = "callees",
-        description = "List calls inside a symbol with source evidence and conservative lexical/import/receiver-type resolution, including ambiguous and unresolved targets. Requires index_code and RAG_TOOLS=full. Stale documents are omitted and reported."
+        description = "List calls inside a symbol with source evidence and conservative lexical/import/receiver-type resolution, including ambiguous and unresolved targets. project restricts the corpus read to that wing before any source is decoded. Requires index_code and RAG_TOOLS=full. Stale documents are omitted and reported."
     )]
     pub(super) async fn callees(
         &self,
         Parameters(params): Parameters<crate::code_index::CodeQuery>,
     ) -> Result<CallToolResult, McpError> {
-        let snapshot = self.code_snapshot().await?;
+        let snapshot = self
+            .code_snapshot_in_project(params.project.as_deref())
+            .await?;
         Self::json_result(&snapshot.query("callees", &params))
     }
     #[tool(
@@ -833,9 +837,20 @@ impl RagServer {
 impl RagServer {
     /// Load the code-index snapshot on the blocking pool.
     async fn code_snapshot(&self) -> Result<crate::code_index::CodeSnapshot, McpError> {
+        self.code_snapshot_in_project(None).await
+    }
+
+    /// Load the code-index snapshot, restricting corpus reads to `project`
+    /// (the document wing) before any source is decoded, as `repo_map`,
+    /// `entrypoints`, `trace_path` and the HTTP code endpoints already do.
+    async fn code_snapshot_in_project(
+        &self,
+        project: Option<&str>,
+    ) -> Result<crate::code_index::CodeSnapshot, McpError> {
         let store = self.store.clone();
+        let project = project.map(str::to_string);
         crate::util::run_blocking("code_snapshot", move || {
-            crate::code_index::CodeIndex::new(&store).code_snapshot()
+            crate::code_index::CodeIndex::new(&store).code_snapshot_in_project(project.as_deref())
         })
         .await
         .map_err(Self::map_err)
