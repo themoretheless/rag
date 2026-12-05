@@ -50,6 +50,11 @@ Plist points to `$HOME/.local/bin/rag-wiki-refresh.sh` with no `WorkingDirectory
 **Key findings:**
 - Why stopping at 929 was right: a full probe showed 2 335 of remaining 2 499 within-wing candidates are the canonical `source_manifest.document_id` for their own `source_file` — deleting them removes distinct files from index, not redundant rows. Only 164 are true duplicate rows.
 - Tool limitation: `find_exact_duplicate_groups` uses `LIMIT 50` — each call sees only the biggest page, never the population. Bulk dedupe beyond 929 requires computed list of candidate ids + `delete_document` in batches.
+  - Corrected 2026-12-05 against code: the symbol is `find_exact_duplicates`
+    (`crates/rag-store-duckdb/src/db/analytics.rs:188`), and the cap is not a SQL `LIMIT` but a
+    post-collection `groups.truncate(50.min(REPORT_LIST_CAP))` after sorting by count descending
+    (`analytics.rs:237-242`). The reported effect is unchanged: the call returns at most 50 groups,
+    never the population. `find_exact_duplicate_groups` does not exist in the tree.
 
 **Protections checked against live backup:**
 - `source_manifest`: 2 335 candidates match (all manifest owners)

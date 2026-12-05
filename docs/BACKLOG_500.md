@@ -1,5 +1,11 @@
 # Prioritized 500-improvement backlog
 
+> **Superseded 2026-12-05 by [OPTIMIZATION_PLAN_20261205.md](OPTIMIZATION_PLAN_20261205.md).**
+> Проверка по коду показала: пункты 1–100 реальны, а 101–500 — шаблон
+> (25 одинаковых глаголов × 16 секций без привязки к коду). `docs/ROADMAP.md`
+> прямо называет этот файл «historical input». Новые пункты сюда не
+> добавлять; открытая работа ведётся в OPTIMIZATION_PLAN_20261205.md.
+
 Generated from the post-roadmap production audit. Items 1–100 are the committed execution queue; later items remain ordered candidates. Completion markers: `- [ ]` pending, `- [x]` shipped.
 
 ## Production reliability
