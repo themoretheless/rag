@@ -117,6 +117,34 @@ fn rrf_prefers_items_high_in_both_lists() {
 }
 
 #[test]
+fn rrf_ties_order_by_document_identity_not_random_chunk_id() {
+    // Chunk ids are random UUIDs per ingest, so a tie-break on them shuffles
+    // equal-RRF hits between runs. Ties must resolve by stable document identity.
+    let vec_list = vec![sample_hit("zzz", "doc-a", 0.9)];
+    let lex_list = vec![sample_hit("aaa", "doc-b", 5.0)];
+    let fused = fuse_rrf(&vec_list, &lex_list, 60.0);
+    assert_eq!(fused.len(), 2);
+    assert!((fused[0].score - fused[1].score).abs() < 1e-9);
+    assert_eq!(fused[0].document_id, "doc-a");
+    assert_eq!(fused[1].document_id, "doc-b");
+}
+
+#[test]
+fn rrf_ties_order_by_uri_before_random_document_id() {
+    // Fresh ingests assign random document UUIDs too; only the uri is stable
+    // across runs, so it must win the tie-break over document_id.
+    let mut later_doc = sample_hit("zzz", "doc-a", 0.9);
+    later_doc.document_uri = "file://z-last.md".into();
+    let mut earlier_doc = sample_hit("aaa", "doc-z", 5.0);
+    earlier_doc.document_uri = "file://a-first.md".into();
+    let fused = fuse_rrf(&[later_doc], &[earlier_doc], 60.0);
+    assert_eq!(fused.len(), 2);
+    assert!((fused[0].score - fused[1].score).abs() < 1e-9);
+    assert_eq!(fused[0].document_uri, "file://a-first.md");
+    assert_eq!(fused[1].document_uri, "file://z-last.md");
+}
+
+#[test]
 fn rrf_includes_items_present_in_only_one_list() {
     let vec_list = vec![sample_hit("only_vec", "d1", 0.99)];
     let mut lex = sample_hit("only_lex", "d2", 10.0);

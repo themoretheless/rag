@@ -35,9 +35,9 @@ pub(super) const RECORD_CAP: usize = 128;
 pub(super) struct Evidence {
     pub records: Vec<(Option<String>, Artifact)>,
     pub rejected: usize,
-    /// Well-formed artifacts dropped only because the record cap was already full.
-    /// Kept apart from `rejected` so a large admitted corpus is never reported as
-    /// malformed input.
+    /// Artifacts dropped without decoding because the record cap was already
+    /// full; malformed overflow lands here too. Kept apart from `rejected` so a
+    /// large admitted corpus is never reported as malformed input.
     pub beyond_cap: usize,
 }
 fn relative(path: &str) -> bool {

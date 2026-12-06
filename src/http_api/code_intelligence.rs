@@ -48,6 +48,9 @@ fn parse_query<T: DeserializeOwned>(values: HashMap<String, String>) -> Result<T
                 | "max_seeds"
                 | "max_tests"
                 | "test_max_work"
+                | "dead_code_max_candidates"
+                | "dead_code_max_documents"
+                | "dead_code_max_bytes"
         ) {
             serde_json::Value::from(value.parse::<u64>().map_err(|_| {
                 crate::AppError::config(format!("{key} must be a nonnegative integer"))
@@ -297,6 +300,28 @@ mod tests {
         assert!(path["paths"].as_array().unwrap().is_empty());
         assert!(path["stale_documents_total"].as_u64().unwrap() > 0);
     }
+    #[test]
+    fn parse_query_keeps_dead_code_budget_fields_numeric() {
+        let values: HashMap<String, String> = [
+            ("project", "demo"),
+            ("dead_code_max_candidates", "100"),
+            ("dead_code_max_documents", "2000"),
+            ("dead_code_max_bytes", "8388608"),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect();
+        let map: RepoMapQuery = parse_query(values.clone()).unwrap();
+        assert_eq!(map.selection.dead_code_max_candidates, Some(100));
+        assert_eq!(map.selection.dead_code_max_documents, Some(2000));
+        assert_eq!(map.selection.dead_code_max_bytes, Some(8_388_608));
+        let impact: ImpactQuery = parse_query(values.clone()).unwrap();
+        assert_eq!(impact.selection.dead_code_max_candidates, Some(100));
+        let mut bad = values;
+        bad.insert("dead_code_max_candidates".into(), "lots".into());
+        assert!(parse_query::<RepoMapQuery>(bad).is_err());
+    }
+
     #[tokio::test]
     async fn git_investigation_requires_allowlisted_repository_and_returns_two_sided_tests() {
         use std::process::Command;

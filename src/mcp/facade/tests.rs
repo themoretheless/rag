@@ -2360,3 +2360,157 @@ async fn export_graph_snapshot_stays_inside_allowed_roots_and_out_of_the_live_da
         .expect("default export next to the database");
     assert!(db_dir.join("graph.json").is_file());
 }
+
+#[tokio::test]
+async fn analysis_tools_scope_snapshots_to_the_requested_project() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("analysis-scope.duckdb");
+    let config = test_config(path.clone(), Vec::new(), 2);
+    let store = crate::testkit::open_test_store(&path).unwrap();
+    let put = |id: &str, wing: &str, path: &str, body: &str| {
+        store
+            .upsert_document(&Document {
+                id: id.into(),
+                uri: format!("file://{path}"),
+                source_file: Some(path.into()),
+                content: body.into(),
+                wing: Some(wing.into()),
+                ..Default::default()
+            })
+            .unwrap();
+    };
+    let py = |unused: &str| {
+        format!(
+            "def entry():\n    work()\n\ndef work():\n    pass\n\ndef {unused}():\n    pass\n\nclass Base:\n    def method(self):\n        pass\n\nclass Derived(Base):\n    pass\n\ndef check(x):\n    if x:\n        return True\n    return False\n"
+        )
+    };
+    put("alpha-lib", "alpha", "/alpha/lib.py", &py("unused_alpha"));
+    put("beta-lib", "beta", "/beta/lib.py", &py("unused_beta"));
+    put(
+        "alpha-sql",
+        "alpha",
+        "/alpha/migrations/001.sql",
+        "CREATE TABLE alpha_table(a int);\nINSERT INTO alpha_table VALUES (1);\n",
+    );
+    put(
+        "beta-sql",
+        "beta",
+        "/beta/migrations/001.sql",
+        "CREATE TABLE beta_table(b int);\nINSERT INTO beta_table VALUES (2);\n",
+    );
+    put(
+        "alpha-css",
+        "alpha",
+        "/alpha/style.css",
+        ".shared_btn{color:red}\n",
+    );
+    put(
+        "beta-css",
+        "beta",
+        "/beta/style.css",
+        ".shared_btn{color:blue}\n",
+    );
+    put(
+        "beta-stale",
+        "beta",
+        "/beta/stale.py",
+        "def stale_fn():\n    pass\n",
+    );
+    crate::code_index::CodeIndex::new(&store)
+        .index_code()
+        .unwrap();
+    // One beta document goes stale after indexing: a project-scoped read must
+    // neither decode it nor report it in freshness diagnostics.
+    put(
+        "beta-stale",
+        "beta",
+        "/beta/stale.py",
+        "def stale_fn():\n    return 1\n",
+    );
+    let server = RagServer::from_context(crate::context::AppContext::new(
+        store,
+        Arc::new(MockEmbedder::new(2)),
+        config,
+    ));
+    fn payload(result: rmcp::model::CallToolResult) -> serde_json::Value {
+        serde_json::from_str(&result.content[0].as_text().unwrap().text).unwrap()
+    }
+    fn scoped(value: &serde_json::Value) {
+        let text = value.to_string();
+        assert!(
+            !text.contains("beta-lib"),
+            "cross-project symbol leak: {text}"
+        );
+        assert!(
+            !text.contains("beta-stale"),
+            "foreign stale diagnostic: {text}"
+        );
+        assert!(!text.contains("beta-sql"), "cross-project SQL leak: {text}");
+        assert!(
+            !text.contains("beta-css"),
+            "cross-project style leak: {text}"
+        );
+        assert!(
+            value["stale_documents"].as_array().unwrap().is_empty(),
+            "stale diagnostics must be project-local: {text}"
+        );
+    }
+
+    // The fixture really collides across projects: an unscoped read sees both.
+    let unscoped: crate::code_index::CodeQuery =
+        serde_json::from_value(serde_json::json!({"symbol":"entry","direction":"both"})).unwrap();
+    let both = payload(server.slice(Parameters(unscoped)).await.unwrap());
+    assert!(both.to_string().contains("beta-lib"), "{both}");
+
+    let q: crate::code_index::CodeQuery = serde_json::from_value(
+        serde_json::json!({"symbol":"entry","project":"alpha","direction":"both"}),
+    )
+    .unwrap();
+    let r = payload(server.slice(Parameters(q)).await.unwrap());
+    scoped(&r);
+    assert!(
+        r["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|i| i["path"].as_str().unwrap().starts_with("/alpha/")),
+        "{r}"
+    );
+
+    let q: crate::code_index::CodeQuery =
+        serde_json::from_value(serde_json::json!({"symbol":"Derived","project":"alpha"})).unwrap();
+    let r = payload(server.inheritance(Parameters(q)).await.unwrap());
+    scoped(&r);
+    assert_eq!(r["items"].as_array().unwrap().len(), 1, "{r}");
+
+    let q: crate::code_index::CodeQuery =
+        serde_json::from_value(serde_json::json!({"project":"alpha","limit":500})).unwrap();
+    let r = payload(server.dead_code(Parameters(q)).await.unwrap());
+    scoped(&r);
+    assert!(r.to_string().contains("unused_alpha"), "{r}");
+
+    let q: crate::code_index::policy::PolicyQuery =
+        serde_json::from_value(serde_json::json!({"symbol":"check","project":"alpha"})).unwrap();
+    let r = payload(server.policy_trace(Parameters(q)).await.unwrap());
+    scoped(&r);
+    assert_eq!(r["found"], true, "{r}");
+
+    let q: crate::code_index::styles::ClassQuery =
+        serde_json::from_value(serde_json::json!({"name":"shared_btn","project":"alpha"})).unwrap();
+    let r = payload(server.class_usage(Parameters(q)).await.unwrap());
+    scoped(&r);
+    assert_eq!(r["total"], 1, "{r}");
+
+    let q: crate::code_index::sql::SqlQuery =
+        serde_json::from_value(serde_json::json!({"project":"alpha"})).unwrap();
+    let r = payload(server.schema(Parameters(q)).await.unwrap());
+    scoped(&r);
+    assert!(r.to_string().contains("alpha_table"), "{r}");
+
+    let q: crate::code_index::sql::SqlQuery =
+        serde_json::from_value(serde_json::json!({"project":"alpha","table":"alpha_table"}))
+            .unwrap();
+    let r = payload(server.table_usage(Parameters(q)).await.unwrap());
+    scoped(&r);
+    assert!(r["total"].as_u64().unwrap() >= 1, "{r}");
+}

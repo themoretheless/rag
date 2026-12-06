@@ -1329,8 +1329,18 @@ fn hydrate_bm25_hits(
     let mut hits = Vec::with_capacity(top_k.min(raw_scored.len()));
     let mut doc_filter_cache: HashMap<String, Option<(String, String)>> = HashMap::new();
     let scoped = filters.has_explicit_scope();
+    // raw_scored arrives score-descending with arbitrary order inside equal-score
+    // ties (chunk ids are random per ingest). Hydrate through the whole tie group
+    // at the top_k boundary, then cut deterministically, so the admitted candidate
+    // set does not depend on random chunk ids.
+    let mut boundary_score: Option<f32> = None;
 
     for (chunk_id, score) in raw_scored {
+        if let Some(boundary) = boundary_score
+            && score.total_cmp(&boundary) == std::cmp::Ordering::Less
+        {
+            break;
+        }
         if scoped && r.disk_v2().is_some() {
             let Some(cid_row) = r.get_projected_by_id("chunks", chunk_id, &["document_id"])? else {
                 continue;
@@ -1380,8 +1390,8 @@ fn hydrate_bm25_hits(
                 section,
                 ..Default::default()
             });
-            if hits.len() >= top_k {
-                break;
+            if hits.len() == top_k {
+                boundary_score = Some(score);
             }
             continue;
         }
@@ -1429,11 +1439,13 @@ fn hydrate_bm25_hits(
             section,
             ..Default::default()
         });
-        if hits.len() >= top_k {
-            break;
+        if hits.len() == top_k {
+            boundary_score = Some(score);
         }
     }
 
+    hits.sort_by(super::search::stable_score_order);
+    hits.truncate(top_k);
     Ok(hits)
 }
 
@@ -1512,12 +1524,22 @@ fn search_lin_bm25(
             return Ok(Vec::new());
         }
         let exhausted_window = scored_idxs.len() >= initial_window;
+        // The window scorer breaks score ties by chunk id (random per ingest).
+        // When the top_k cut falls inside a tie group that reaches the window
+        // edge, excluded documents may share the boundary score, so the admitted
+        // set is not stable across re-ingests. Re-score the full candidate list
+        // and let hydration cut deterministically by document identity.
+        let edge_tie = exhausted_window
+            && scored_idxs[scored_idxs.len() - 1]
+                .1
+                .total_cmp(&scored_idxs[top_k.min(scored_idxs.len()) - 1].1)
+                == std::cmp::Ordering::Equal;
         let raw_scored: Vec<(&str, f32)> = scored_idxs
             .into_iter()
             .filter_map(|(doc_idx, score)| mmap_handle.index.doc_id(doc_idx).map(|id| (id, score)))
             .collect();
         let hits = hydrate_bm25_hits(r, raw_scored, top_k, filters)?;
-        if hits.len() >= top_k || !exhausted_window {
+        if !exhausted_window || (hits.len() >= top_k && !edge_tie) {
             return Ok(hits);
         }
 
@@ -2265,6 +2287,95 @@ mod tests {
         assert!(a > b, "expected cat/mammal doc higher: {a} vs {b}");
         assert!((a - 2.0).abs() < 1e-6);
         assert_eq!(b, 0.0);
+    }
+
+    #[test]
+    fn bm25_ties_truncate_by_document_identity_not_random_chunk_id() {
+        let (_dir, store) = open_store();
+        let now = Utc::now();
+        let mut batch = Vec::new();
+        for i in 0..8u32 {
+            let doc_id = format!("doc-{i}");
+            store
+                .upsert_document(&Document {
+                    id: doc_id.clone(),
+                    uri: format!("file://tied-{i}.md"),
+                    title: format!("Tied {i}"),
+                    content: "Cats are small carnivorous mammals.".into(),
+                    metadata_json: "{}".into(),
+                    created_at: now,
+                    updated_at: now,
+                    wing: Some("projects".into()),
+                    room: Some("alpha".into()),
+                    layer: "raw".into(),
+                    kind: "document".into(),
+                    ..Default::default()
+                })
+                .unwrap();
+            // Chunk ids run opposite to document order: a chunk_id tie-break
+            // picks doc-7, a document-identity tie-break picks doc-0.
+            batch.push(Chunk {
+                id: format!("chunk-{}", 7 - i),
+                document_id: doc_id,
+                chunk_index: 0,
+                content: "Cats are small carnivorous mammals.".into(),
+                embedding: vec![0.0; 4],
+                char_start: 0,
+                char_end: "Cats are small carnivorous mammals.".len() as i32,
+                metadata_json: "{}".into(),
+            });
+        }
+        store.insert_chunks(&batch).unwrap();
+        let hits =
+            search_bm25_with_stemmer(&store, "cats", 1, &LexFilters::default(), Some("porter"))
+                .unwrap();
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].document_id, "doc-0");
+    }
+
+    #[test]
+    fn bm25_window_edge_ties_truncate_by_document_identity() {
+        let (_dir, store) = open_store();
+        let now = Utc::now();
+        let mut batch = Vec::new();
+        // 30 identical docs exceed the global mmap window (max(2*top_k, 24)).
+        // Chunk ids run opposite to document order, so the uri-minimum doc-0
+        // carries the largest chunk id and falls outside the window edge.
+        for i in 0..30u32 {
+            let doc_id = format!("doc-{i}");
+            store
+                .upsert_document(&Document {
+                    id: doc_id.clone(),
+                    uri: format!("file://tied-{i:02}.md"),
+                    title: format!("Tied {i}"),
+                    content: "Cats are small carnivorous mammals.".into(),
+                    metadata_json: "{}".into(),
+                    created_at: now,
+                    updated_at: now,
+                    wing: Some("projects".into()),
+                    room: Some("alpha".into()),
+                    layer: "raw".into(),
+                    kind: "document".into(),
+                    ..Default::default()
+                })
+                .unwrap();
+            batch.push(Chunk {
+                id: format!("chunk-{:02}", 29 - i),
+                document_id: doc_id,
+                chunk_index: 0,
+                content: "Cats are small carnivorous mammals.".into(),
+                embedding: vec![0.0; 4],
+                char_start: 0,
+                char_end: "Cats are small carnivorous mammals.".len() as i32,
+                metadata_json: "{}".into(),
+            });
+        }
+        store.insert_chunks(&batch).unwrap();
+        let hits =
+            search_bm25_with_stemmer(&store, "cats", 1, &LexFilters::default(), Some("porter"))
+                .unwrap();
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].document_id, "doc-0");
     }
 
     #[test]

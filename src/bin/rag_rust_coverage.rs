@@ -381,4 +381,40 @@ mod tests {
         assert!(result.unwrap().status.success());
         assert!(started.elapsed() < Duration::from_secs(5));
     }
+
+    #[test]
+    fn timeout_kills_the_whole_subprocess_group() {
+        let dir = tempfile::tempdir().unwrap();
+        let pidfile = dir.path().join("grandchild.pid");
+        let args = Args {
+            root: dir.path().to_path_buf(),
+            output: dir.path().join("out"),
+            llvm_profdata: PathBuf::from("llvm-profdata"),
+            llvm_cov: PathBuf::from("llvm-cov"),
+            toolchain: "stable".into(),
+            max_tests: 1,
+            command_timeout_secs: 1,
+            include_ignored: false,
+        };
+        let script = format!(
+            "sh -c 'echo $$ > \"{}\"; sleep 30' & wait",
+            pidfile.display()
+        );
+        let command = vec!["sh".to_string(), "-c".to_string(), script];
+        let err = run(&command, dir.path(), &args, None).unwrap_err();
+        assert!(err.to_string().contains("deadline"), "{err}");
+        let pid: i32 = std::fs::read_to_string(&pidfile)
+            .unwrap()
+            .trim()
+            .parse()
+            .unwrap();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while unsafe { libc::kill(pid, 0) } == 0 {
+            assert!(
+                Instant::now() < deadline,
+                "grandchild {pid} survived the timeout kill"
+            );
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
 }

@@ -1230,8 +1230,8 @@ pub struct CodeQuery {
     /// Exact ingested source path. Does not read the filesystem.
     pub path: Option<String>,
     /// Exact project/wing; scopes the MCP snapshot read for callers/callees,
-    /// matching the repo_map/entrypoints/trace_path/HTTP contract. Previously
-    /// accepted by clients but silently dropped during deserialization.
+    /// slice, inheritance and dead_code (routines), matching the
+    /// repo_map/entrypoints/trace_path/HTTP contract.
     pub project: Option<String>,
     /// Maximum returned records, clamped to 1..500.
     pub limit: Option<usize>,

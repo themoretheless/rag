@@ -35,6 +35,8 @@ pub struct PolicyQuery {
     /// Exact symbol ID, qualified name or unambiguous short name.
     pub symbol: String,
     pub path: Option<String>,
+    /// Exact project/wing; scopes the snapshot read to that wing before any
+    /// source is decoded. Omitted means all projects.
     pub project: Option<String>,
     /// Keep matching literal case arms and unconditional/default/unknown context.
     pub action: Option<String>,

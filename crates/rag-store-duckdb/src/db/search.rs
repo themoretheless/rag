@@ -601,9 +601,12 @@ fn finalize_hits(
     Ok(hits)
 }
 
-fn stable_score_order(a: &SearchHit, b: &SearchHit) -> std::cmp::Ordering {
+pub(super) fn stable_score_order(a: &SearchHit, b: &SearchHit) -> std::cmp::Ordering {
     b.score
         .total_cmp(&a.score)
+        // uri is the stable natural key across re-ingests; document_id and
+        // chunk_id are random UUIDs per ingest, so they only order within one store.
+        .then_with(|| a.document_uri.cmp(&b.document_uri))
         .then_with(|| a.document_id.cmp(&b.document_id))
         .then_with(|| a.chunk_index.cmp(&b.chunk_index))
         .then_with(|| a.chunk_id.cmp(&b.chunk_id))
@@ -2200,12 +2203,7 @@ pub fn fuse_rrf(vec_hits: &[SearchHit], lex_hits: &[SearchHit], rrf_k: f32) -> V
         })
         .collect();
 
-    out.sort_by(|a, b| {
-        b.score
-            .partial_cmp(&a.score)
-            .unwrap_or(std::cmp::Ordering::Equal)
-            .then_with(|| a.chunk_id.cmp(&b.chunk_id))
-    });
+    out.sort_by(stable_score_order);
     out
 }
 

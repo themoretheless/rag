@@ -57,6 +57,8 @@ pub struct ClassQuery {
     pub name: Option<String>,
     /// all, missing (uses without definitions), unused (definitions without uses).
     pub mode: Option<String>,
+    /// Exact project/wing; scopes the snapshot read to that wing before any
+    /// source is decoded. Omitted means all projects.
     pub project: Option<String>,
     /// Maximum classes and total evidence sites returned (1..500, default 200).
     pub limit: Option<usize>,

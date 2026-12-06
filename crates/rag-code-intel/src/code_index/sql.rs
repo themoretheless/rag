@@ -1292,7 +1292,8 @@ pub(super) fn snapshot(docs: &HashMap<String, IndexedDocument>) -> SqlSnapshot {
 
 #[derive(Debug, Default, Deserialize, schemars::JsonSchema)]
 pub struct SqlQuery {
-    /// Exact stored project/wing; omitted means all projects.
+    /// Exact project/wing; scopes the snapshot read to that wing before any
+    /// source is decoded. Omitted means all projects.
     pub project: Option<String>,
     /// Qualified or unqualified SQL table identifier, with SQL quoting when needed.
     pub table: Option<String>,

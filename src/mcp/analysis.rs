@@ -317,7 +317,9 @@ impl RagServer {
         &self,
         Parameters(params): Parameters<crate::code_index::policy::PolicyQuery>,
     ) -> Result<CallToolResult, McpError> {
-        let snapshot = self.code_snapshot().await?;
+        let snapshot = self
+            .code_snapshot_in_project(params.project.as_deref())
+            .await?;
         Self::json_result(&snapshot.policy_trace(&params).map_err(Self::map_err)?)
     }
     #[tool(
@@ -328,7 +330,9 @@ impl RagServer {
         &self,
         Parameters(params): Parameters<crate::code_index::styles::ClassQuery>,
     ) -> Result<CallToolResult, McpError> {
-        let snapshot = self.code_snapshot().await?;
+        let snapshot = self
+            .code_snapshot_in_project(params.project.as_deref())
+            .await?;
         Self::json_result(&snapshot.class_usage(&params).map_err(Self::map_err)?)
     }
     #[tool(
@@ -417,7 +421,7 @@ impl RagServer {
         let store = self.store.clone();
         let result = crate::util::run_blocking("schema", move || {
             crate::code_index::CodeIndex::new(&store)
-                .code_snapshot()?
+                .code_snapshot_in_project(params.project.as_deref())?
                 .sql_query("schema", &params)
         })
         .await
@@ -435,7 +439,7 @@ impl RagServer {
         let store = self.store.clone();
         let result = crate::util::run_blocking("table_usage", move || {
             crate::code_index::CodeIndex::new(&store)
-                .code_snapshot()?
+                .code_snapshot_in_project(params.project.as_deref())?
                 .sql_query("table_usage", &params)
         })
         .await
@@ -494,7 +498,7 @@ impl RagServer {
     }
     #[tool(
         name = "dead_code",
-        description = "dead_code_view=routines (default) lists routine candidates; files checks known incoming links/entrypoints plus bounded literal path mentions in stored source documents, with refuted and not_checked evidence. Routines outside possible static reachability, preserving bound values, project-scoped unresolved-name roots and inherited method candidates. Candidates only; never proof that deletion is safe. RAG_TOOLS=full; reports incomplete coverage."
+        description = "dead_code_view=routines (default) lists routine candidates; files checks known incoming links/entrypoints plus bounded literal path mentions in stored source documents, with refuted and not_checked evidence. Routines outside possible static reachability, preserving bound values, project-scoped unresolved-name roots and inherited method candidates. Candidates only; never proof that deletion is safe. project restricts the routines corpus read to that wing before any source is decoded. RAG_TOOLS=full; reports incomplete coverage."
     )]
     pub(super) async fn dead_code(
         &self,
@@ -529,7 +533,9 @@ impl RagServer {
                 ));
             }
         }
-        let snapshot = self.code_snapshot().await?;
+        let snapshot = self
+            .code_snapshot_in_project(params.project.as_deref())
+            .await?;
         Self::json_result(&snapshot.query("dead_code", &params))
     }
     #[tool(
@@ -550,13 +556,15 @@ impl RagServer {
     }
     #[tool(
         name = "slice",
-        description = "Return a bounded structural call subgraph with path/line evidence and no function bodies. direction=back|forward|both; static graph only, not data-flow slicing. RAG_TOOLS=full; reports incomplete coverage."
+        description = "Return a bounded structural call subgraph with path/line evidence and no function bodies. direction=back|forward|both; static graph only, not data-flow slicing. project restricts the corpus read to that wing before any source is decoded. RAG_TOOLS=full; reports incomplete coverage."
     )]
     pub(super) async fn slice(
         &self,
         Parameters(params): Parameters<crate::code_index::CodeQuery>,
     ) -> Result<CallToolResult, McpError> {
-        let snapshot = self.code_snapshot().await?;
+        let snapshot = self
+            .code_snapshot_in_project(params.project.as_deref())
+            .await?;
         Self::json_result(&snapshot.query("slice", &params))
     }
     #[tool(
@@ -661,13 +669,15 @@ impl RagServer {
     }
     #[tool(
         name = "inheritance",
-        description = "List indexed extends/implements relations plus separate Python/JS/TS/PHP same-name inherited method candidates; semantic overrides are not proven. Base targets retain unresolved/ambiguous evidence. Class method lookup uses conservative C3 order or bounded PHP single-class chains; PHP trait composition is bounded; Captured PHP trait-body consumers retain separate binding contexts; runtime subtype and late static dispatch remain unverified. Dynamic dispatch is not guaranteed. RAG_TOOLS=full."
+        description = "List indexed extends/implements relations plus separate Python/JS/TS/PHP same-name inherited method candidates; semantic overrides are not proven. Base targets retain unresolved/ambiguous evidence. Class method lookup uses conservative C3 order or bounded PHP single-class chains; PHP trait composition is bounded; Captured PHP trait-body consumers retain separate binding contexts; runtime subtype and late static dispatch remain unverified. Dynamic dispatch is not guaranteed. project restricts the corpus read to that wing before any source is decoded. RAG_TOOLS=full."
     )]
     pub(super) async fn inheritance(
         &self,
         Parameters(params): Parameters<crate::code_index::CodeQuery>,
     ) -> Result<CallToolResult, McpError> {
-        let snapshot = self.code_snapshot().await?;
+        let snapshot = self
+            .code_snapshot_in_project(params.project.as_deref())
+            .await?;
         Self::json_result(&snapshot.query("inheritance", &params))
     }
     #[tool(
@@ -835,14 +845,9 @@ impl RagServer {
 /// The six read-only `db_*` tools differ only in the operation name; this is
 /// their one body (captured metadata read on the blocking pool).
 impl RagServer {
-    /// Load the code-index snapshot on the blocking pool.
-    async fn code_snapshot(&self) -> Result<crate::code_index::CodeSnapshot, McpError> {
-        self.code_snapshot_in_project(None).await
-    }
-
     /// Load the code-index snapshot, restricting corpus reads to `project`
-    /// (the document wing) before any source is decoded, as `repo_map`,
-    /// `entrypoints`, `trace_path` and the HTTP code endpoints already do.
+    /// (the document wing) before any source is decoded. Every analysis tool
+    /// that accepts a project goes through here, matching the HTTP contract.
     async fn code_snapshot_in_project(
         &self,
         project: Option<&str>,
