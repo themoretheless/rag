@@ -6,10 +6,13 @@ use rag_mcp::code_index::{
     rust_compiler,
 };
 use serde_json::{Value, json};
+#[cfg(unix)]
+use std::os::unix::process::CommandExt;
 use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},
     process::{Command, Output, Stdio},
+    sync::mpsc,
     time::{Duration, Instant},
 };
 
@@ -41,6 +44,8 @@ fn run(
 ) -> anyhow::Result<Output> {
     let mut cmd = Command::new(&command[0]);
     cmd.args(&command[1..]).current_dir(cwd);
+    #[cfg(unix)]
+    cmd.process_group(0);
     for name in [
         "RUSTFLAGS",
         "CARGO_ENCODED_RUSTFLAGS",
@@ -64,12 +69,16 @@ fn run(
         .stderr(Stdio::piped())
         .spawn()
         .with_context(|| format!("coverage subprocess {command:?}"))?;
-    fn drain(mut pipe: impl std::io::Read + Send + 'static) -> std::thread::JoinHandle<Vec<u8>> {
+    fn drain(
+        mut pipe: impl std::io::Read + Send + 'static,
+    ) -> mpsc::Receiver<std::io::Result<Vec<u8>>> {
+        let (sender, receiver) = mpsc::channel();
         std::thread::spawn(move || {
             let mut bytes = Vec::new();
-            let _ = pipe.read_to_end(&mut bytes);
-            bytes
-        })
+            let result = pipe.read_to_end(&mut bytes).map(|_| bytes);
+            let _ = sender.send(result);
+        });
+        receiver
     }
     let stdout = drain(child.stdout.take().context("coverage stdout pipe")?);
     let stderr = drain(child.stderr.take().context("coverage stderr pipe")?);
@@ -80,16 +89,23 @@ fn run(
             break status;
         }
         if start.elapsed() > deadline {
+            kill_process_group(child.id());
             let _ = child.kill();
             let _ = child.wait();
             bail!("coverage subprocess exceeded {deadline:?} deadline: {command:?}");
         }
         std::thread::sleep(Duration::from_millis(20));
     };
+    kill_process_group(child.id());
+    let remaining = deadline.saturating_sub(start.elapsed());
     let output = Output {
         status,
-        stdout: stdout.join().unwrap_or_default(),
-        stderr: stderr.join().unwrap_or_default(),
+        stdout: stdout
+            .recv_timeout(remaining)
+            .context("coverage stdout pipe did not close before deadline")??,
+        stderr: stderr
+            .recv_timeout(deadline.saturating_sub(start.elapsed()))
+            .context("coverage stderr pipe did not close before deadline")??,
     };
     ensure!(
         output.status.success(),
@@ -99,6 +115,18 @@ fn run(
     );
     Ok(output)
 }
+
+#[cfg(unix)]
+fn kill_process_group(pid: u32) {
+    // The collector owns this process group and kills it to close inherited output pipes.
+    unsafe {
+        libc::kill(-(pid as libc::pid_t), libc::SIGKILL);
+    }
+}
+
+#[cfg(not(unix))]
+fn kill_process_group(_: u32) {}
+
 fn main() -> anyhow::Result<()> {
     let args = Args::parse();
     let root = args.root.canonicalize()?;
@@ -320,4 +348,37 @@ fn main() -> anyhow::Result<()> {
     )?;
     println!("{}", json!({"artifact":path,"tests":artifact.tests.len()}));
     Ok(())
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn command_completion_does_not_wait_for_descendants_holding_pipes() {
+        let args = Args {
+            root: PathBuf::new(),
+            output: PathBuf::new(),
+            llvm_profdata: PathBuf::new(),
+            llvm_cov: PathBuf::new(),
+            toolchain: "stable".into(),
+            max_tests: 1,
+            command_timeout_secs: 1,
+            include_ignored: false,
+        };
+        let started = Instant::now();
+        let result = run(
+            &[
+                "python3".into(),
+                "-c".into(),
+                "import subprocess; subprocess.Popen(['python3','-c','import time;time.sleep(10)'])"
+                    .into(),
+            ],
+            Path::new("."),
+            &args,
+            None,
+        );
+        assert!(result.unwrap().status.success());
+        assert!(started.elapsed() < Duration::from_secs(5));
+    }
 }
