@@ -1017,12 +1017,14 @@ fn snapshot_locked_view(
         let id = doc_row.id;
         let path = doc_row.path;
         if path.ends_with(runtime_coverage::SUFFIX) {
-            if out.runtime_coverage.records.len() >= runtime_coverage::RECORD_CAP {
-                out.runtime_coverage.beyond_cap += 1;
-            } else if let Ok(artifact) = runtime_coverage::decode(&doc_row.content) {
-                out.runtime_coverage.records.push((doc_row.wing, artifact));
-            } else {
-                out.runtime_coverage.rejected += 1;
+            match runtime_coverage::decode(&doc_row.content) {
+                Ok(artifact)
+                    if out.runtime_coverage.records.len() < runtime_coverage::RECORD_CAP =>
+                {
+                    out.runtime_coverage.records.push((doc_row.wing, artifact));
+                }
+                Ok(_) => out.runtime_coverage.beyond_cap += 1,
+                Err(_) => out.runtime_coverage.rejected += 1,
             }
             continue;
         }

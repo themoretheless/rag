@@ -478,7 +478,7 @@ mod tests {
     /// Cap overflow used to be counted as malformed input, which mislabelled a
     /// healthy corpus and pinned `fallback_required` for the wrong reason.
     #[test]
-    fn well_formed_artifacts_beyond_the_record_cap_are_not_reported_malformed() {
+    fn overflow_separates_malformed_from_valid_artifacts() {
         let (_dir, store) = fixture();
         let raw = serde_json::to_string(&artifact()).unwrap();
         for index in 0..=RECORD_CAP {
@@ -490,8 +490,9 @@ mod tests {
                 "fixture",
             );
         }
+        put(&store, "zzz.rust-coverage.json", "malformed", 1, "fixture");
         let coverage = query(&store, "left")["runtime_coverage"].clone();
-        assert_eq!(coverage["malformed_artifacts"], 0, "{coverage}");
+        assert_eq!(coverage["malformed_artifacts"], 1, "{coverage}");
         assert_eq!(coverage["beyond_report_cap"], 1, "{coverage}");
         assert!(
             coverage["admitted_artifacts"].as_u64().unwrap() > 0,
