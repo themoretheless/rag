@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/tmp/rag-thir-harness-20261205-v2/qualify_rust_thir_cohort.py", line 127, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/rag-thir-harness-20261205-v2/qualify_rust_thir_cohort.py", line 52, in main
+    placeholders = prepare_excluded_targets(mirror)
+  File "/private/tmp/rag-thir-harness-20261205-v2/capture_rust_compiler.py", line 235, in prepare_excluded_targets
+    raise ValueError("non-library target escaped mirror")
+ValueError: non-library target escaped mirror

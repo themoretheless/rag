@@ -2,6 +2,15 @@
 
 ## Summary: before / after
 
+The numbers below are a frozen snapshot and are deliberately not re-measured. Run
+`python3 scripts/refactor_metrics.py` in a checkout of `facf533` and it reproduces the
+`before` column exactly (`src=149 172`, `crates=21 620`, `tests=5 162`, 255 production
+functions over 80 lines). Structural state since then, measured 2026-12-05: HEAD
+`b85f068` gives `src=71 170`, `crates=140 714`, `tests=7 222`, 4 054 production functions,
+`>80=317 >100=222 >200=58`, 245 `impl Store` methods; the uncommitted working tree on top
+of it gives `src=71 952`, `crates=142 481`, `tests=7 286`, 4 080 functions,
+`>80=320 >100=226 >200=60`. See `docs/OPTIMIZATION_PLAN_20261205.md` O-488, O-509.
+
 Before = `origin/main` `facf533` (2026-11-09); after = this branch at the end
 of Stage 9 (2026-11-11). Each row names the section below that holds the
 method. Runtime rows use the Stage 5 release harness (40 000 chunks, 32 dims,

@@ -1,0 +1,97 @@
+{
+  "status": "completed",
+  "identical_artifact_bytes": true,
+  "definition_parity_with_timed_cohort": true,
+  "runs": [
+    {
+      "command": [
+        "/private/tmp/rag-gap-close-compiler-venv/bin/python",
+        "/Users/themoretheless/Documents/Sources/rag/scripts/capture_rust_compiler.py",
+        "/private/tmp/rag-gap-close-compiler-integration-20261205/sources/ryu",
+        "/private/tmp/rag-gap-close-compiler-integration-20261205/captures/determinism/ryu-0.rust-semantics.json",
+        "--prepare-binary",
+        "/private/tmp/rag-gap-close-compiler-integration-20261205/bin/rag-rust-compiler",
+        "--rust-analyzer",
+        "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rust-analyzer",
+        "--toolchain",
+        "stable",
+        "--request-window",
+        "16",
+        "--syntax-cache",
+        "512",
+        "--timeout",
+        "600",
+        "--prepare-timeout",
+        "240",
+        "--allow-build-scripts"
+      ],
+      "stages": {
+        "sites": 3,
+        "resolved": 1,
+        "wall_seconds": 63.12052358300002,
+        "input_prepare_seconds": 0.7888006659998155,
+        "build_script_seconds": 1.8023928330001127,
+        "request_window": 16,
+        "syntax_cache": 512,
+        "lsp_ready_seconds": 4.484750874999918,
+        "definition_query_seconds": 55.551919291000104
+      },
+      "artifact_sha256": "8654bfd0398a1a8f775cf8e85e6fb816bafc58a7798c4ed2890463f3be39725c"
+    },
+    {
+      "command": [
+        "/private/tmp/rag-gap-close-compiler-venv/bin/python",
+        "/Users/themoretheless/Documents/Sources/rag/scripts/capture_rust_compiler.py",
+        "/private/tmp/rag-gap-close-compiler-integration-20261205/sources/ryu",
+        "/private/tmp/rag-gap-close-compiler-integration-20261205/captures/determinism/ryu-1.rust-semantics.json",
+        "--prepare-binary",
+        "/private/tmp/rag-gap-close-compiler-integration-20261205/bin/rag-rust-compiler",
+        "--rust-analyzer",
+        "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rust-analyzer",
+        "--toolchain",
+        "stable",
+        "--request-window",
+        "16",
+        "--syntax-cache",
+        "512",
+        "--timeout",
+        "600",
+        "--prepare-timeout",
+        "240",
+        "--allow-build-scripts"
+      ],
+      "stages": {
+        "sites": 3,
+        "resolved": 1,
+        "wall_seconds": 34.127216207999936,
+        "input_prepare_seconds": 0.022247458000038023,
+        "build_script_seconds": 1.4509755000001405,
+        "request_window": 16,
+        "syntax_cache": 512,
+        "lsp_ready_seconds": 2.863476750000018,
+        "definition_query_seconds": 29.359295917000054
+      },
+      "artifact_sha256": "8654bfd0398a1a8f775cf8e85e6fb816bafc58a7798c4ed2890463f3be39725c"
+    }
+  ],
+  "timing_cohort": false,
+  "quality_command": [
+    "/private/tmp/rag-gap-close-compiler-venv/bin/python",
+    "/Users/themoretheless/Documents/Sources/rag/scripts/qualify_real_rust_compiler.py",
+    "--binary",
+    "/private/tmp/rag-gap-close-compiler-integration-20261205/bin/rag-mcp",
+    "--native",
+    "/private/tmp/rag-gap-close-compiler-integration-20261205/bin/code_quality_capture",
+    "--prepare",
+    "/private/tmp/rag-gap-close-compiler-integration-20261205/bin/rag-rust-compiler",
+    "--source",
+    "/private/tmp/rag-gap-close-compiler-integration-20261205/sources/ryu",
+    "--oracle",
+    "/private/tmp/rag-gap-close-compiler-integration-20261205/ryu-oracle.json",
+    "--output",
+    "/private/tmp/rag-gap-close-compiler-integration-20261205/captures/determinism/quality-ryu",
+    "--artifact",
+    "/private/tmp/rag-gap-close-compiler-integration-20261205/captures/determinism/ryu-0.rust-semantics.json"
+  ],
+  "native_mcp_parity_sites": 1
+}

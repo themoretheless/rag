@@ -1,0 +1,42 @@
+{
+  "production_database_opened": false,
+  "performance_measurement": false,
+  "source": "Fresh rustc THIR; source-bound DefId correspondence independent of rust-analyzer answers",
+  "capture_sha256": {
+    "itoa": "a148c0a7f12f4613c76959739b206506d8166927af27aa985cee0b24e38b0015",
+    "ryu": "eae0bd8700205f0a8780bd469be2838cea6aacf7431c9be5f513126027d7a8b5",
+    "memchr": "d17d6265190c3dcabed28cfb36efd625b1f9e2e47aec670cf1d9167392a08189"
+  },
+  "manifest_sha256": "679197f8bedb287af5159f0331f8a7dac128146cb90c4b51835e56da1fd3b5aa",
+  "artifacts_sha256": {
+    "summary.json": "9f55f61a9f3cc4d6afcea309c213d5831139b2e4e8f89b495c11ae00b339a5a6",
+    "preflight-path-failure.log": "cc97ddc283b8488567b60788c9e7b37f183bacdda0c917a0b360392c9faada4c",
+    "fresh-run.log": "0d1fba9d4b5fd8d7bce01d841a3144adaf86950032445e7541f9ced9204298e3",
+    "README.md": "c5d56caf7d8eb067de73fcf9a11d9bc2ff3dcddf6b53a06a6d61717d7ba5f7cc",
+    "final-test-source.py": "af9903f98562c985e794a846a78a5d6ff752ecef24da0cc54e740fffd4f20934",
+    "parser-tests.log": "c3a83593d26384c7ba197fc59d784f63c97d392d7d404bd5e99e5f1e4a48395d",
+    "itoa/audit.json": "12452b4b77ea2cae42abcd8de5ff304c7b948a9be04609d86fc89a62eeb38741",
+    "itoa/thir.stderr": "cfa75781107ecd5f8e4f5ca3e403dbcc95bba5c766aca2ec910e76d5170ad010",
+    "itoa/commands.json": "7f1d965e82bf7626034cd88920fe032ee62fd10bae34e1708e0ff0e74e8214f4",
+    "itoa/thir.txt.gz": "7b7d73e9fe3c6a95a4fdd7d04e767e2c0b2a5d3c9aec0a718111df56a76b4300",
+    "itoa/cfg.stderr": "22c7c20939f9851bb3f6a45c3745fb583d0b7d011b3928346341e1429a95015f",
+    "itoa/cfg.stdout": "704401fe95407bc4833520c7ad44021075bcf07599aece59a663ea07c5f27167",
+    "ryu/audit.json": "5d82c9c2a7c33b765be8b29877232b6d73d0bc5177de49649e0b70f1a9a84f7b",
+    "ryu/thir.stderr": "9b37b614c98ba6509142fecba1d349469a0df9df68b801521a16ad08dbe01778",
+    "ryu/commands.json": "a32ac3dbd882a774a7e363943b02f89e54cb6a949ea9ef2efafe4573a81017c5",
+    "ryu/thir.txt.gz": "46f6335be0dd6716fa5d6f87f56af47272fa48900caeb211dc024dc023502d87",
+    "ryu/cfg.stderr": "f59289ac27e7876ae08bc74e21e35f609fbde85a66a4183a41cfe8de48d8df35",
+    "ryu/cfg.stdout": "d309d11b279ecbf31b6979953a41d94bfc383a3cc9ea2d1e42a5422c80eef2c3",
+    "harness/test_audit_rust_thir_cohort.py": "175ce439adcc48884e5bc491a54b5f49e39df820f930eb2313cab0f89f2350bb",
+    "harness/capture_rust_compiler.py": "cdb82348e1b50a1eaef4e147439a9780297408b6a2c1f03f579dc0393a7f2e82",
+    "harness/harness-sha256.json": "4fa7ac63bf911810942bf60c334d76bbc0e42145df2ce2119ea9274b5b206a3f",
+    "harness/qualify_rust_thir_cohort.py": "569a19901a85e75753936a27565d6fcda6cc7bbb680e65485b0cdb080b8cddfc",
+    "harness/audit_rust_thir_cohort.py": "5784786e0d5ca7e51e19dc9bd66119d5d05704768f4b67114c49f43f0207ebdc",
+    "memchr/audit.json": "10a27600690bf225311550ee5d14e13abd04706a62225d1f2ac0e38b3c52850b",
+    "memchr/thir.stderr": "4d6c09100bcb337cb50aa5dfcceee33ec91cabcc22f411615e407a25d7ff2a76",
+    "memchr/commands.json": "0a0538f4425668dbb51afdb7af6892a00864cc4e0cc94f0a2ed8685aa7fcc958",
+    "memchr/thir.txt.gz": "de32a8670c9772d5d7be07d948542aad71892cd249bce5a89cf3c9a5314dcae9",
+    "memchr/cfg.stderr": "d40f8344f1433d7a13f2a977896c012197dd3e6710ebd760b52cf21c6543b829",
+    "memchr/cfg.stdout": "d7c6e83c7abdc6a04d9b1b7dce7ae494641c1710cc703ebf88993683dac6e1c4"
+  }
+}

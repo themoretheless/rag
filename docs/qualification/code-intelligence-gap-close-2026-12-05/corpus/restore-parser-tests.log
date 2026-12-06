@@ -1,0 +1,8 @@
+test_invalid_archives_never_publish_partial_sources (test_restore_rust_library_corpus.Restore.test_invalid_archives_never_publish_partial_sources) ... ok
+test_only_whitelist_files_and_no_overwrite (test_restore_rust_library_corpus.Restore.test_only_whitelist_files_and_no_overwrite) ... ok
+test_exact_body_mapping_unicode_and_unmatched_hygiene (test_audit_rust_thir_cohort.ThirCorrespondenceTests.test_exact_body_mapping_unicode_and_unmatched_hygiene) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.048s
+
+OK

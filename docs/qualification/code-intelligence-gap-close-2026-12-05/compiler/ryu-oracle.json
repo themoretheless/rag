@@ -1,0 +1,25 @@
+{
+  "cases": [
+    {
+      "path": "src/lib.rs",
+      "range": [
+        3,
+        39,
+        3,
+        45
+      ],
+      "syntax_class": "direct_call",
+      "expected": [
+        {
+          "path": "src/lib.rs",
+          "range": [
+            2,
+            7,
+            2,
+            13
+          ]
+        }
+      ]
+    }
+  ]
+}

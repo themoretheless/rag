@@ -10,7 +10,8 @@
 
 This file contains sequencing, not feature research. `FEATURES.md`,
 `BACKLOG_500.md`, and the tool matrices are historical input; unchecked items in
-those files are not commitments.
+those files are not commitments. Optimisation work is tracked in
+[`OPTIMIZATION_PLAN_20261205.md`](OPTIMIZATION_PLAN_20261205.md), which supersedes the unchecked part of `BACKLOG_500.md`.
 
 ## Shipped baseline
 

@@ -1,0 +1,5 @@
+# Per-test Rust LLVM observations — 2026-12-05
+
+Actual two isolated library tests compiled and executed with Rust stable and matching LLVM tools. Each has a separate profile/export. Expected source labels: left -> covers_left (indirect black_box function pointer), right -> covers_right. Real stdio MCP verifies these selections; static calls-only graph has no left test witness. Changed source bytes reject the observations, identical restoration readmits them, and opt-out returns static-only behavior. No test is authorized to be omitted automatically.
+
+Artifacts are historical observations under the original owned temporary source root; the stored evidence is renamed coverage-artifact.json to avoid activating it through documentation ingestion. No production DB was opened. The source inventory/test discovery/external environment remains bounded, not universal runtime coverage. Reproduce with scripts/smoke_rust_runtime_coverage.py --output NEW_DIRECTORY. Current full-workspace gate is reported separately.

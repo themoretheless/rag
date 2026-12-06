@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "actual_isolated_tests": 2,
+  "native_guards": 3,
+  "function_pointer_static_calls_absent": true,
+  "runtime_line_selection_verified": true,
+  "stale_rejection_and_restoration": true,
+  "automatic_test_omission_authorized": false,
+  "source_sha256": {
+    "src/bin/rag_rust_coverage.rs": "fb07668c7018086575920230ae0ebeb6434dfc55ecae79745f09d1e7efbd84ba",
+    "crates/rag-code-intel/src/code_index/runtime_coverage.rs": "cf7beb4cf5ed5c9e3ce6c504a2bf19730bd0f85f9fbc02d688321a4ff7a6aea6",
+    "scripts/smoke_rust_runtime_coverage.py": "8ef67bb4795e8f1e354f9dfece1c6efcf2b78fef44f5912065112265167913a0"
+  },
+  "server_sha256": "1ade96ccb383dc1bc7afcf46ac54676b44cab16cca5d582507f6258f5c658054",
+  "collector_sha256": "a2cd1de2679319f63b5c55cd3d0b234ec8e2202e594ac4516bc30a65c30628df"
+}

@@ -1,0 +1,1414 @@
+{
+  "status": "passed",
+  "actual_test_runs": 2,
+  "independent_expected_mapping": {
+    "left": "covers_left",
+    "right": "covers_right"
+  },
+  "mcp": {
+    "left": {
+      "absence_proven": false,
+      "ambiguous_candidates_included": true,
+      "ambiguous_reference_sites": 0,
+      "binding_diagnostics": [],
+      "binding_diagnostics_total": 0,
+      "commands_require_matching_captured_sources": true,
+      "coverage_complete": false,
+      "depth_limited": false,
+      "direct_test_host_matches": 0,
+      "fallback_commands": [
+        {
+          "argv": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+            "--workspace",
+            "--all-targets"
+          ],
+          "configuration_review_required": true,
+          "executed": false,
+          "kind": "cargo_full_suite_candidate"
+        }
+      ],
+      "fallback_commands_truncated": false,
+      "fallback_manifests_total": 1,
+      "filesystem_freshness_checked": false,
+      "host_dependencies_enabled": true,
+      "host_dependency_traversal": {
+        "applied": false,
+        "calls_inferred": false,
+        "candidate_availability_only": true
+      },
+      "host_invocation_match_work": 0,
+      "index_rev": 1,
+      "invocation_match_work": 0,
+      "items": [],
+      "limitations": [
+        "static witness paths; admitted runtime line observations are reported separately; generated/dynamic/unsupported tests may be absent",
+        "unknown cfg stays uncertain; explicit features/target retain captured scope",
+        "test executors and build success are not verified by this query",
+        "Rust commands use substring filters; custom harness commands are unfiltered",
+        "no historical command is safe to run against a different source state"
+      ],
+      "limits": {
+        "depth": 10,
+        "tests": 100,
+        "work": 50000
+      },
+      "observed_test_entrypoints": 2,
+      "parse_errors": [],
+      "parse_errors_total": 0,
+      "recommendation": "run_full_suite_for_relevant_build_configurations; listed commands are investigation candidates",
+      "related_tests_total_in_examined_graph": 0,
+      "runtime_coverage": {
+        "admitted_artifacts": 1,
+        "artifacts": [
+          {
+            "compiler_version": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8\n",
+            "provider": "llvm-cov",
+            "root": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source",
+            "status": "admitted",
+            "tests": 2
+          }
+        ],
+        "available": true,
+        "evidence_scope": "historical per-test LLVM line observations pinned to ingested source/configuration bytes",
+        "external_dependencies_verified": false,
+        "fallback_reason": "missing_stale_or_incomplete_evidence_requires_full_relevant_suite; coverage never proves future absence",
+        "fallback_required": false,
+        "filesystem_freshness_checked": false,
+        "items": [
+          {
+            "commands": [
+              {
+                "argv": [
+                  "cargo",
+                  "test",
+                  "--manifest-path",
+                  "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+                  "--lib",
+                  "covers_left"
+                ],
+                "configuration_review_required": true,
+                "cwd": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source",
+                "executed": false,
+                "filter_applied": true,
+                "filter_mode": "substring",
+                "kind": "cargo_test",
+                "manifest": {
+                  "content_hash": "797560942c3b313b8c644aa8e30d7917087669e99000764e332e6dc34d065bd1",
+                  "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+                  "project": "coverage",
+                  "revision": 1
+                },
+                "target_kind": "lib",
+                "target_name": "runtime-coverage-fixture",
+                "test_source_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93"
+              }
+            ],
+            "harness_name": "tests::covers_left",
+            "observed_run": {
+              "command": [
+                "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/observed/target/debug/deps/runtime_coverage_fixture-50201c382891133c",
+                "--exact",
+                "tests::covers_left",
+                "--test-threads=1"
+              ],
+              "exit_code": 0
+            },
+            "runtime_dispatch_proven": false,
+            "symbol": {
+              "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+              "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+              "documentation_examined": true,
+              "end_byte": 228,
+              "end_line": 13,
+              "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left",
+              "kind": "function_item",
+              "name": "covers_left",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+              "qualified_name": "tests::covers_left",
+              "revision": 1,
+              "signature": "fn covers_left()",
+              "start_byte": 104,
+              "start_line": 10
+            },
+            "witnesses": [
+              {
+                "basis": "executed_llvm_source_lines_overlap_symbol_span",
+                "line_witnesses_truncated": false,
+                "lines": [
+                  1,
+                  2,
+                  3
+                ],
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+                "symbol_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left"
+              }
+            ]
+          }
+        ],
+        "malformed_artifacts": 0,
+        "max_work": 50000,
+        "safe_to_skip_unlisted_tests": false,
+        "test_discovery_complete": false,
+        "total": 1,
+        "truncated": false,
+        "work": 15,
+        "work_exhausted": false
+      },
+      "runtime_coverage_measured": true,
+      "rust_build_contexts": [],
+      "rust_build_contexts_total": 0,
+      "safe_to_skip_unlisted_tests": false,
+      "seeds": [
+        {
+          "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+          "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+          "documentation_examined": true,
+          "end_byte": 30,
+          "end_line": 3,
+          "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left",
+          "kind": "function_item",
+          "name": "left",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+          "qualified_name": "left",
+          "revision": 1,
+          "signature": "pub fn left() -> u8",
+          "start_byte": 0,
+          "start_line": 1
+        }
+      ],
+      "selectors": [
+        {
+          "candidates": [
+            {
+              "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+              "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+              "documentation_examined": true,
+              "end_byte": 30,
+              "end_line": 3,
+              "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left",
+              "kind": "function_item",
+              "name": "left",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+              "qualified_name": "left",
+              "revision": 1,
+              "signature": "pub fn left() -> u8",
+              "start_byte": 0,
+              "start_line": 1
+            }
+          ],
+          "selector": "left",
+          "test_context_id_remapped": false,
+          "total": 1,
+          "truncated": false
+        }
+      ],
+      "stale_documents": [],
+      "stale_documents_total": 0,
+      "status": "related_tests",
+      "test_discovery_complete": false,
+      "trait_context_traversal": {
+        "applied": true,
+        "context_correlation_proven": false,
+        "matching": "captured_lexical_trait_frames",
+        "metadata_incomplete": false,
+        "runtime_contexts_complete": false,
+        "state_limit": 65536,
+        "state_limited": false,
+        "states_visited": 1,
+        "symbol_witnesses_deduplicated": false,
+        "transitions_pruned": 0,
+        "work_limit": 49999,
+        "work_limited": false,
+        "work_steps": 0
+      },
+      "traversal_metadata_incomplete": false,
+      "traversal_truncated": false,
+      "truncated": false,
+      "unindexed_documents": [],
+      "unindexed_documents_total": 0,
+      "unresolved_reference_sites": 1,
+      "view": "test_cfg_overlay_of_fresh_captured_inputs",
+      "work": 1,
+      "work_exhausted": false
+    },
+    "right": {
+      "absence_proven": false,
+      "ambiguous_candidates_included": true,
+      "ambiguous_reference_sites": 0,
+      "binding_diagnostics": [],
+      "binding_diagnostics_total": 0,
+      "commands_require_matching_captured_sources": true,
+      "coverage_complete": false,
+      "depth_limited": false,
+      "direct_test_host_matches": 0,
+      "fallback_commands": [
+        {
+          "argv": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+            "--workspace",
+            "--all-targets"
+          ],
+          "configuration_review_required": true,
+          "executed": false,
+          "kind": "cargo_full_suite_candidate"
+        }
+      ],
+      "fallback_commands_truncated": false,
+      "fallback_manifests_total": 1,
+      "filesystem_freshness_checked": false,
+      "host_dependencies_enabled": true,
+      "host_dependency_traversal": {
+        "applied": false,
+        "calls_inferred": false,
+        "candidate_availability_only": true
+      },
+      "host_invocation_match_work": 0,
+      "index_rev": 1,
+      "invocation_match_work": 0,
+      "items": [],
+      "limitations": [
+        "static witness paths; admitted runtime line observations are reported separately; generated/dynamic/unsupported tests may be absent",
+        "unknown cfg stays uncertain; explicit features/target retain captured scope",
+        "test executors and build success are not verified by this query",
+        "Rust commands use substring filters; custom harness commands are unfiltered",
+        "no historical command is safe to run against a different source state"
+      ],
+      "limits": {
+        "depth": 10,
+        "tests": 100,
+        "work": 50000
+      },
+      "observed_test_entrypoints": 2,
+      "parse_errors": [],
+      "parse_errors_total": 0,
+      "recommendation": "run_full_suite_for_relevant_build_configurations; listed commands are investigation candidates",
+      "related_tests_total_in_examined_graph": 0,
+      "runtime_coverage": {
+        "admitted_artifacts": 1,
+        "artifacts": [
+          {
+            "compiler_version": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8\n",
+            "provider": "llvm-cov",
+            "root": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source",
+            "status": "admitted",
+            "tests": 2
+          }
+        ],
+        "available": true,
+        "evidence_scope": "historical per-test LLVM line observations pinned to ingested source/configuration bytes",
+        "external_dependencies_verified": false,
+        "fallback_reason": "missing_stale_or_incomplete_evidence_requires_full_relevant_suite; coverage never proves future absence",
+        "fallback_required": false,
+        "filesystem_freshness_checked": false,
+        "items": [
+          {
+            "commands": [
+              {
+                "argv": [
+                  "cargo",
+                  "test",
+                  "--manifest-path",
+                  "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+                  "--lib",
+                  "covers_right"
+                ],
+                "configuration_review_required": true,
+                "cwd": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source",
+                "executed": false,
+                "filter_applied": true,
+                "filter_mode": "substring",
+                "kind": "cargo_test",
+                "manifest": {
+                  "content_hash": "797560942c3b313b8c644aa8e30d7917087669e99000764e332e6dc34d065bd1",
+                  "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+                  "project": "coverage",
+                  "revision": 1
+                },
+                "target_kind": "lib",
+                "target_name": "runtime-coverage-fixture",
+                "test_source_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93"
+              }
+            ],
+            "harness_name": "tests::covers_right",
+            "observed_run": {
+              "command": [
+                "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/observed/target/debug/deps/runtime_coverage_fixture-50201c382891133c",
+                "--exact",
+                "tests::covers_right",
+                "--test-threads=1"
+              ],
+              "exit_code": 0
+            },
+            "runtime_dispatch_proven": false,
+            "symbol": {
+              "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+              "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+              "documentation_examined": true,
+              "end_byte": 310,
+              "end_line": 17,
+              "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:245:covers_right",
+              "kind": "function_item",
+              "name": "covers_right",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+              "qualified_name": "tests::covers_right",
+              "revision": 1,
+              "signature": "fn covers_right()",
+              "start_byte": 245,
+              "start_line": 15
+            },
+            "witnesses": [
+              {
+                "basis": "executed_llvm_source_lines_overlap_symbol_span",
+                "line_witnesses_truncated": false,
+                "lines": [
+                  4,
+                  5,
+                  6
+                ],
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+                "symbol_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:31:right"
+              }
+            ]
+          }
+        ],
+        "malformed_artifacts": 0,
+        "max_work": 50000,
+        "safe_to_skip_unlisted_tests": false,
+        "test_discovery_complete": false,
+        "total": 1,
+        "truncated": false,
+        "work": 15,
+        "work_exhausted": false
+      },
+      "runtime_coverage_measured": true,
+      "rust_build_contexts": [],
+      "rust_build_contexts_total": 0,
+      "safe_to_skip_unlisted_tests": false,
+      "seeds": [
+        {
+          "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+          "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+          "documentation_examined": true,
+          "end_byte": 62,
+          "end_line": 6,
+          "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:31:right",
+          "kind": "function_item",
+          "name": "right",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+          "qualified_name": "right",
+          "revision": 1,
+          "signature": "pub fn right() -> u8",
+          "start_byte": 31,
+          "start_line": 4
+        }
+      ],
+      "selectors": [
+        {
+          "candidates": [
+            {
+              "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+              "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+              "documentation_examined": true,
+              "end_byte": 62,
+              "end_line": 6,
+              "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:31:right",
+              "kind": "function_item",
+              "name": "right",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+              "qualified_name": "right",
+              "revision": 1,
+              "signature": "pub fn right() -> u8",
+              "start_byte": 31,
+              "start_line": 4
+            }
+          ],
+          "selector": "right",
+          "test_context_id_remapped": false,
+          "total": 1,
+          "truncated": false
+        }
+      ],
+      "stale_documents": [],
+      "stale_documents_total": 0,
+      "status": "related_tests",
+      "test_discovery_complete": false,
+      "trait_context_traversal": {
+        "applied": true,
+        "context_correlation_proven": false,
+        "matching": "captured_lexical_trait_frames",
+        "metadata_incomplete": false,
+        "runtime_contexts_complete": false,
+        "state_limit": 65536,
+        "state_limited": false,
+        "states_visited": 1,
+        "symbol_witnesses_deduplicated": false,
+        "transitions_pruned": 0,
+        "work_limit": 49999,
+        "work_limited": false,
+        "work_steps": 0
+      },
+      "traversal_metadata_incomplete": false,
+      "traversal_truncated": false,
+      "truncated": false,
+      "unindexed_documents": [],
+      "unindexed_documents_total": 0,
+      "unresolved_reference_sites": 1,
+      "view": "test_cfg_overlay_of_fresh_captured_inputs",
+      "work": 1,
+      "work_exhausted": false
+    },
+    "stale": {
+      "absence_proven": false,
+      "ambiguous_candidates_included": true,
+      "ambiguous_reference_sites": 0,
+      "binding_diagnostics": [],
+      "binding_diagnostics_total": 0,
+      "commands_require_matching_captured_sources": true,
+      "coverage_complete": false,
+      "depth_limited": false,
+      "direct_test_host_matches": 0,
+      "fallback_commands": [
+        {
+          "argv": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+            "--workspace",
+            "--all-targets"
+          ],
+          "configuration_review_required": true,
+          "executed": false,
+          "kind": "cargo_full_suite_candidate"
+        }
+      ],
+      "fallback_commands_truncated": false,
+      "fallback_manifests_total": 1,
+      "filesystem_freshness_checked": false,
+      "host_dependencies_enabled": true,
+      "host_dependency_traversal": {
+        "applied": false,
+        "calls_inferred": false,
+        "candidate_availability_only": true
+      },
+      "host_invocation_match_work": 0,
+      "index_rev": 2,
+      "invocation_match_work": 1,
+      "items": [
+        {
+          "command_status": "candidate_requires_review",
+          "commands": [
+            {
+              "argv": [
+                "cargo",
+                "test",
+                "--manifest-path",
+                "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+                "--lib",
+                "covers_left"
+              ],
+              "configuration_review_required": true,
+              "cwd": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source",
+              "executed": false,
+              "filter_applied": true,
+              "filter_mode": "substring",
+              "kind": "cargo_test",
+              "manifest": {
+                "content_hash": "797560942c3b313b8c644aa8e30d7917087669e99000764e332e6dc34d065bd1",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+                "project": "coverage",
+                "revision": 1
+              },
+              "target_kind": "lib",
+              "target_name": "runtime-coverage-fixture",
+              "test_source_hash": "4207076e369b96ff0929fae9a5965e89c0f7e55a8cf3eda9864858dc75276165"
+            }
+          ],
+          "commands_total": 1,
+          "commands_truncated": false,
+          "effective_test_method": null,
+          "entrypoint": {
+            "content_hash": "4207076e369b96ff0929fae9a5965e89c0f7e55a8cf3eda9864858dc75276165",
+            "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+            "handler_expression": null,
+            "kind": "test_function",
+            "line": 10,
+            "method": null,
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+            "project": "coverage",
+            "provenance": "derived",
+            "resolution": "resolved_static",
+            "revision": 2,
+            "route": null,
+            "start_byte": 104,
+            "symbol_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left"
+          },
+          "path": {
+            "captured_trait_frames_matched": true,
+            "complete_to_seed": true,
+            "runtime_context_correlation_proven": false,
+            "steps": [
+              {
+                "evidence": {
+                  "candidates": [
+                    "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left"
+                  ],
+                  "provenance": "derived",
+                  "reference": {
+                    "caller": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left",
+                    "column": 48,
+                    "content_hash": "4207076e369b96ff0929fae9a5965e89c0f7e55a8cf3eda9864858dc75276165",
+                    "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+                    "expression": "super::left",
+                    "is_call": false,
+                    "line": 11,
+                    "name": "left",
+                    "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+                    "revision": 2,
+                    "start_byte": 163
+                  },
+                  "resolution": "resolved_static",
+                  "resolution_basis": "module_path"
+                },
+                "relation": "bound_reference",
+                "source_context": null,
+                "source_symbol_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left",
+                "target_context": null,
+                "target_symbol_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left"
+              }
+            ],
+            "symbols": [
+              {
+                "content_hash": "4207076e369b96ff0929fae9a5965e89c0f7e55a8cf3eda9864858dc75276165",
+                "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+                "documentation_examined": true,
+                "end_byte": 228,
+                "end_line": 13,
+                "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left",
+                "kind": "function_item",
+                "name": "covers_left",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+                "qualified_name": "tests::covers_left",
+                "revision": 2,
+                "signature": "fn covers_left()",
+                "start_byte": 104,
+                "start_line": 10
+              },
+              {
+                "content_hash": "4207076e369b96ff0929fae9a5965e89c0f7e55a8cf3eda9864858dc75276165",
+                "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+                "documentation_examined": true,
+                "end_byte": 30,
+                "end_line": 3,
+                "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left",
+                "kind": "function_item",
+                "name": "left",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+                "qualified_name": "left",
+                "revision": 2,
+                "signature": "pub fn left() -> u8",
+                "start_byte": 0,
+                "start_line": 1
+              }
+            ],
+            "trait_context_symbols": []
+          },
+          "reason": "static_dependency",
+          "seed_symbol_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left",
+          "symbol": {
+            "content_hash": "4207076e369b96ff0929fae9a5965e89c0f7e55a8cf3eda9864858dc75276165",
+            "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+            "documentation_examined": true,
+            "end_byte": 228,
+            "end_line": 13,
+            "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left",
+            "kind": "function_item",
+            "name": "covers_left",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+            "qualified_name": "tests::covers_left",
+            "revision": 2,
+            "signature": "fn covers_left()",
+            "start_byte": 104,
+            "start_line": 10
+          },
+          "test_host": null
+        }
+      ],
+      "limitations": [
+        "static witness paths; admitted runtime line observations are reported separately; generated/dynamic/unsupported tests may be absent",
+        "unknown cfg stays uncertain; explicit features/target retain captured scope",
+        "test executors and build success are not verified by this query",
+        "Rust commands use substring filters; custom harness commands are unfiltered",
+        "no historical command is safe to run against a different source state"
+      ],
+      "limits": {
+        "depth": 10,
+        "tests": 100,
+        "work": 50000
+      },
+      "observed_test_entrypoints": 2,
+      "parse_errors": [],
+      "parse_errors_total": 0,
+      "recommendation": "run_full_suite_for_relevant_build_configurations; listed commands are investigation candidates",
+      "related_tests_total_in_examined_graph": 1,
+      "runtime_coverage": {
+        "admitted_artifacts": 0,
+        "artifacts": [
+          {
+            "reason": "stale_missing_extra_or_duplicate_inputs",
+            "root": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source",
+            "status": "rejected"
+          }
+        ],
+        "available": false,
+        "evidence_scope": "historical per-test LLVM line observations pinned to ingested source/configuration bytes",
+        "external_dependencies_verified": false,
+        "fallback_reason": "missing_stale_or_incomplete_evidence_requires_full_relevant_suite; coverage never proves future absence",
+        "fallback_required": true,
+        "filesystem_freshness_checked": false,
+        "items": [],
+        "malformed_artifacts": 0,
+        "max_work": 50000,
+        "safe_to_skip_unlisted_tests": false,
+        "test_discovery_complete": false,
+        "total": 0,
+        "truncated": false,
+        "work": 15,
+        "work_exhausted": false
+      },
+      "runtime_coverage_measured": false,
+      "rust_build_contexts": [],
+      "rust_build_contexts_total": 0,
+      "safe_to_skip_unlisted_tests": false,
+      "seeds": [
+        {
+          "content_hash": "4207076e369b96ff0929fae9a5965e89c0f7e55a8cf3eda9864858dc75276165",
+          "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+          "documentation_examined": true,
+          "end_byte": 30,
+          "end_line": 3,
+          "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left",
+          "kind": "function_item",
+          "name": "left",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+          "qualified_name": "left",
+          "revision": 2,
+          "signature": "pub fn left() -> u8",
+          "start_byte": 0,
+          "start_line": 1
+        }
+      ],
+      "selectors": [
+        {
+          "candidates": [
+            {
+              "content_hash": "4207076e369b96ff0929fae9a5965e89c0f7e55a8cf3eda9864858dc75276165",
+              "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+              "documentation_examined": true,
+              "end_byte": 30,
+              "end_line": 3,
+              "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left",
+              "kind": "function_item",
+              "name": "left",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+              "qualified_name": "left",
+              "revision": 2,
+              "signature": "pub fn left() -> u8",
+              "start_byte": 0,
+              "start_line": 1
+            }
+          ],
+          "selector": "left",
+          "test_context_id_remapped": false,
+          "total": 1,
+          "truncated": false
+        }
+      ],
+      "stale_documents": [],
+      "stale_documents_total": 0,
+      "status": "related_tests",
+      "test_discovery_complete": false,
+      "trait_context_traversal": {
+        "applied": true,
+        "context_correlation_proven": false,
+        "matching": "captured_lexical_trait_frames",
+        "metadata_incomplete": false,
+        "runtime_contexts_complete": false,
+        "state_limit": 65536,
+        "state_limited": false,
+        "states_visited": 2,
+        "symbol_witnesses_deduplicated": false,
+        "transitions_pruned": 0,
+        "work_limit": 49986,
+        "work_limited": false,
+        "work_steps": 1
+      },
+      "traversal_metadata_incomplete": false,
+      "traversal_truncated": false,
+      "truncated": false,
+      "unindexed_documents": [],
+      "unindexed_documents_total": 0,
+      "unresolved_reference_sites": 12,
+      "view": "test_cfg_overlay_of_fresh_captured_inputs",
+      "work": 16,
+      "work_exhausted": false
+    },
+    "restored": {
+      "absence_proven": false,
+      "ambiguous_candidates_included": true,
+      "ambiguous_reference_sites": 0,
+      "binding_diagnostics": [],
+      "binding_diagnostics_total": 0,
+      "commands_require_matching_captured_sources": true,
+      "coverage_complete": false,
+      "depth_limited": false,
+      "direct_test_host_matches": 0,
+      "fallback_commands": [
+        {
+          "argv": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+            "--workspace",
+            "--all-targets"
+          ],
+          "configuration_review_required": true,
+          "executed": false,
+          "kind": "cargo_full_suite_candidate"
+        }
+      ],
+      "fallback_commands_truncated": false,
+      "fallback_manifests_total": 1,
+      "filesystem_freshness_checked": false,
+      "host_dependencies_enabled": true,
+      "host_dependency_traversal": {
+        "applied": false,
+        "calls_inferred": false,
+        "candidate_availability_only": true
+      },
+      "host_invocation_match_work": 0,
+      "index_rev": 3,
+      "invocation_match_work": 1,
+      "items": [
+        {
+          "command_status": "candidate_requires_review",
+          "commands": [
+            {
+              "argv": [
+                "cargo",
+                "test",
+                "--manifest-path",
+                "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+                "--lib",
+                "covers_left"
+              ],
+              "configuration_review_required": true,
+              "cwd": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source",
+              "executed": false,
+              "filter_applied": true,
+              "filter_mode": "substring",
+              "kind": "cargo_test",
+              "manifest": {
+                "content_hash": "797560942c3b313b8c644aa8e30d7917087669e99000764e332e6dc34d065bd1",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+                "project": "coverage",
+                "revision": 1
+              },
+              "target_kind": "lib",
+              "target_name": "runtime-coverage-fixture",
+              "test_source_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93"
+            }
+          ],
+          "commands_total": 1,
+          "commands_truncated": false,
+          "effective_test_method": null,
+          "entrypoint": {
+            "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+            "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+            "handler_expression": null,
+            "kind": "test_function",
+            "line": 10,
+            "method": null,
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+            "project": "coverage",
+            "provenance": "derived",
+            "resolution": "resolved_static",
+            "revision": 3,
+            "route": null,
+            "start_byte": 104,
+            "symbol_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left"
+          },
+          "path": {
+            "captured_trait_frames_matched": true,
+            "complete_to_seed": true,
+            "runtime_context_correlation_proven": false,
+            "steps": [
+              {
+                "evidence": {
+                  "candidates": [
+                    "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left"
+                  ],
+                  "provenance": "derived",
+                  "reference": {
+                    "caller": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left",
+                    "column": 48,
+                    "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+                    "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+                    "expression": "super::left",
+                    "is_call": false,
+                    "line": 11,
+                    "name": "left",
+                    "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+                    "revision": 3,
+                    "start_byte": 163
+                  },
+                  "resolution": "resolved_static",
+                  "resolution_basis": "module_path"
+                },
+                "relation": "bound_reference",
+                "source_context": null,
+                "source_symbol_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left",
+                "target_context": null,
+                "target_symbol_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left"
+              }
+            ],
+            "symbols": [
+              {
+                "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+                "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+                "documentation_examined": true,
+                "end_byte": 228,
+                "end_line": 13,
+                "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left",
+                "kind": "function_item",
+                "name": "covers_left",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+                "qualified_name": "tests::covers_left",
+                "revision": 3,
+                "signature": "fn covers_left()",
+                "start_byte": 104,
+                "start_line": 10
+              },
+              {
+                "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+                "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+                "documentation_examined": true,
+                "end_byte": 30,
+                "end_line": 3,
+                "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left",
+                "kind": "function_item",
+                "name": "left",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+                "qualified_name": "left",
+                "revision": 3,
+                "signature": "pub fn left() -> u8",
+                "start_byte": 0,
+                "start_line": 1
+              }
+            ],
+            "trait_context_symbols": []
+          },
+          "reason": "static_dependency",
+          "seed_symbol_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left",
+          "symbol": {
+            "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+            "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+            "documentation_examined": true,
+            "end_byte": 228,
+            "end_line": 13,
+            "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left",
+            "kind": "function_item",
+            "name": "covers_left",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+            "qualified_name": "tests::covers_left",
+            "revision": 3,
+            "signature": "fn covers_left()",
+            "start_byte": 104,
+            "start_line": 10
+          },
+          "test_host": null
+        }
+      ],
+      "limitations": [
+        "static witness paths; admitted runtime line observations are reported separately; generated/dynamic/unsupported tests may be absent",
+        "unknown cfg stays uncertain; explicit features/target retain captured scope",
+        "test executors and build success are not verified by this query",
+        "Rust commands use substring filters; custom harness commands are unfiltered",
+        "no historical command is safe to run against a different source state"
+      ],
+      "limits": {
+        "depth": 10,
+        "tests": 100,
+        "work": 50000
+      },
+      "observed_test_entrypoints": 2,
+      "parse_errors": [],
+      "parse_errors_total": 0,
+      "recommendation": "run_full_suite_for_relevant_build_configurations; listed commands are investigation candidates",
+      "related_tests_total_in_examined_graph": 1,
+      "runtime_coverage": {
+        "admitted_artifacts": 1,
+        "artifacts": [
+          {
+            "compiler_version": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8\n",
+            "provider": "llvm-cov",
+            "root": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source",
+            "status": "admitted",
+            "tests": 2
+          }
+        ],
+        "available": true,
+        "evidence_scope": "historical per-test LLVM line observations pinned to ingested source/configuration bytes",
+        "external_dependencies_verified": false,
+        "fallback_reason": "missing_stale_or_incomplete_evidence_requires_full_relevant_suite; coverage never proves future absence",
+        "fallback_required": false,
+        "filesystem_freshness_checked": false,
+        "items": [
+          {
+            "commands": [
+              {
+                "argv": [
+                  "cargo",
+                  "test",
+                  "--manifest-path",
+                  "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+                  "--lib",
+                  "covers_left"
+                ],
+                "configuration_review_required": true,
+                "cwd": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source",
+                "executed": false,
+                "filter_applied": true,
+                "filter_mode": "substring",
+                "kind": "cargo_test",
+                "manifest": {
+                  "content_hash": "797560942c3b313b8c644aa8e30d7917087669e99000764e332e6dc34d065bd1",
+                  "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+                  "project": "coverage",
+                  "revision": 1
+                },
+                "target_kind": "lib",
+                "target_name": "runtime-coverage-fixture",
+                "test_source_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93"
+              }
+            ],
+            "harness_name": "tests::covers_left",
+            "observed_run": {
+              "command": [
+                "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/observed/target/debug/deps/runtime_coverage_fixture-50201c382891133c",
+                "--exact",
+                "tests::covers_left",
+                "--test-threads=1"
+              ],
+              "exit_code": 0
+            },
+            "runtime_dispatch_proven": false,
+            "symbol": {
+              "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+              "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+              "documentation_examined": true,
+              "end_byte": 228,
+              "end_line": 13,
+              "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left",
+              "kind": "function_item",
+              "name": "covers_left",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+              "qualified_name": "tests::covers_left",
+              "revision": 3,
+              "signature": "fn covers_left()",
+              "start_byte": 104,
+              "start_line": 10
+            },
+            "witnesses": [
+              {
+                "basis": "executed_llvm_source_lines_overlap_symbol_span",
+                "line_witnesses_truncated": false,
+                "lines": [
+                  1,
+                  2,
+                  3
+                ],
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+                "symbol_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left"
+              }
+            ]
+          }
+        ],
+        "malformed_artifacts": 0,
+        "max_work": 50000,
+        "safe_to_skip_unlisted_tests": false,
+        "test_discovery_complete": false,
+        "total": 1,
+        "truncated": false,
+        "work": 15,
+        "work_exhausted": false
+      },
+      "runtime_coverage_measured": true,
+      "rust_build_contexts": [],
+      "rust_build_contexts_total": 0,
+      "safe_to_skip_unlisted_tests": false,
+      "seeds": [
+        {
+          "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+          "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+          "documentation_examined": true,
+          "end_byte": 30,
+          "end_line": 3,
+          "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left",
+          "kind": "function_item",
+          "name": "left",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+          "qualified_name": "left",
+          "revision": 3,
+          "signature": "pub fn left() -> u8",
+          "start_byte": 0,
+          "start_line": 1
+        }
+      ],
+      "selectors": [
+        {
+          "candidates": [
+            {
+              "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+              "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+              "documentation_examined": true,
+              "end_byte": 30,
+              "end_line": 3,
+              "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left",
+              "kind": "function_item",
+              "name": "left",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+              "qualified_name": "left",
+              "revision": 3,
+              "signature": "pub fn left() -> u8",
+              "start_byte": 0,
+              "start_line": 1
+            }
+          ],
+          "selector": "left",
+          "test_context_id_remapped": false,
+          "total": 1,
+          "truncated": false
+        }
+      ],
+      "stale_documents": [],
+      "stale_documents_total": 0,
+      "status": "related_tests",
+      "test_discovery_complete": false,
+      "trait_context_traversal": {
+        "applied": true,
+        "context_correlation_proven": false,
+        "matching": "captured_lexical_trait_frames",
+        "metadata_incomplete": false,
+        "runtime_contexts_complete": false,
+        "state_limit": 65536,
+        "state_limited": false,
+        "states_visited": 2,
+        "symbol_witnesses_deduplicated": false,
+        "transitions_pruned": 0,
+        "work_limit": 49986,
+        "work_limited": false,
+        "work_steps": 1
+      },
+      "traversal_metadata_incomplete": false,
+      "traversal_truncated": false,
+      "truncated": false,
+      "unindexed_documents": [],
+      "unindexed_documents_total": 0,
+      "unresolved_reference_sites": 12,
+      "view": "test_cfg_overlay_of_fresh_captured_inputs",
+      "work": 16,
+      "work_exhausted": false
+    },
+    "disabled": {
+      "absence_proven": false,
+      "ambiguous_candidates_included": true,
+      "ambiguous_reference_sites": 0,
+      "binding_diagnostics": [],
+      "binding_diagnostics_total": 0,
+      "commands_require_matching_captured_sources": true,
+      "coverage_complete": false,
+      "depth_limited": false,
+      "direct_test_host_matches": 0,
+      "fallback_commands": [
+        {
+          "argv": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+            "--workspace",
+            "--all-targets"
+          ],
+          "configuration_review_required": true,
+          "executed": false,
+          "kind": "cargo_full_suite_candidate"
+        }
+      ],
+      "fallback_commands_truncated": false,
+      "fallback_manifests_total": 1,
+      "filesystem_freshness_checked": false,
+      "host_dependencies_enabled": true,
+      "host_dependency_traversal": {
+        "applied": false,
+        "calls_inferred": false,
+        "candidate_availability_only": true
+      },
+      "host_invocation_match_work": 0,
+      "index_rev": 3,
+      "invocation_match_work": 1,
+      "items": [
+        {
+          "command_status": "candidate_requires_review",
+          "commands": [
+            {
+              "argv": [
+                "cargo",
+                "test",
+                "--manifest-path",
+                "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+                "--lib",
+                "covers_left"
+              ],
+              "configuration_review_required": true,
+              "cwd": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source",
+              "executed": false,
+              "filter_applied": true,
+              "filter_mode": "substring",
+              "kind": "cargo_test",
+              "manifest": {
+                "content_hash": "797560942c3b313b8c644aa8e30d7917087669e99000764e332e6dc34d065bd1",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/Cargo.toml",
+                "project": "coverage",
+                "revision": 1
+              },
+              "target_kind": "lib",
+              "target_name": "runtime-coverage-fixture",
+              "test_source_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93"
+            }
+          ],
+          "commands_total": 1,
+          "commands_truncated": false,
+          "effective_test_method": null,
+          "entrypoint": {
+            "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+            "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+            "handler_expression": null,
+            "kind": "test_function",
+            "line": 10,
+            "method": null,
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+            "project": "coverage",
+            "provenance": "derived",
+            "resolution": "resolved_static",
+            "revision": 3,
+            "route": null,
+            "start_byte": 104,
+            "symbol_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left"
+          },
+          "path": {
+            "captured_trait_frames_matched": true,
+            "complete_to_seed": true,
+            "runtime_context_correlation_proven": false,
+            "steps": [
+              {
+                "evidence": {
+                  "candidates": [
+                    "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left"
+                  ],
+                  "provenance": "derived",
+                  "reference": {
+                    "caller": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left",
+                    "column": 48,
+                    "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+                    "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+                    "expression": "super::left",
+                    "is_call": false,
+                    "line": 11,
+                    "name": "left",
+                    "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+                    "revision": 3,
+                    "start_byte": 163
+                  },
+                  "resolution": "resolved_static",
+                  "resolution_basis": "module_path"
+                },
+                "relation": "bound_reference",
+                "source_context": null,
+                "source_symbol_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left",
+                "target_context": null,
+                "target_symbol_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left"
+              }
+            ],
+            "symbols": [
+              {
+                "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+                "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+                "documentation_examined": true,
+                "end_byte": 228,
+                "end_line": 13,
+                "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left",
+                "kind": "function_item",
+                "name": "covers_left",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+                "qualified_name": "tests::covers_left",
+                "revision": 3,
+                "signature": "fn covers_left()",
+                "start_byte": 104,
+                "start_line": 10
+              },
+              {
+                "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+                "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+                "documentation_examined": true,
+                "end_byte": 30,
+                "end_line": 3,
+                "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left",
+                "kind": "function_item",
+                "name": "left",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+                "qualified_name": "left",
+                "revision": 3,
+                "signature": "pub fn left() -> u8",
+                "start_byte": 0,
+                "start_line": 1
+              }
+            ],
+            "trait_context_symbols": []
+          },
+          "reason": "static_dependency",
+          "seed_symbol_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left",
+          "symbol": {
+            "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+            "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+            "documentation_examined": true,
+            "end_byte": 228,
+            "end_line": 13,
+            "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:104:covers_left",
+            "kind": "function_item",
+            "name": "covers_left",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+            "qualified_name": "tests::covers_left",
+            "revision": 3,
+            "signature": "fn covers_left()",
+            "start_byte": 104,
+            "start_line": 10
+          },
+          "test_host": null
+        }
+      ],
+      "limitations": [
+        "static witness paths; admitted runtime line observations are reported separately; generated/dynamic/unsupported tests may be absent",
+        "unknown cfg stays uncertain; explicit features/target retain captured scope",
+        "test executors and build success are not verified by this query",
+        "Rust commands use substring filters; custom harness commands are unfiltered",
+        "no historical command is safe to run against a different source state"
+      ],
+      "limits": {
+        "depth": 10,
+        "tests": 100,
+        "work": 50000
+      },
+      "observed_test_entrypoints": 2,
+      "parse_errors": [],
+      "parse_errors_total": 0,
+      "recommendation": "run_full_suite_for_relevant_build_configurations; listed commands are investigation candidates",
+      "related_tests_total_in_examined_graph": 1,
+      "runtime_coverage_measured": false,
+      "rust_build_contexts": [],
+      "rust_build_contexts_total": 0,
+      "safe_to_skip_unlisted_tests": false,
+      "seeds": [
+        {
+          "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+          "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+          "documentation_examined": true,
+          "end_byte": 30,
+          "end_line": 3,
+          "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left",
+          "kind": "function_item",
+          "name": "left",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+          "qualified_name": "left",
+          "revision": 3,
+          "signature": "pub fn left() -> u8",
+          "start_byte": 0,
+          "start_line": 1
+        }
+      ],
+      "selectors": [
+        {
+          "candidates": [
+            {
+              "content_hash": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93",
+              "document_id": "7e825d46-5191-4e6b-a4bf-96f26d381dea",
+              "documentation_examined": true,
+              "end_byte": 30,
+              "end_line": 3,
+              "id": "7e825d46-5191-4e6b-a4bf-96f26d381dea:0:left",
+              "kind": "function_item",
+              "name": "left",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source/src/lib.rs",
+              "qualified_name": "left",
+              "revision": 3,
+              "signature": "pub fn left() -> u8",
+              "start_byte": 0,
+              "start_line": 1
+            }
+          ],
+          "selector": "left",
+          "test_context_id_remapped": false,
+          "total": 1,
+          "truncated": false
+        }
+      ],
+      "stale_documents": [],
+      "stale_documents_total": 0,
+      "status": "related_tests",
+      "test_discovery_complete": false,
+      "trait_context_traversal": {
+        "applied": true,
+        "context_correlation_proven": false,
+        "matching": "captured_lexical_trait_frames",
+        "metadata_incomplete": false,
+        "runtime_contexts_complete": false,
+        "state_limit": 65536,
+        "state_limited": false,
+        "states_visited": 2,
+        "symbol_witnesses_deduplicated": false,
+        "transitions_pruned": 0,
+        "work_limit": 49986,
+        "work_limited": false,
+        "work_steps": 1
+      },
+      "traversal_metadata_incomplete": false,
+      "traversal_truncated": false,
+      "truncated": false,
+      "unindexed_documents": [],
+      "unindexed_documents_total": 0,
+      "unresolved_reference_sites": 12,
+      "view": "test_cfg_overlay_of_fresh_captured_inputs",
+      "work": 16,
+      "work_exhausted": false
+    }
+  },
+  "command": [
+    "/Users/themoretheless/Documents/Sources/rag/target/debug/rag-rust-coverage",
+    "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source",
+    "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/observed",
+    "--llvm-profdata",
+    "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/llvm-profdata",
+    "--llvm-cov",
+    "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/llvm-cov",
+    "--toolchain",
+    "stable"
+  ]
+}

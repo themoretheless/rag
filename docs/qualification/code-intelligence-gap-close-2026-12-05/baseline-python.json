@@ -1,0 +1,42 @@
+[
+  {
+    "path": "scripts/test_index_release_build.py",
+    "exit_code": 0,
+    "output": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.005s\n\nOK\n"
+  },
+  {
+    "path": "scripts/test_real_index_bench.py",
+    "exit_code": 0,
+    "output": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.004s\n\nOK\n"
+  },
+  {
+    "path": "scripts/test_real_rust_comparison.py",
+    "exit_code": 0,
+    "output": "ssss\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK (skipped=4)\n"
+  },
+  {
+    "path": "scripts/test_release_quality_capture.py",
+    "exit_code": 0,
+    "output": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.002s\n\nOK\n"
+  },
+  {
+    "path": "scripts/test_rust_compiler_capture.py",
+    "exit_code": 0,
+    "output": "..............\n----------------------------------------------------------------------\nRan 14 tests in 0.010s\n\nOK\n"
+  },
+  {
+    "path": "scripts/test_scip_binding_labels.py",
+    "exit_code": 0,
+    "output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.006s\n\nOK\n"
+  },
+  {
+    "path": "scripts/test_stdarch_catalog.py",
+    "exit_code": 0,
+    "output": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.009s\n\nOK\n"
+  },
+  {
+    "path": "scripts/test_triage_rust_quality.py",
+    "exit_code": 0,
+    "output": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.009s\n\nOK\n"
+  }
+]

@@ -1,0 +1,1000 @@
+{
+  "dataset_version": 1,
+  "dataset_name": "rag-mcp repository regression v1 — curated RU EN code",
+  "dataset_content_hash": "38bb91565c61f5538842d22572ce9506f8b6419610a839a0c8e7ba25cf170f8e",
+  "top_k": 5,
+  "corpus": {
+    "documents": 16,
+    "chunks": 488,
+    "ingest_ms": 243.341583
+  },
+  "sampling": {
+    "queries": 24,
+    "warmup": 1,
+    "repeat": 3,
+    "samples_per_mode": 72
+  },
+  "resources": {
+    "rss_mib": 21.3125
+  },
+  "modes": [
+    {
+      "mode": "lex",
+      "recall_at_k": 0.9583333333333334,
+      "mrr": 0.8152777777777778,
+      "ndcg_at_k": 0.8501931403350224,
+      "mean_search_ms": 0.7237448055555556,
+      "p95_search_ms": 0.7674169999999999,
+      "search_throughput_qps": 1381.7024900543327,
+      "queries": [
+        {
+          "id": "read-role-ru",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7063053333333333,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "AUTHENTICATION.md",
+              "relevance": 3,
+              "score": 23.186913
+            },
+            {
+              "rank": 2,
+              "document_title": "AUTHENTICATION.md",
+              "relevance": 0,
+              "score": 11.731531
+            },
+            {
+              "rank": 3,
+              "document_title": "AUTHENTICATION.md",
+              "relevance": 0,
+              "score": 10.045478
+            },
+            {
+              "rank": 4,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 9.217369
+            },
+            {
+              "rank": 5,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 8.410274
+            }
+          ]
+        },
+        {
+          "id": "remote-auth-en",
+          "recall_at_k": 0.0,
+          "reciprocal_rank": 0.0,
+          "ndcg_at_k": 0.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7249446666666667,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "DATABASE_SYNC.md",
+              "relevance": 0,
+              "score": 19.960463
+            },
+            {
+              "rank": 2,
+              "document_title": "DATABASE_SYNC.md",
+              "relevance": 0,
+              "score": 15.02137
+            },
+            {
+              "rank": 3,
+              "document_title": "auth.rs",
+              "relevance": 0,
+              "score": 14.549277
+            },
+            {
+              "rank": 4,
+              "document_title": "auth.rs",
+              "relevance": 0,
+              "score": 14.220211
+            },
+            {
+              "rank": 5,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 14.165477
+            }
+          ]
+        },
+        {
+          "id": "auth-code",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.701917,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "auth.rs",
+              "relevance": 3,
+              "score": 25.855114
+            },
+            {
+              "rank": 2,
+              "document_title": "auth.rs",
+              "relevance": 0,
+              "score": 20.17218
+            },
+            {
+              "rank": 3,
+              "document_title": "auth.rs",
+              "relevance": 0,
+              "score": 19.411198
+            },
+            {
+              "rank": 4,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 12.667998
+            },
+            {
+              "rank": 5,
+              "document_title": "KNOWLEDGE_REVIEW.md",
+              "relevance": 0,
+              "score": 9.323568
+            }
+          ]
+        },
+        {
+          "id": "agent-synthesis",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7243753333333333,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "ARCHITECTURE_VISION.md",
+              "relevance": 3,
+              "score": 17.199255
+            },
+            {
+              "rank": 2,
+              "document_title": "ARCHITECTURE_VISION.md",
+              "relevance": 0,
+              "score": 15.770131
+            },
+            {
+              "rank": 3,
+              "document_title": "ARCHITECTURE_VISION.md",
+              "relevance": 0,
+              "score": 15.488926
+            },
+            {
+              "rank": 4,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 12.3195305
+            },
+            {
+              "rank": 5,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 8.649826
+            }
+          ]
+        },
+        {
+          "id": "index-first",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7340833333333333,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "ARCHITECTURE_VISION.md",
+              "relevance": 3,
+              "score": 7.7435045
+            },
+            {
+              "rank": 2,
+              "document_title": "SPEC.md",
+              "relevance": 0,
+              "score": 6.772751
+            },
+            {
+              "rank": 3,
+              "document_title": "ARCHITECTURE_VISION.md",
+              "relevance": 0,
+              "score": 6.4099607
+            },
+            {
+              "rank": 4,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 5.859589
+            },
+            {
+              "rank": 5,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 5.61036
+            }
+          ]
+        },
+        {
+          "id": "review-conflict-ru",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.683278,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "KNOWLEDGE_REVIEW.md",
+              "relevance": 3,
+              "score": 19.770046
+            },
+            {
+              "rank": 2,
+              "document_title": "AUTHENTICATION.md",
+              "relevance": 0,
+              "score": 9.047893
+            },
+            {
+              "rank": 3,
+              "document_title": "KNOWLEDGE_REVIEW.md",
+              "relevance": 0,
+              "score": 8.90289
+            },
+            {
+              "rank": 4,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 8.766098
+            },
+            {
+              "rank": 5,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 8.15966
+            }
+          ]
+        },
+        {
+          "id": "review-atomic-code",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7023196666666666,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "review.rs",
+              "relevance": 3,
+              "score": 20.39059
+            },
+            {
+              "rank": 2,
+              "document_title": "review.rs",
+              "relevance": 0,
+              "score": 17.37405
+            },
+            {
+              "rank": 3,
+              "document_title": "review.rs",
+              "relevance": 0,
+              "score": 15.861361
+            },
+            {
+              "rank": 4,
+              "document_title": "LOCAL_LLM_WIKI.md",
+              "relevance": 0,
+              "score": 10.268418
+            },
+            {
+              "rank": 5,
+              "document_title": "ARCHITECTURE_VISION.md",
+              "relevance": 0,
+              "score": 10.049214
+            }
+          ]
+        },
+        {
+          "id": "review-recovery-ru",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7440973333333334,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "KNOWLEDGE_REVIEW.md",
+              "relevance": 3,
+              "score": 13.13148
+            },
+            {
+              "rank": 2,
+              "document_title": "KNOWLEDGE_REVIEW.md",
+              "relevance": 0,
+              "score": 12.635532
+            },
+            {
+              "rank": 3,
+              "document_title": "AUTHENTICATION.md",
+              "relevance": 0,
+              "score": 11.296474
+            },
+            {
+              "rank": 4,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 11.209511
+            },
+            {
+              "rank": 5,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 11.0595665
+            }
+          ]
+        },
+        {
+          "id": "wikilink-code",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.6979583333333333,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "extract.rs",
+              "relevance": 3,
+              "score": 25.73828
+            },
+            {
+              "rank": 2,
+              "document_title": "SPEC.md",
+              "relevance": 0,
+              "score": 21.036442
+            },
+            {
+              "rank": 3,
+              "document_title": "extract.rs",
+              "relevance": 0,
+              "score": 18.520418
+            },
+            {
+              "rank": 4,
+              "document_title": "extract.rs",
+              "relevance": 0,
+              "score": 18.107239
+            },
+            {
+              "rank": 5,
+              "document_title": "SPEC.md",
+              "relevance": 0,
+              "score": 14.078167
+            }
+          ]
+        },
+        {
+          "id": "tag-code",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7000000000000001,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "extract.rs",
+              "relevance": 3,
+              "score": 14.769273
+            },
+            {
+              "rank": 2,
+              "document_title": "extract.rs",
+              "relevance": 0,
+              "score": 11.944699
+            },
+            {
+              "rank": 3,
+              "document_title": "extract.rs",
+              "relevance": 0,
+              "score": 10.399378
+            },
+            {
+              "rank": 4,
+              "document_title": "SPEC.md",
+              "relevance": 0,
+              "score": 6.529031
+            },
+            {
+              "rank": 5,
+              "document_title": "SPEC.md",
+              "relevance": 0,
+              "score": 6.4691563
+            }
+          ]
+        },
+        {
+          "id": "context-budget",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.6997916666666666,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "TOKEN_BUDGET.md",
+              "relevance": 3,
+              "score": 23.768904
+            },
+            {
+              "rank": 2,
+              "document_title": "TOKEN_BUDGET.md",
+              "relevance": 0,
+              "score": 17.505108
+            },
+            {
+              "rank": 3,
+              "document_title": "TOKEN_BUDGET.md",
+              "relevance": 0,
+              "score": 14.043207
+            },
+            {
+              "rank": 4,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 12.609294
+            },
+            {
+              "rank": 5,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 8.74485
+            }
+          ]
+        },
+        {
+          "id": "zero-budget",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.6973886666666668,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "TOKEN_BUDGET.md",
+              "relevance": 3,
+              "score": 20.508558
+            },
+            {
+              "rank": 2,
+              "document_title": "TOKEN_BUDGET.md",
+              "relevance": 0,
+              "score": 18.671007
+            },
+            {
+              "rank": 3,
+              "document_title": "TOKEN_BUDGET.md",
+              "relevance": 0,
+              "score": 18.575933
+            },
+            {
+              "rank": 4,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 13.1599455
+            },
+            {
+              "rank": 5,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 11.669311
+            }
+          ]
+        },
+        {
+          "id": "context-duplicate",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7192916666666668,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "TOKEN_BUDGET.md",
+              "relevance": 3,
+              "score": 29.852701
+            },
+            {
+              "rank": 2,
+              "document_title": "TOKEN_BUDGET.md",
+              "relevance": 0,
+              "score": 19.878716
+            },
+            {
+              "rank": 3,
+              "document_title": "TOKEN_BUDGET.md",
+              "relevance": 0,
+              "score": 18.02633
+            },
+            {
+              "rank": 4,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 14.8438015
+            },
+            {
+              "rank": 5,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 10.520284
+            }
+          ]
+        },
+        {
+          "id": "sync-offline-ru",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7639169999999998,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "DATABASE_SYNC.md",
+              "relevance": 3,
+              "score": 27.767488
+            },
+            {
+              "rank": 2,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 9.729027
+            },
+            {
+              "rank": 3,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 5.980005
+            },
+            {
+              "rank": 4,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 5.2694373
+            },
+            {
+              "rank": 5,
+              "document_title": "AUTHENTICATION.md",
+              "relevance": 0,
+              "score": 4.791211
+            }
+          ]
+        },
+        {
+          "id": "sync-replay",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7238746666666667,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "DATABASE_SYNC.md",
+              "relevance": 3,
+              "score": 13.719395
+            },
+            {
+              "rank": 2,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 9.93337
+            },
+            {
+              "rank": 3,
+              "document_title": "DATABASE_SYNC.md",
+              "relevance": 0,
+              "score": 9.925158
+            },
+            {
+              "rank": 4,
+              "document_title": "auth.rs",
+              "relevance": 0,
+              "score": 8.943489
+            },
+            {
+              "rank": 5,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 7.6559644
+            }
+          ]
+        },
+        {
+          "id": "mcp-connect",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 0.2,
+          "ndcg_at_k": 0.38685280723454163,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7616109999999999,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 12.0734
+            },
+            {
+              "rank": 2,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 11.60588
+            },
+            {
+              "rank": 3,
+              "document_title": "ARCHITECTURE_VISION.md",
+              "relevance": 0,
+              "score": 10.554762
+            },
+            {
+              "rank": 4,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 10.470323
+            },
+            {
+              "rank": 5,
+              "document_title": "CONNECT.md",
+              "relevance": 3,
+              "score": 10.31581
+            }
+          ]
+        },
+        {
+          "id": "llm-wiki",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "ndcg_at_k": 0.5,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7385416666666668,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 10.494857
+            },
+            {
+              "rank": 2,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 10.181701
+            },
+            {
+              "rank": 3,
+              "document_title": "LOCAL_LLM_WIKI.md",
+              "relevance": 3,
+              "score": 10.067516
+            },
+            {
+              "rank": 4,
+              "document_title": "ARCHITECTURE_VISION.md",
+              "relevance": 0,
+              "score": 9.927475
+            },
+            {
+              "rank": 5,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 9.831646
+            }
+          ]
+        },
+        {
+          "id": "ann-gate",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 0.3333333333333333,
+          "ndcg_at_k": 0.5,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7348473333333333,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "ARCHITECTURE_VISION.md",
+              "relevance": 0,
+              "score": 11.485194
+            },
+            {
+              "rank": 2,
+              "document_title": "ARCHITECTURE_VISION.md",
+              "relevance": 0,
+              "score": 11.3472395
+            },
+            {
+              "rank": 3,
+              "document_title": "ROADMAP.md",
+              "relevance": 3,
+              "score": 10.315594
+            },
+            {
+              "rank": 4,
+              "document_title": "ROADMAP.md",
+              "relevance": 0,
+              "score": 9.711414
+            },
+            {
+              "rank": 5,
+              "document_title": "SPEC.md",
+              "relevance": 0,
+              "score": 8.10493
+            }
+          ]
+        },
+        {
+          "id": "markdown-authority",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7261526666666667,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "ARCHITECTURE_VISION.md",
+              "relevance": 3,
+              "score": 17.223621
+            },
+            {
+              "rank": 2,
+              "document_title": "SPEC.md",
+              "relevance": 0,
+              "score": 16.182959
+            },
+            {
+              "rank": 3,
+              "document_title": "ARCHITECTURE_VISION.md",
+              "relevance": 0,
+              "score": 15.403282
+            },
+            {
+              "rank": 4,
+              "document_title": "ARCHITECTURE_VISION.md",
+              "relevance": 0,
+              "score": 12.536805
+            },
+            {
+              "rank": 5,
+              "document_title": "SPEC.md",
+              "relevance": 0,
+              "score": 12.336447
+            }
+          ]
+        },
+        {
+          "id": "restore-code",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7454863333333334,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "revisions.rs",
+              "relevance": 3,
+              "score": 14.112003
+            },
+            {
+              "rank": 2,
+              "document_title": "revisions.rs",
+              "relevance": 0,
+              "score": 12.707708
+            },
+            {
+              "rank": 3,
+              "document_title": "revisions.rs",
+              "relevance": 0,
+              "score": 12.277074
+            },
+            {
+              "rank": 4,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 11.356061
+            },
+            {
+              "rank": 5,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 8.70158
+            }
+          ]
+        },
+        {
+          "id": "dotnet-bin",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7408469999999999,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "source_scan.rs",
+              "relevance": 3,
+              "score": 22.341602
+            },
+            {
+              "rank": 2,
+              "document_title": "source_scan.rs",
+              "relevance": 0,
+              "score": 19.397171
+            },
+            {
+              "rank": 3,
+              "document_title": "source_scan.rs",
+              "relevance": 0,
+              "score": 14.294537
+            },
+            {
+              "rank": 4,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 8.530207
+            },
+            {
+              "rank": 5,
+              "document_title": "ARCHITECTURE_VISION.md",
+              "relevance": 0,
+              "score": 7.058
+            }
+          ]
+        },
+        {
+          "id": "pdf-extract",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 0.5,
+          "ndcg_at_k": 0.6309297535714575,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7129303333333333,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 14.271303
+            },
+            {
+              "rank": 2,
+              "document_title": "file_ingest.rs",
+              "relevance": 3,
+              "score": 11.198876
+            },
+            {
+              "rank": 3,
+              "document_title": "file_ingest.rs",
+              "relevance": 0,
+              "score": 10.992318
+            },
+            {
+              "rank": 4,
+              "document_title": "file_ingest.rs",
+              "relevance": 0,
+              "score": 9.709173
+            },
+            {
+              "rank": 5,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 7.912566
+            }
+          ]
+        },
+        {
+          "id": "clipper-roadmap-ru",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 0.767486,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "KNOWLEDGE_REVIEW.md",
+              "relevance": 3,
+              "score": 27.546934
+            },
+            {
+              "rank": 2,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 11.637344
+            },
+            {
+              "rank": 3,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 10.025285
+            },
+            {
+              "rank": 4,
+              "document_title": "CONNECT.md",
+              "relevance": 0,
+              "score": 9.734421
+            },
+            {
+              "rank": 5,
+              "document_title": "KNOWLEDGE_REVIEW.md",
+              "relevance": 0,
+              "score": 7.3892984
+            }
+          ]
+        },
+        {
+          "id": "snapshot-before-generation",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 0.2,
+          "ndcg_at_k": 0.38685280723454163,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7184303333333334,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "review.rs",
+              "relevance": 0,
+              "score": 16.507074
+            },
+            {
+              "rank": 2,
+              "document_title": "review.rs",
+              "relevance": 0,
+              "score": 11.988546
+            },
+            {
+              "rank": 3,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 10.868258
+            },
+            {
+              "rank": 4,
+              "document_title": "review.rs",
+              "relevance": 0,
+              "score": 10.588917
+            },
+            {
+              "rank": 5,
+              "document_title": "KNOWLEDGE_REVIEW.md",
+              "relevance": 3,
+              "score": 10.271452
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scale_recommendation": {
+    "path": "full_scan",
+    "reason": "488 chunks observed (chunk count is not an ANN trigger); vector/hybrid latency not measured; RSS 21.31 MiB observed without a configured threshold; vector/hybrid throughput not measured; no measured ANN threshold failed",
+    "chunk_threshold": 50000,
+    "p95_search_ms_threshold": 300.0,
+    "failed_thresholds": []
+  }
+}

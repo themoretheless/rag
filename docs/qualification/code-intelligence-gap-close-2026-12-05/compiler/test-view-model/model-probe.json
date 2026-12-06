@@ -1,0 +1,319 @@
+{
+  "health": {
+    "health": "ok",
+    "quiescent": true,
+    "message": null
+  },
+  "cfg": [
+    "debug_assertions",
+    "panic=\"unwind\"",
+    "target_abi=\"\"",
+    "target_arch=\"aarch64\"",
+    "target_endian=\"little\"",
+    "target_env=\"\"",
+    "target_family=\"unix\"",
+    "target_feature=\"aes\"",
+    "target_feature=\"crc\"",
+    "target_feature=\"dit\"",
+    "target_feature=\"dotprod\"",
+    "target_feature=\"dpb\"",
+    "target_feature=\"dpb2\"",
+    "target_feature=\"fcma\"",
+    "target_feature=\"fhm\"",
+    "target_feature=\"flagm\"",
+    "target_feature=\"fp16\"",
+    "target_feature=\"frintts\"",
+    "target_feature=\"jsconv\"",
+    "target_feature=\"lor\"",
+    "target_feature=\"lse\"",
+    "target_feature=\"neon\"",
+    "target_feature=\"paca\"",
+    "target_feature=\"pacg\"",
+    "target_feature=\"pan\"",
+    "target_feature=\"pmuv3\"",
+    "target_feature=\"ras\"",
+    "target_feature=\"rcpc\"",
+    "target_feature=\"rcpc2\"",
+    "target_feature=\"rdm\"",
+    "target_feature=\"sb\"",
+    "target_feature=\"sha2\"",
+    "target_feature=\"sha3\"",
+    "target_feature=\"ssbs\"",
+    "target_feature=\"vh\"",
+    "target_has_atomic=\"128\"",
+    "target_has_atomic=\"16\"",
+    "target_has_atomic=\"32\"",
+    "target_has_atomic=\"64\"",
+    "target_has_atomic=\"8\"",
+    "target_has_atomic=\"ptr\"",
+    "target_has_atomic_primitive_alignment=\"128\"",
+    "target_has_atomic_primitive_alignment=\"16\"",
+    "target_has_atomic_primitive_alignment=\"32\"",
+    "target_has_atomic_primitive_alignment=\"64\"",
+    "target_has_atomic_primitive_alignment=\"8\"",
+    "target_has_atomic_primitive_alignment=\"ptr\"",
+    "target_os=\"macos\"",
+    "target_pointer_width=\"64\"",
+    "target_vendor=\"apple\"",
+    "test",
+    "unix"
+  ],
+  "settings": {
+    "cargo": {
+      "cfgs": [],
+      "allTargets": false,
+      "buildScripts": {
+        "enable": false
+      }
+    },
+    "linkedProjects": [
+      {
+        "sysroot": "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin",
+        "sysroot_src": "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/src/rust/library",
+        "crates": [
+          {
+            "display_name": "compiler_test_view",
+            "root_module": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-test-view-model-p_ia9i9v/src/lib.rs",
+            "edition": "2021",
+            "deps": [],
+            "cfg": [
+              "debug_assertions",
+              "panic=\"unwind\"",
+              "target_abi=\"\"",
+              "target_arch=\"aarch64\"",
+              "target_endian=\"little\"",
+              "target_env=\"\"",
+              "target_family=\"unix\"",
+              "target_feature=\"aes\"",
+              "target_feature=\"crc\"",
+              "target_feature=\"dit\"",
+              "target_feature=\"dotprod\"",
+              "target_feature=\"dpb\"",
+              "target_feature=\"dpb2\"",
+              "target_feature=\"fcma\"",
+              "target_feature=\"fhm\"",
+              "target_feature=\"flagm\"",
+              "target_feature=\"fp16\"",
+              "target_feature=\"frintts\"",
+              "target_feature=\"jsconv\"",
+              "target_feature=\"lor\"",
+              "target_feature=\"lse\"",
+              "target_feature=\"neon\"",
+              "target_feature=\"paca\"",
+              "target_feature=\"pacg\"",
+              "target_feature=\"pan\"",
+              "target_feature=\"pmuv3\"",
+              "target_feature=\"ras\"",
+              "target_feature=\"rcpc\"",
+              "target_feature=\"rcpc2\"",
+              "target_feature=\"rdm\"",
+              "target_feature=\"sb\"",
+              "target_feature=\"sha2\"",
+              "target_feature=\"sha3\"",
+              "target_feature=\"ssbs\"",
+              "target_feature=\"vh\"",
+              "target_has_atomic=\"128\"",
+              "target_has_atomic=\"16\"",
+              "target_has_atomic=\"32\"",
+              "target_has_atomic=\"64\"",
+              "target_has_atomic=\"8\"",
+              "target_has_atomic=\"ptr\"",
+              "target_has_atomic_primitive_alignment=\"128\"",
+              "target_has_atomic_primitive_alignment=\"16\"",
+              "target_has_atomic_primitive_alignment=\"32\"",
+              "target_has_atomic_primitive_alignment=\"64\"",
+              "target_has_atomic_primitive_alignment=\"8\"",
+              "target_has_atomic_primitive_alignment=\"ptr\"",
+              "target_os=\"macos\"",
+              "target_pointer_width=\"64\"",
+              "target_vendor=\"apple\"",
+              "test",
+              "unix"
+            ],
+            "env": {
+              "CARGO_MANIFEST_DIR": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-test-view-model-p_ia9i9v",
+              "CARGO_MANIFEST_PATH": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-test-view-model-p_ia9i9v/Cargo.toml",
+              "CARGO_PKG_NAME": "compiler_test_view",
+              "CARGO_PKG_VERSION": "0.1.0",
+              "CARGO_CRATE_NAME": "compiler_test_view",
+              "CARGO_PKG_DESCRIPTION": "",
+              "CARGO_PKG_HOMEPAGE": "",
+              "CARGO_PKG_REPOSITORY": "",
+              "CARGO_PKG_LICENSE": "",
+              "CARGO_PKG_LICENSE_FILE": "",
+              "CARGO_PKG_AUTHORS": "",
+              "CARGO_PKG_VERSION_MAJOR": "0",
+              "CARGO_PKG_VERSION_MINOR": "1",
+              "CARGO_PKG_VERSION_PATCH": "0",
+              "CARGO_PKG_VERSION_PRE": ""
+            },
+            "is_workspace_member": true,
+            "source": {
+              "include_dirs": [
+                "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-test-view-model-p_ia9i9v"
+              ],
+              "exclude_dirs": [
+                "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-test-view-model-p_ia9i9v/target"
+              ]
+            },
+            "target": "aarch64-apple-darwin"
+          }
+        ]
+      }
+    ],
+    "procMacro": {
+      "enable": false
+    },
+    "checkOnSave": false,
+    "diagnostics": {
+      "enable": false
+    },
+    "cachePriming": {
+      "enable": false
+    }
+  },
+  "build": {
+    "command": [
+      "cargo",
+      "test",
+      "--offline",
+      "--lib",
+      "--no-run",
+      "--message-format=json",
+      "--target",
+      "aarch64-apple-darwin"
+    ],
+    "cfg_query_command": [
+      "cargo",
+      "rustc",
+      "--offline",
+      "--lib",
+      "--profile",
+      "test",
+      "--message-format=json",
+      "--target",
+      "aarch64-apple-darwin",
+      "--",
+      "--print",
+      "cfg"
+    ],
+    "root_only_cfg": true,
+    "root_package": {
+      "name": "compiler_test_view",
+      "version": "0.1.0",
+      "manifest": "Cargo.toml"
+    },
+    "cfgs": [],
+    "selected_test_unit_compiled": true,
+    "tests_executed": false,
+    "excluded_target_placeholders": []
+  },
+  "locations": {
+    "save": [
+      {
+        "originSelectionRange": {
+          "start": {
+            "line": 13,
+            "character": 70
+          },
+          "end": {
+            "line": 13,
+            "character": 74
+          }
+        },
+        "targetUri": "file:///private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-test-view-model-p_ia9i9v/src/lib.rs",
+        "targetRange": {
+          "start": {
+            "line": 1,
+            "character": 12
+          },
+          "end": {
+            "line": 1,
+            "character": 38
+          }
+        },
+        "targetSelectionRange": {
+          "start": {
+            "line": 1,
+            "character": 19
+          },
+          "end": {
+            "line": 1,
+            "character": 23
+          }
+        }
+      }
+    ],
+    "selected": [
+      {
+        "originSelectionRange": {
+          "start": {
+            "line": 15,
+            "character": 75
+          },
+          "end": {
+            "line": 15,
+            "character": 83
+          }
+        },
+        "targetUri": "file:///private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-test-view-model-p_ia9i9v/src/lib.rs",
+        "targetRange": {
+          "start": {
+            "line": 7,
+            "character": 0
+          },
+          "end": {
+            "line": 8,
+            "character": 25
+          }
+        },
+        "targetSelectionRange": {
+          "start": {
+            "line": 8,
+            "character": 7
+          },
+          "end": {
+            "line": 8,
+            "character": 15
+          }
+        }
+      }
+    ],
+    "sysroot": [
+      {
+        "originSelectionRange": {
+          "start": {
+            "line": 15,
+            "character": 108
+          },
+          "end": {
+            "line": 15,
+            "character": 115
+          }
+        },
+        "targetUri": "file:///Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/mem/mod.rs",
+        "targetRange": {
+          "start": {
+            "line": 226,
+            "character": 0
+          },
+          "end": {
+            "line": 381,
+            "character": 1
+          }
+        },
+        "targetSelectionRange": {
+          "start": {
+            "line": 372,
+            "character": 13
+          },
+          "end": {
+            "line": 372,
+            "character": 20
+          }
+        }
+      }
+    ]
+  },
+  "scope": "model-only proof before native prepare-tests rebuilt"
+}

@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "url": "http://127.0.0.1:17473/code",
+  "fixture_root": "/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0",
+  "own_database": true,
+  "production_database_used": false,
+  "checks": [
+    "native map nodes rendered",
+    "directed arrows terminate outside node bodies",
+    "captured source rendered",
+    "incoming impact caller rendered",
+    "cross-file static path rendered",
+    "native Git API signature change rendered",
+    "native Git related test rendered",
+    "broader test fallback rendered",
+    "long argv stays inside responsive before/after columns"
+  ],
+  "page_errors": [],
+  "source_path": "/Users/themoretheless/Documents/Sources/rag/docs/qualification/code-explorer-2026-12-05/source-path.png",
+  "git_path": "/Users/themoretheless/Documents/Sources/rag/docs/qualification/code-explorer-2026-12-05/git-investigation.png"
+}

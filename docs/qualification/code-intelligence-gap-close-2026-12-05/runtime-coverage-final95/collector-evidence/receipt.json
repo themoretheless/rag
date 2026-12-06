@@ -1,0 +1,17 @@
+{
+  "artifact": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-33sjmr0o/observed/coverage.rust-coverage.json",
+  "build_command": [
+    "cargo",
+    "test",
+    "--offline",
+    "--lib",
+    "--no-run",
+    "--message-format=json",
+    "--target-dir",
+    "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-33sjmr0o/observed/target"
+  ],
+  "external_dependencies_verified": false,
+  "safe_to_skip_unlisted_tests": false,
+  "skipped_ignored_tests": [],
+  "tests": 2
+}

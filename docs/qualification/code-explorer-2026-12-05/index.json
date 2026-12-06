@@ -1,0 +1,53 @@
+{
+  "indexed": 4,
+  "unchanged": 0,
+  "unsupported": 0,
+  "parse_errors": [],
+  "index_revision": 1,
+  "revision_created": true,
+  "stage_timings": {
+    "contract_version": 1,
+    "run_id": "5919c371-a011-422f-96be-f6d14818f685",
+    "lock_wait_ms": 0.001667,
+    "source_load_decode_ms": 0.072833,
+    "cache_parse_serialize_ms": 1.484291,
+    "cache_replace_ms": 0.030125,
+    "revision_publish_ms": 2.458375,
+    "transaction_body_ms": 4.054917,
+    "before_metrics_write_ms": 4.057875,
+    "documents_loaded": 4,
+    "cache_hits": 0,
+    "cache_misses": 4,
+    "unsupported_documents": 0,
+    "parse_error_documents": 0,
+    "commit_included": false,
+    "metrics_write_included": false,
+    "embedding_fts_included": false
+  },
+  "resolution": {
+    "contract_version": 1,
+    "documents_total": 4,
+    "documents_resolved": 4,
+    "documents_reused": 0,
+    "reference_sites_resolved": 13,
+    "reference_sites_reused": 0,
+    "rust_package_scopes": 2,
+    "project_fallback_scopes": 0,
+    "empty_reference_documents": 2,
+    "dependency_inputs_hashed": 8,
+    "invalid_cache_entries": 0,
+    "forced_full": false,
+    "cache_available": false,
+    "no_resolution_required": false,
+    "resolution_ms": 0.9315,
+    "equivalent_to_existing": null
+  },
+  "completion": {
+    "contract_version": 1,
+    "native_total_ms": 5.284334,
+    "commit_ms": 1.214666,
+    "metrics_write_ms": 0.011791,
+    "commit_included": true,
+    "process_lifetime_peak_rss_bytes": 43728896
+  }
+}

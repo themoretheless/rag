@@ -1,0 +1,23 @@
+{
+  "label": "capture-ryu",
+  "command": [
+    "/private/tmp/rag-gap-close-compiler-venv/bin/python",
+    "/private/tmp/rag-current-rust-corpus-20261205/harness/capture_rust_compiler.py",
+    "/private/tmp/rag-real-comparison-library-20261129/sources/ryu",
+    "/private/tmp/rag-current-rust-corpus-20261205/captures/ryu.rust-semantics.json",
+    "--prepare-binary",
+    "/private/tmp/rag-current-rust-corpus-20261205/bin/prepare",
+    "--rust-analyzer",
+    "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/bin/rust-analyzer",
+    "--toolchain",
+    "nightly-2026-11-29",
+    "--timeout",
+    "600",
+    "--prepare-timeout",
+    "600",
+    "--allow-build-scripts"
+  ],
+  "exit_code": 0,
+  "wall_seconds": 174.80624591700052,
+  "performance_measurement": false
+}

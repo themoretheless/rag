@@ -1,0 +1,33 @@
+[
+  {
+    "command": [
+      "cargo",
+      "rustc",
+      "--offline",
+      "--lib",
+      "--target",
+      "aarch64-apple-darwin",
+      "--",
+      "--print",
+      "cfg"
+    ],
+    "exit_code": 0,
+    "wall_seconds": 1.6173662499995771,
+    "performance_measurement": false
+  },
+  {
+    "command": [
+      "cargo",
+      "rustc",
+      "--offline",
+      "--lib",
+      "--target",
+      "aarch64-apple-darwin",
+      "--",
+      "-Zunpretty=thir-tree"
+    ],
+    "exit_code": 0,
+    "wall_seconds": 1.4197114999997211,
+    "performance_measurement": false
+  }
+]

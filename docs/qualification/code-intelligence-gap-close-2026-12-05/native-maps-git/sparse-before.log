@@ -1,0 +1,15 @@
+
+running 1 test
+
+thread 'code_index::git_impact::tests::sparse_projection_counts_each_source_once_at_exact_file_budget' (1479590) panicked at crates/rag-code-intel/src/code_index/git_impact.rs:842:54:
+called `Result::unwrap()` on an `Err` value: Config("Git source-file budget exceeded; no partial graph published")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test code_index::git_impact::tests::sparse_projection_counts_each_source_once_at_exact_file_budget ... FAILED
+
+failures:
+
+failures:
+    code_index::git_impact::tests::sparse_projection_counts_each_source_once_at_exact_file_budget
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 728 filtered out; finished in 0.94s
+

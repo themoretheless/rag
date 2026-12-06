@@ -5,6 +5,10 @@ Usage:
     scripts/refactor_metrics.py              # summary
     scripts/refactor_metrics.py --long 30    # also list the 30 longest production functions
     scripts/refactor_metrics.py --modules    # per top-level module table (markdown)
+    scripts/refactor_metrics.py --modules --top 5   # widen the per-module function list
+
+The summary's `buckets:` line owns the >80/>100/>200 counts: `--long` prints rows padded
+to `%5d`, which shell pipelines silently miscount.
 
 A small brace-matching scanner, not a Rust parser: it skips comments, strings,
 raw strings and char literals, then records every `fn` with a body. A function
@@ -24,6 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LONG_FN = 80
+BUCKETS = (LONG_FN, 100, 200)
 TEST_ATTR = re.compile(r"#\[\s*(cfg\(\s*(all\(\s*)?test\b|test\b|tokio::test\b|rstest\b)")
 IMPL_STORE = re.compile(r"^impl(\s*<[^>]*>)?\s+Store\s*$")
 
@@ -170,6 +175,25 @@ def top_module(rel: Path) -> str:
     return parts[0]
 
 
+def store_bucket(rel_str: str) -> str:
+    """Split `impl Store` methods by the db seam they live behind.
+
+    `src/db/` is the pre-Stage-8 location (removed by 5d65f9a), and BASELINE.md
+    measures the "before" column on that tree, so both prefixes count as `db`.
+    """
+    if rel_str.startswith(("src/db/", "crates/rag-store-duckdb/src/db/")):
+        return "db"
+    return "outside"
+
+
+def length_buckets(lengths):
+    """Count functions over each structural threshold, in one pass.
+
+    The summary prints these so nobody re-derives them from `--long` output.
+    """
+    return {t: sum(1 for n in lengths if n > t) for t in BUCKETS}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--long", type=int, default=0, help="list the N longest production functions")
@@ -197,7 +221,7 @@ def main() -> int:
                 continue
             fns.append((end - start + 1, str(rel), name, start, mod, in_store))
             if in_store:
-                store_methods["db" if str(rel).startswith("src/db/") else "outside"] += 1
+                store_methods[store_bucket(str(rel))] += 1
 
     fns.sort(reverse=True)
     long_fns = [f for f in fns if f[0] > LONG_FN]
@@ -214,6 +238,7 @@ def main() -> int:
     print(f"rust LOC: src={root_loc} crates={sum(v for k, v in loc.items() if k.startswith('crates/'))} tests={loc['tests']}")
     print(f"production functions (with body): {len(fns)}")
     print(f"production functions > {LONG_FN} lines: {len(long_fns)}")
+    print("buckets: " + " ".join(f">{t}={n}" for t, n in length_buckets([f[0] for f in fns]).items()))
     for scope in ("src/", "crates/"):
         print(f"  under {scope}: {sum(1 for f in long_fns if f[1].startswith(scope))}")
     print(f"Store methods (fn directly in `impl Store`): db={store_methods['db']} outside={store_methods['outside']} "

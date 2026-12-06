@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/capture_rust_compiler.py", line 390, in <module>
+    main()
+    ~~~~^^
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/capture_rust_compiler.py", line 294, in main
+    require_build_scripts_opt_in(custom, args.allow_build_scripts)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/capture_rust_compiler.py", line 200, in require_build_scripts_opt_in
+    raise ValueError(
+        "custom cfg flags require --allow-build-scripts to execute build.rs in the disposable mirror"
+    )
+ValueError: custom cfg flags require --allow-build-scripts to execute build.rs in the disposable mirror

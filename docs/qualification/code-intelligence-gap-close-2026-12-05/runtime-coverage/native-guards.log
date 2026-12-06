@@ -1,0 +1,8 @@
+
+running 3 tests
+test code_index::runtime_coverage::tests::configuration_work_and_llvm_segment_guards ... ok
+test code_index::runtime_coverage::tests::runtime_lines_select_actual_tests_and_stale_sources_fall_back ... ok
+test code_index::runtime_coverage::tests::incomplete_extra_inventory_foreign_project_and_duplicate_runs_are_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 726 filtered out; finished in 0.49s
+

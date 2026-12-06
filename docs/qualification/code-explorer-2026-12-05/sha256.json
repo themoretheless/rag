@@ -1,0 +1,18 @@
+{
+  "README.md": "c94ce01a011306ac825c70c580a0d5cc4464dd71f5c36ef772b01c98c0e1651c",
+  "browser-checks.json": "bc54ee8480cd45a66ef6f89d929419ffdff70f3351ab94ea75e35a9bd65e587a",
+  "browser-driver.cjs": "9d2a755131abab0b9e54aca2ca83d113c8119b44f045c278ed229bebda4b7fa5",
+  "fixture/Cargo.toml": "8c5ffe373ed2fe247d14d74a35a6a8e2e10b569d6d3cfee32b06a8650d6f680c",
+  "fixture/src/account.rs": "40177f41f12f82694acf947aae0db361e0303f54509cccaab24b02bec81568dd",
+  "fixture/src/lib.rs": "5c6f02271b35b65d5aa1ac55f84d033da08817c4af51ff22d15e592dca4ab3cb",
+  "fixture/src/orders.rs": "15c906fa13aa90c1f2b04082733bf921da097da4aff84b533165f2814b1e1ee2",
+  "fixture-driver.py": "bd7522602ac14334d0472742c655a70e5b6b937562068866175ca6393a96f881",
+  "frontend-full-tests.log": "b576b09bd212e2c042008b232093801a478bb5d3be0b2d13efbd08623de365d8",
+  "git-api-change.png": "05f7e3492c283d6272872bca8cf81d867a36b4adae22fd49a6e832828249960b",
+  "git-investigation.png": "f393a7c947ee3a435d4921eaf71033dbd9601f2a52eea880a3d3efaa35091d44",
+  "index.json": "7c4724293f15dd450babdb9c9a9d9f4e3f7fe1206bc0b6023bd8d47433eff3c2",
+  "live-changes.json": "5acb6f9e45f18c96b66853d7109971bc8996b86bc3014279083816ff2e65ff42",
+  "live-map.json": "603847784edf97d923a9c0e295fe45b5172395ed36e943dec01a1564332bfeb7",
+  "map-overview.png": "641a46a35b9d498ab3a81cd659d75af57747c9d78c28bc605c1530e68d68e052",
+  "source-path.png": "d8ae47630b99150ddb3259e520b8f0eda812906a7e3e76336ab17d6f3ae8aec9"
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "src/lib.rs",
+    "line": 3,
+    "column": 39,
+    "candidates": [
+      "48c5bff9-f4ee-4cd4-aa67-ab5f760e8a76:35:target@e0729c8c77907d901899bb3b1ab6fd5e3a72e977ca0a55d035d71496981237bf"
+    ]
+  }
+]

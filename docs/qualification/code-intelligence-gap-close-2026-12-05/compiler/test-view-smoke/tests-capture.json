@@ -1,0 +1,680 @@
+{
+  "kind": "rag.rust.compiler.v1",
+  "root": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source",
+  "provider": "rust-analyzer",
+  "provider_version": "rust-analyzer 1.98.1 (48a229ce 2026-09-01)",
+  "provider_sha256": "78082ea1a96a008751767bd35f43738b5d4565cbef06ee5b31ad742a316133b5",
+  "files": {
+    "Cargo.toml": "8e04d5aa3de03ea11bc56e8ede95150052ce0f14405548b5f6bd8b096034a397",
+    "src/lib.rs": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b"
+  },
+  "cargo_options": [
+    "--target",
+    "aarch64-apple-darwin"
+  ],
+  "configuration": {
+    "default_features": true,
+    "features": [],
+    "flags": [
+      "debug_assertions",
+      "test",
+      "unix"
+    ],
+    "target_kind": "lib",
+    "target_name": null,
+    "target_triple": "aarch64-apple-darwin",
+    "values": {
+      "panic": [
+        "unwind"
+      ],
+      "target_abi": [
+        ""
+      ],
+      "target_arch": [
+        "aarch64"
+      ],
+      "target_endian": [
+        "little"
+      ],
+      "target_env": [
+        ""
+      ],
+      "target_family": [
+        "unix"
+      ],
+      "target_feature": [
+        "aes",
+        "crc",
+        "dit",
+        "dotprod",
+        "dpb",
+        "dpb2",
+        "fcma",
+        "fhm",
+        "flagm",
+        "fp16",
+        "frintts",
+        "jsconv",
+        "lor",
+        "lse",
+        "neon",
+        "paca",
+        "pacg",
+        "pan",
+        "pmuv3",
+        "ras",
+        "rcpc",
+        "rcpc2",
+        "rdm",
+        "sb",
+        "sha2",
+        "sha3",
+        "ssbs",
+        "vh"
+      ],
+      "target_has_atomic": [
+        "128",
+        "16",
+        "32",
+        "64",
+        "8",
+        "ptr"
+      ],
+      "target_has_atomic_primitive_alignment": [
+        "128",
+        "16",
+        "32",
+        "64",
+        "8",
+        "ptr"
+      ],
+      "target_os": [
+        "macos"
+      ],
+      "target_pointer_width": [
+        "64"
+      ],
+      "target_vendor": [
+        "apple"
+      ]
+    }
+  },
+  "sites": [
+    {
+      "path": "src/lib.rs",
+      "line": 1,
+      "column": 5,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 0,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 7,
+      "column": 5,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 6,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 13,
+      "column": 15,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 0,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 19,
+      "column": 2,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 19,
+      "column": 6,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 19,
+      "column": 10,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 19,
+      "column": 16,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 27,
+      "column": 28,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 12,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 28,
+      "column": 8,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 12,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 28,
+      "column": 27,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 27,
+          "column": 20
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 29,
+      "column": 10,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 2,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 29,
+      "column": 19,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 20,
+          "column": 7
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 31,
+      "column": 2,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 31,
+      "column": 6,
+      "definitions": [],
+      "state": "unresolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 34,
+      "column": 23,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 12,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 35,
+      "column": 12,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 12,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 35,
+      "column": 31,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 34,
+          "column": 15
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 36,
+      "column": 14,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 2,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 38,
+      "column": 6,
+      "definitions": [],
+      "state": "external"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 40,
+      "column": 8,
+      "definitions": [],
+      "state": "external"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 40,
+      "column": 19,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 34,
+          "column": 7
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 40,
+      "column": 27,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 12,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 40,
+      "column": 36,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 13,
+          "column": 8
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 40,
+      "column": 43,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 0,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 41,
+      "column": 8,
+      "definitions": [],
+      "state": "external"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 41,
+      "column": 19,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 27,
+          "column": 7
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 41,
+      "column": 32,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 12,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 41,
+      "column": 41,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 13,
+          "column": 8
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 41,
+      "column": 48,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 0,
+          "column": 11
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 42,
+      "column": 8,
+      "definitions": [],
+      "state": "external"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 42,
+      "column": 19,
+      "definitions": [
+        {
+          "path": "src/lib.rs",
+          "line": 20,
+          "column": 7
+        }
+      ],
+      "state": "resolved"
+    },
+    {
+      "path": "src/lib.rs",
+      "line": 43,
+      "column": 26,
+      "definitions": [],
+      "state": "external"
+    }
+  ],
+  "capture": {
+    "position_encoding": "utf-8",
+    "workspace_health": {
+      "health": "ok",
+      "quiescent": true,
+      "message": null
+    },
+    "settings": {
+      "cargo": {
+        "allTargets": false,
+        "buildScripts": {
+          "enable": false
+        },
+        "features": [],
+        "noDefaultFeatures": false,
+        "extraArgs": [
+          "--offline"
+        ],
+        "target": "aarch64-apple-darwin",
+        "cfgs": []
+      },
+      "procMacro": {
+        "enable": false
+      },
+      "checkOnSave": false,
+      "diagnostics": {
+        "enable": false
+      },
+      "cachePriming": {
+        "enable": false
+      },
+      "lru": {
+        "capacity": 128
+      },
+      "linkedProjects": [
+        {
+          "sysroot": "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin",
+          "sysroot_src": "/Users/themoretheless/.rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/src/rust/library",
+          "crates": [
+            {
+              "display_name": "compiler_test_view_fixture",
+              "root_module": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+              "edition": "2021",
+              "deps": [],
+              "cfg": [
+                "debug_assertions",
+                "feature=\"default\"",
+                "feature=\"fast\"",
+                "panic=\"unwind\"",
+                "target_abi=\"\"",
+                "target_arch=\"aarch64\"",
+                "target_endian=\"little\"",
+                "target_env=\"\"",
+                "target_family=\"unix\"",
+                "target_feature=\"aes\"",
+                "target_feature=\"crc\"",
+                "target_feature=\"dit\"",
+                "target_feature=\"dotprod\"",
+                "target_feature=\"dpb\"",
+                "target_feature=\"dpb2\"",
+                "target_feature=\"fcma\"",
+                "target_feature=\"fhm\"",
+                "target_feature=\"flagm\"",
+                "target_feature=\"fp16\"",
+                "target_feature=\"frintts\"",
+                "target_feature=\"jsconv\"",
+                "target_feature=\"lor\"",
+                "target_feature=\"lse\"",
+                "target_feature=\"neon\"",
+                "target_feature=\"paca\"",
+                "target_feature=\"pacg\"",
+                "target_feature=\"pan\"",
+                "target_feature=\"pmuv3\"",
+                "target_feature=\"ras\"",
+                "target_feature=\"rcpc\"",
+                "target_feature=\"rcpc2\"",
+                "target_feature=\"rdm\"",
+                "target_feature=\"sb\"",
+                "target_feature=\"sha2\"",
+                "target_feature=\"sha3\"",
+                "target_feature=\"ssbs\"",
+                "target_feature=\"vh\"",
+                "target_has_atomic=\"128\"",
+                "target_has_atomic=\"16\"",
+                "target_has_atomic=\"32\"",
+                "target_has_atomic=\"64\"",
+                "target_has_atomic=\"8\"",
+                "target_has_atomic=\"ptr\"",
+                "target_has_atomic_primitive_alignment=\"128\"",
+                "target_has_atomic_primitive_alignment=\"16\"",
+                "target_has_atomic_primitive_alignment=\"32\"",
+                "target_has_atomic_primitive_alignment=\"64\"",
+                "target_has_atomic_primitive_alignment=\"8\"",
+                "target_has_atomic_primitive_alignment=\"ptr\"",
+                "target_os=\"macos\"",
+                "target_pointer_width=\"64\"",
+                "target_vendor=\"apple\"",
+                "test",
+                "unix"
+              ],
+              "env": {
+                "CARGO_MANIFEST_DIR": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source",
+                "CARGO_MANIFEST_PATH": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+                "CARGO_PKG_NAME": "compiler_test_view_fixture",
+                "CARGO_PKG_VERSION": "0.1.0",
+                "CARGO_CRATE_NAME": "compiler_test_view_fixture",
+                "CARGO_PKG_DESCRIPTION": "",
+                "CARGO_PKG_HOMEPAGE": "",
+                "CARGO_PKG_REPOSITORY": "",
+                "CARGO_PKG_LICENSE": "",
+                "CARGO_PKG_LICENSE_FILE": "",
+                "CARGO_PKG_AUTHORS": "",
+                "CARGO_PKG_VERSION_MAJOR": "0",
+                "CARGO_PKG_VERSION_MINOR": "1",
+                "CARGO_PKG_VERSION_PATCH": "0",
+                "CARGO_PKG_VERSION_PRE": ""
+              },
+              "is_workspace_member": true,
+              "source": {
+                "include_dirs": [
+                  "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source"
+                ],
+                "exclude_dirs": [
+                  "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/target"
+                ]
+              },
+              "target": "aarch64-apple-darwin"
+            }
+          ]
+        }
+      ]
+    },
+    "toolchain": "stable",
+    "compiler_cfg": [
+      "debug_assertions",
+      "panic=\"unwind\"",
+      "target_abi=\"\"",
+      "target_arch=\"aarch64\"",
+      "target_endian=\"little\"",
+      "target_env=\"\"",
+      "target_family=\"unix\"",
+      "target_feature=\"aes\"",
+      "target_feature=\"crc\"",
+      "target_feature=\"dit\"",
+      "target_feature=\"dotprod\"",
+      "target_feature=\"dpb\"",
+      "target_feature=\"dpb2\"",
+      "target_feature=\"fcma\"",
+      "target_feature=\"fhm\"",
+      "target_feature=\"flagm\"",
+      "target_feature=\"fp16\"",
+      "target_feature=\"frintts\"",
+      "target_feature=\"jsconv\"",
+      "target_feature=\"lor\"",
+      "target_feature=\"lse\"",
+      "target_feature=\"neon\"",
+      "target_feature=\"paca\"",
+      "target_feature=\"pacg\"",
+      "target_feature=\"pan\"",
+      "target_feature=\"pmuv3\"",
+      "target_feature=\"ras\"",
+      "target_feature=\"rcpc\"",
+      "target_feature=\"rcpc2\"",
+      "target_feature=\"rdm\"",
+      "target_feature=\"sb\"",
+      "target_feature=\"sha2\"",
+      "target_feature=\"sha3\"",
+      "target_feature=\"ssbs\"",
+      "target_feature=\"vh\"",
+      "target_has_atomic=\"128\"",
+      "target_has_atomic=\"16\"",
+      "target_has_atomic=\"32\"",
+      "target_has_atomic=\"64\"",
+      "target_has_atomic=\"8\"",
+      "target_has_atomic=\"ptr\"",
+      "target_has_atomic_primitive_alignment=\"128\"",
+      "target_has_atomic_primitive_alignment=\"16\"",
+      "target_has_atomic_primitive_alignment=\"32\"",
+      "target_has_atomic_primitive_alignment=\"64\"",
+      "target_has_atomic_primitive_alignment=\"8\"",
+      "target_has_atomic_primitive_alignment=\"ptr\"",
+      "target_os=\"macos\"",
+      "target_pointer_width=\"64\"",
+      "target_vendor=\"apple\"",
+      "unix"
+    ],
+    "build_script": {
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--lib",
+        "--no-run",
+        "--message-format=json",
+        "--target",
+        "aarch64-apple-darwin"
+      ],
+      "cfg_query_command": [
+        "cargo",
+        "rustc",
+        "--offline",
+        "--lib",
+        "--profile",
+        "test",
+        "--message-format=json",
+        "--target",
+        "aarch64-apple-darwin",
+        "--",
+        "--print",
+        "cfg"
+      ],
+      "root_only_cfg": true,
+      "root_package": {
+        "name": "compiler_test_view_fixture",
+        "version": "0.1.0",
+        "manifest": "Cargo.toml"
+      },
+      "cfgs": [],
+      "selected_test_unit_compiled": true,
+      "tests_executed": false,
+      "excluded_target_placeholders": []
+    },
+    "source_mirror": true,
+    "external_dependencies_complete": false
+  },
+  "view": "tests"
+}

@@ -1,0 +1,15 @@
+......E........
+======================================================================
+ERROR: test_unicode_line_separators_inside_rust_string_keep_lf_coordinates (test_rust_compiler_capture.Coordinates.test_unicode_line_separators_inside_rust_string_keep_lf_coordinates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/test_rust_compiler_capture.py", line 26, in test_unicode_line_separators_inside_rust_string_keep_lf_coordinates
+    position = byte_to_lsp(text, 1, column, encoding)
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/capture_rust_compiler.py", line 120, in byte_to_lsp
+    raise ValueError("invalid UTF-8 source column")
+ValueError: invalid UTF-8 source column
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.031s
+
+FAILED (errors=1)

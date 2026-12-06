@@ -30,3 +30,11 @@
 /rag.pid
 __pycache__/
 *.py[cod]
+
+# Eval gate reports: the CI steps redirect `--bin eval -- --json` into the tree
+# root and the binary has no report-output flag (only --compare-out/--triad-out),
+# so a local run of the same commands leaves these behind. CI still uploads them
+# because upload-artifact takes explicit paths.
+/eval-example.json
+/eval-repository.json
+/eval-hybrid-fixture.json

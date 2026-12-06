@@ -1,0 +1,38 @@
+itoa-0-w1 {}
+itoa-0-w16 {}
+ryu-0-w1 {}
+ryu-0-w16 {}
+memchr-0-w1 {}
+memchr-0-w16 {}
+.usage: bench [-h] --sources SOURCES --output OUTPUT --prepare PREPARE
+             --rust-analyzer RUST_ANALYZER [--toolchain TOOLCHAIN]
+             [--repeats REPEATS] [--windows WINDOWS [WINDOWS ...]]
+bench: error: unrecognized arguments: --allow-build-scripts
+E
+======================================================================
+ERROR: test_explicit_build_script_opt_in_reaches_every_capture (test_bench_rust_compiler_capture.BuildScriptOptIn.test_explicit_build_script_opt_in_reaches_every_capture)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/test_bench_rust_compiler_capture.py", line 42, in test_explicit_build_script_opt_in_reaches_every_capture
+    self.run_cli(True)
+    ~~~~~~~~~~~~^^^^^^
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/test_bench_rust_compiler_capture.py", line 33, in run_cli
+    bench.main()
+    ~~~~~~~~~~^^
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/bench_rust_compiler_capture.py", line 24, in main
+    args = parser.parse_args()
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/argparse.py", line 2153, in parse_args
+    self.error(msg)
+    ~~~~~~~~~~^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/argparse.py", line 2958, in error
+    self.exit(2, fmt % args)
+    ~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/argparse.py", line 2940, in exit
+    _sys.exit(status)
+    ~~~~~~~~~^^^^^^^^
+SystemExit: 2
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.038s
+
+FAILED (errors=1)

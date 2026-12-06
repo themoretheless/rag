@@ -1,0 +1,87 @@
+[
+  {
+    "name": "ui-clippy",
+    "command": [
+      "cargo",
+      "+stable",
+      "clippy",
+      "-p",
+      "rag-mcp-ui",
+      "--no-default-features",
+      "--all-targets",
+      "--locked",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "eval-example",
+    "command": [
+      "cargo",
+      "+stable",
+      "run",
+      "--locked",
+      "--bin",
+      "eval",
+      "--",
+      "--modes",
+      "lex",
+      "--min-recall-at-k",
+      "0.5",
+      "--min-mrr",
+      "0.5",
+      "--json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "eval-repository",
+    "command": [
+      "cargo",
+      "+stable",
+      "run",
+      "--locked",
+      "--bin",
+      "eval",
+      "--",
+      "--dataset",
+      "data/eval/repository-v1.json",
+      "--modes",
+      "lex",
+      "--warmup",
+      "1",
+      "--repeat",
+      "3",
+      "--min-recall-at-k",
+      "0.9",
+      "--min-mrr",
+      "0.75",
+      "--json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "eval-hybrid",
+    "command": [
+      "cargo",
+      "+stable",
+      "run",
+      "--locked",
+      "--bin",
+      "eval",
+      "--",
+      "--dataset",
+      "data/eval/hybrid-fixture-v1.json",
+      "--modes",
+      "hybrid",
+      "--min-recall-at-k",
+      "0.95",
+      "--min-mrr",
+      "0.9",
+      "--json"
+    ],
+    "exit_code": 0
+  }
+]

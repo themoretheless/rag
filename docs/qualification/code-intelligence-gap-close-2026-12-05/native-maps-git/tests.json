@@ -1,0 +1,7 @@
+{
+  "test_binary": "/Users/themoretheless/Documents/Sources/rag/target/debug/deps/rag_code_intel-dec7216da44156f6",
+  "sha256": "fdf9fa4e997466b33d58d14e5dd59b985e82c3ec1698b40b4521024cb210e0ce",
+  "result": "16passed0failed",
+  "scope": "current stable compiled git_impact test module, including all new API/source-budget guards",
+  "log": "/tmp/rag-gap-git-impact-direct-tests.log"
+}

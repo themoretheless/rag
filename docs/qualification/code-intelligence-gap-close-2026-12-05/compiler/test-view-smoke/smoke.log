@@ -1,0 +1,1 @@
+{"status": "passed", "checks": ["root_only_test_cfg", "normal_test_coexistence", "actual_test_query_compiler_admission", "exact_User_save_target", "normal_query_retained", "warm_noop", "stale_exclusion", "changed_source_rejection", "restoration", "independent_unit_execution"]}

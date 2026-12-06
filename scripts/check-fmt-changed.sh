@@ -69,8 +69,8 @@ fi
 # `Diff in <abs path>:<line>:` is rustfmt's --check report. RUSTFMT_CMD is
 # intentionally word-split so CI can pin a toolchain (`rustup run stable rustfmt`).
 RUSTFMT_CMD=${RUSTFMT_CMD:-rustfmt}
-# shellcheck disable=SC2086
 rc=0
+# shellcheck disable=SC2086
 xargs -0 $RUSTFMT_CMD --edition 2024 --check <"$WORK/files.nul" >"$WORK/fmt.out" 2>&1 || rc=$?
 awk '
   /^Diff in / {

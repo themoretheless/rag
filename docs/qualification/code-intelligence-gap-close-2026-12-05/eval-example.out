@@ -1,0 +1,120 @@
+{
+  "dataset_version": 1,
+  "dataset_name": "rag-mcp documentation example",
+  "dataset_content_hash": "fe803e0d09434b3f0f4022b7839881918cac9d91e3140fcf6f93bcef3f802fb2",
+  "top_k": 5,
+  "corpus": {
+    "documents": 3,
+    "chunks": 141,
+    "ingest_ms": 75.179
+  },
+  "sampling": {
+    "queries": 2,
+    "warmup": 0,
+    "repeat": 1,
+    "samples_per_mode": 2
+  },
+  "resources": {
+    "rss_mib": 17.5625
+  },
+  "modes": [
+    {
+      "mode": "lex",
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.8549048706984328,
+      "mean_search_ms": 22.141146,
+      "p95_search_ms": 43.562,
+      "search_throughput_qps": 45.16478054026653,
+      "queries": [
+        {
+          "id": "search-modes",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.0,
+          "search_ms": 43.562,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "README.md",
+              "relevance": 3,
+              "score": 8.80724
+            },
+            {
+              "rank": 2,
+              "document_title": "SPEC.md",
+              "relevance": 1,
+              "score": 7.0359173
+            },
+            {
+              "rank": 3,
+              "document_title": "ROADMAP.md",
+              "relevance": 0,
+              "score": 7.007187
+            },
+            {
+              "rank": 4,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 5.9246693
+            },
+            {
+              "rank": 5,
+              "document_title": "ROADMAP.md",
+              "relevance": 0,
+              "score": 5.765108
+            }
+          ]
+        },
+        {
+          "id": "scale-path",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 0.7098097413968655,
+          "embedding_ms": 0.0,
+          "search_ms": 0.7202919999999999,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "README.md",
+              "relevance": 1,
+              "score": 6.8724194
+            },
+            {
+              "rank": 2,
+              "document_title": "ROADMAP.md",
+              "relevance": 3,
+              "score": 6.693425
+            },
+            {
+              "rank": 3,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 6.5453377
+            },
+            {
+              "rank": 4,
+              "document_title": "SPEC.md",
+              "relevance": 0,
+              "score": 6.340853
+            },
+            {
+              "rank": 5,
+              "document_title": "README.md",
+              "relevance": 0,
+              "score": 5.4876165
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scale_recommendation": {
+    "path": "full_scan",
+    "reason": "141 chunks observed (chunk count is not an ANN trigger); vector/hybrid latency not measured; RSS 17.56 MiB observed without a configured threshold; vector/hybrid throughput not measured; no measured ANN threshold failed",
+    "chunk_threshold": 50000,
+    "p95_search_ms_threshold": 300.0,
+    "failed_thresholds": []
+  }
+}

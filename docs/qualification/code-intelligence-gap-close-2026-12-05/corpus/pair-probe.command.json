@@ -1,0 +1,11 @@
+{
+  "label": "pair-probe",
+  "command": [
+    "/private/tmp/rag-current-rust-corpus-20261205/bin/native",
+    "/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-quality-uf8gxs_p",
+    "/private/tmp/rag-current-rust-corpus-20261205/pair-probe.json"
+  ],
+  "exit_code": 0,
+  "wall_seconds": 0.6837640000003375,
+  "performance_measurement": false
+}

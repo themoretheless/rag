@@ -1,0 +1,168 @@
+{
+  "status": "verified-functional-checkpoint-with-open-qualification",
+  "date": "2026-12-05",
+  "original_goal_complete": false,
+  "baseline": {
+    "head": "b85f068",
+    "branch": "main",
+    "worktree_initially_clean": true,
+    "workspace_passed": 1857,
+    "workspace_ignored": 4,
+    "python_scripts_passed": 8
+  },
+  "verified": {
+    "compiler_test_view_actual_smoke_checks": 10,
+    "real_corpus_native_mcp_sites": 1183,
+    "ast_positive": 502,
+    "compiler_positive": 552,
+    "positive_denominator": 570,
+    "false_local_targets": 0,
+    "independent_thir_pairs": 96,
+    "original_common_pairs": 100,
+    "unconfirmed_independent_pairs": 4,
+    "frontend_tests": 272,
+    "frontend_test_files": 38,
+    "browser_checks": 9,
+    "python_script_suites": 13,
+    "rustfmt_changed_files": 19
+  },
+  "open": [
+    "G-06 controlled comparative performance/RSS",
+    "G-07 broader independent Rust/configuration qualification"
+  ],
+  "performance_admitted": false,
+  "safe_to_skip_unlisted_tests": false,
+  "source_atomic_snapshot": false,
+  "final_gates": {
+    "workspace": {
+      "passed": 1880,
+      "failed": 0,
+      "ignored": 4,
+      "exit_code": 0
+    },
+    "clippy": {
+      "exit_code": 0
+    },
+    "ui_no_default_clippy_and_retrieval": "queued",
+    "ui_no_default_clippy": {
+      "exit_code": 0
+    },
+    "retrieval": [
+      {
+        "name": "ui-clippy",
+        "command": [
+          "cargo",
+          "+stable",
+          "clippy",
+          "-p",
+          "rag-mcp-ui",
+          "--no-default-features",
+          "--all-targets",
+          "--locked",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "eval-example",
+        "command": [
+          "cargo",
+          "+stable",
+          "run",
+          "--locked",
+          "--bin",
+          "eval",
+          "--",
+          "--modes",
+          "lex",
+          "--min-recall-at-k",
+          "0.5",
+          "--min-mrr",
+          "0.5",
+          "--json"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "eval-repository",
+        "command": [
+          "cargo",
+          "+stable",
+          "run",
+          "--locked",
+          "--bin",
+          "eval",
+          "--",
+          "--dataset",
+          "data/eval/repository-v1.json",
+          "--modes",
+          "lex",
+          "--warmup",
+          "1",
+          "--repeat",
+          "3",
+          "--min-recall-at-k",
+          "0.9",
+          "--min-mrr",
+          "0.75",
+          "--json"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "eval-hybrid",
+        "command": [
+          "cargo",
+          "+stable",
+          "run",
+          "--locked",
+          "--bin",
+          "eval",
+          "--",
+          "--dataset",
+          "data/eval/hybrid-fixture-v1.json",
+          "--modes",
+          "hybrid",
+          "--min-recall-at-k",
+          "0.95",
+          "--min-mrr",
+          "0.9",
+          "--json"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "python": {
+      "all_script_suites": 13,
+      "pass": true,
+      "optional_parser_env_pass": true
+    },
+    "frontend": {
+      "passed": 272,
+      "failed": 0,
+      "files": 38,
+      "svelte_check": "pass",
+      "lint": "pass",
+      "production_build": "pass"
+    },
+    "format": {
+      "changed_rust_files": 19,
+      "exit_code": 0
+    }
+  },
+  "gap_rounds": 3,
+  "production_binary_replaced": false,
+  "commit_or_push": false,
+  "knowledge_sync": {
+    "source_ingest": "unconfirmed; queued paths preserved; awaited batch stopped after prolonged missing response",
+    "wiki": {
+      "revision": 30,
+      "cas": true,
+      "readback_confirmed": true
+    },
+    "queued_paths": 69,
+    "source_readback": "Cargo.toml and feature matrix still historical; no success asserted"
+  }
+}

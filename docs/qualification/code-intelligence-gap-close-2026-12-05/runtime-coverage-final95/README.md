@@ -1,0 +1,3 @@
+# Final format95 per-test runtime coverage
+
+Repeats the actual two LLVM-instrumented Rust test + real MCP workflow after compiler test-view integration. Source/config hash admission, function-pointer runtime selection absent from static calls, stale rejection, restoration and opt-out all pass. Same artifact/limitations as ../runtime-coverage/README.md. Raw artifact is renamed coverage-artifact.json to avoid activation through documentation ingestion. Binaries copied before this run; manifest records hashes and the shared-tree/non-atomic source boundary. No performance qualification or safe test omission claim.

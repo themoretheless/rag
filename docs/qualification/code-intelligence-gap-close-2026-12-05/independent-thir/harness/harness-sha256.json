@@ -1,0 +1,6 @@
+{
+  "audit_rust_thir_cohort.py": "5784786e0d5ca7e51e19dc9bd66119d5d05704768f4b67114c49f43f0207ebdc",
+  "qualify_rust_thir_cohort.py": "569a19901a85e75753936a27565d6fcda6cc7bbb680e65485b0cdb080b8cddfc",
+  "capture_rust_compiler.py": "cdb82348e1b50a1eaef4e147439a9780297408b6a2c1f03f579dc0393a7f2e82",
+  "test_audit_rust_thir_cohort.py": "175ce439adcc48884e5bc491a54b5f49e39df820f930eb2313cab0f89f2350bb"
+}

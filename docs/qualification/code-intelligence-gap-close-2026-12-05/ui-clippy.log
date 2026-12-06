@@ -1,0 +1,9 @@
+warning: skipping duplicate package `lin v0.4.0 (https://github.com/themoretheless/lin?branch=release#58444cf6)`:
+  /Users/themoretheless/.cargo/git/checkouts/lin-77ebfebc56e94194/58444cf/benches/results/2026-10-01-inline-index-ab/variants/Cargo.toml
+in favor of /Users/themoretheless/.cargo/git/checkouts/lin-77ebfebc56e94194/58444cf/benches/results/2026-10-01-embed-pool-ab/variants/Cargo.toml
+
+    Blocking waiting for file lock on build directory
+    Checking rag-mcp-core v0.1.0 (/Users/themoretheless/Documents/Sources/rag/crates/rag-mcp-core)
+    Checking rag-mcp-markup v0.1.0 (/Users/themoretheless/Documents/Sources/rag/crates/rag-mcp-markup)
+    Checking rag-mcp-ui v0.1.0 (/Users/themoretheless/Documents/Sources/rag/crates/rag-mcp-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10m 34s

@@ -1,0 +1,2310 @@
+{
+  "status": "passed",
+  "production_database_touched": false,
+  "source": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source",
+  "binary_sha256": "5e0bc6d6f9ff074949c136c1134bb99b934bab73953768de76d91fc27e153ab3",
+  "prepare_sha256": "437b73970457816785a40d9bba54a1b03e26c39e7a747d580e8057398c2b5a17",
+  "source_inputs": {
+    "Cargo.toml": "1d66edd31b2e1b2b43c9fb3cfae172faf2b974f956a24a9fa671bfa16694db27",
+    "src/lib.rs": "4fd9911dfcdbbcf5cf2ab93417921fa94f1341bb2b03cb57c0a86249b6c7847f"
+  },
+  "normal_index": {
+    "indexed": 1,
+    "unchanged": 2,
+    "unsupported": 0,
+    "parse_errors": [],
+    "index_revision": 2,
+    "revision_created": true,
+    "stage_timings": {
+      "contract_version": 1,
+      "run_id": "c9a08481-c16e-4251-be67-97584e99b2fe",
+      "lock_wait_ms": 0.002375,
+      "source_load_decode_ms": 0.3045,
+      "cache_parse_serialize_ms": 1.140458,
+      "cache_replace_ms": 0.032583,
+      "revision_publish_ms": 6.029040999999999,
+      "transaction_body_ms": 7.518541999999999,
+      "before_metrics_write_ms": 7.521417,
+      "documents_loaded": 3,
+      "cache_hits": 2,
+      "cache_misses": 1,
+      "unsupported_documents": 0,
+      "parse_error_documents": 0,
+      "commit_included": false,
+      "metrics_write_included": false,
+      "embedding_fts_included": false
+    },
+    "resolution": {
+      "contract_version": 1,
+      "documents_total": 3,
+      "documents_resolved": 2,
+      "documents_reused": 1,
+      "reference_sites_resolved": 12,
+      "reference_sites_reused": 0,
+      "rust_package_scopes": 1,
+      "project_fallback_scopes": 0,
+      "empty_reference_documents": 2,
+      "dependency_inputs_hashed": 3,
+      "invalid_cache_entries": 0,
+      "forced_full": false,
+      "cache_available": true,
+      "no_resolution_required": false,
+      "resolution_ms": 1.732459,
+      "equivalent_to_existing": null
+    },
+    "completion": {
+      "contract_version": 1,
+      "native_total_ms": 11.77125,
+      "commit_ms": 4.2277499999999995,
+      "metrics_write_ms": 0.021832999999999998,
+      "commit_included": true,
+      "process_lifetime_peak_rss_bytes": 45694976
+    }
+  },
+  "paired_index": {
+    "indexed": 1,
+    "unchanged": 3,
+    "unsupported": 0,
+    "parse_errors": [],
+    "index_revision": 3,
+    "revision_created": true,
+    "stage_timings": {
+      "contract_version": 1,
+      "run_id": "4c1f6432-cb5c-454d-b36a-f84a9f49571a",
+      "lock_wait_ms": 0.002084,
+      "source_load_decode_ms": 0.038125,
+      "cache_parse_serialize_ms": 0.6359589999999999,
+      "cache_replace_ms": 0.023042,
+      "revision_publish_ms": 6.389375,
+      "transaction_body_ms": 7.09375,
+      "before_metrics_write_ms": 7.0961669999999994,
+      "documents_loaded": 4,
+      "cache_hits": 3,
+      "cache_misses": 1,
+      "unsupported_documents": 0,
+      "parse_error_documents": 0,
+      "commit_included": false,
+      "metrics_write_included": false,
+      "embedding_fts_included": false
+    },
+    "resolution": {
+      "contract_version": 1,
+      "documents_total": 4,
+      "documents_resolved": 2,
+      "documents_reused": 2,
+      "reference_sites_resolved": 12,
+      "reference_sites_reused": 0,
+      "rust_package_scopes": 1,
+      "project_fallback_scopes": 0,
+      "empty_reference_documents": 3,
+      "dependency_inputs_hashed": 4,
+      "invalid_cache_entries": 0,
+      "forced_full": false,
+      "cache_available": true,
+      "no_resolution_required": false,
+      "resolution_ms": 0.851917,
+      "equivalent_to_existing": null
+    },
+    "completion": {
+      "contract_version": 1,
+      "native_total_ms": 8.700084,
+      "commit_ms": 1.590083,
+      "metrics_write_ms": 0.01375,
+      "commit_included": true,
+      "process_lifetime_peak_rss_bytes": 46235648
+    }
+  },
+  "before": {
+    "absence_proven": false,
+    "ambiguous_candidates_included": true,
+    "ambiguous_reference_sites": 0,
+    "binding_diagnostics": [],
+    "binding_diagnostics_total": 0,
+    "commands_require_matching_captured_sources": true,
+    "coverage_complete": false,
+    "depth_limited": false,
+    "direct_test_host_matches": 0,
+    "fallback_commands": [
+      {
+        "argv": [
+          "cargo",
+          "test",
+          "--manifest-path",
+          "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+          "--workspace",
+          "--all-targets"
+        ],
+        "configuration_review_required": true,
+        "executed": false,
+        "kind": "cargo_full_suite_candidate"
+      }
+    ],
+    "fallback_commands_truncated": false,
+    "fallback_manifests_total": 1,
+    "filesystem_freshness_checked": false,
+    "host_dependencies_enabled": true,
+    "host_dependency_traversal": {
+      "applied": false,
+      "calls_inferred": false,
+      "candidate_availability_only": true
+    },
+    "host_invocation_match_work": 0,
+    "index_rev": 1,
+    "invocation_match_work": 0,
+    "items": [],
+    "limitations": [
+      "static witness paths; admitted runtime line observations are reported separately; generated/dynamic/unsupported tests may be absent",
+      "unknown cfg stays uncertain; explicit features/target retain captured scope",
+      "test executors and build success are not verified by this query",
+      "Rust commands use substring filters; custom harness commands are unfiltered",
+      "no historical command is safe to run against a different source state"
+    ],
+    "limits": {
+      "depth": 10,
+      "tests": 100,
+      "work": 50000
+    },
+    "observed_test_entrypoints": 1,
+    "parse_errors": [],
+    "parse_errors_total": 0,
+    "recommendation": "run_full_suite_for_relevant_build_configurations; listed commands are investigation candidates",
+    "related_tests_total_in_examined_graph": 0,
+    "runtime_coverage": {
+      "admitted_artifacts": 0,
+      "artifacts": [],
+      "available": false,
+      "evidence_scope": "historical per-test LLVM line observations pinned to ingested source/configuration bytes",
+      "external_dependencies_verified": false,
+      "fallback_reason": "missing_stale_or_incomplete_evidence_requires_full_relevant_suite; coverage never proves future absence",
+      "fallback_required": true,
+      "filesystem_freshness_checked": false,
+      "items": [],
+      "malformed_artifacts": 0,
+      "max_work": 50000,
+      "safe_to_skip_unlisted_tests": false,
+      "test_discovery_complete": false,
+      "total": 0,
+      "truncated": false,
+      "work": 15,
+      "work_exhausted": false
+    },
+    "runtime_coverage_measured": false,
+    "rust_build_contexts": [
+      {
+        "available": true,
+        "cfg_flags": [
+          "debug_assertions",
+          "test",
+          "unix"
+        ],
+        "cfg_flags_total": 3,
+        "cfg_flags_truncated": false,
+        "cfg_values": {
+          "panic": [
+            "unwind"
+          ],
+          "target_abi": [
+            ""
+          ],
+          "target_arch": [
+            "aarch64"
+          ],
+          "target_endian": [
+            "little"
+          ],
+          "target_env": [
+            ""
+          ],
+          "target_family": [
+            "unix"
+          ],
+          "target_feature": [
+            "aes",
+            "crc",
+            "dit",
+            "dotprod",
+            "dpb",
+            "dpb2",
+            "fcma",
+            "fhm"
+          ],
+          "target_has_atomic": [
+            "128",
+            "16",
+            "32",
+            "64",
+            "8",
+            "ptr"
+          ],
+          "target_has_atomic_primitive_alignment": [
+            "128",
+            "16",
+            "32",
+            "64",
+            "8",
+            "ptr"
+          ],
+          "target_os": [
+            "macos"
+          ],
+          "target_pointer_width": [
+            "64"
+          ],
+          "target_vendor": [
+            "apple"
+          ]
+        },
+        "cfg_values_truncated": true,
+        "compiler_verified": false,
+        "configuration_id": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "default_features": true,
+        "dependency_feature_forwarding_verified": true,
+        "disabled_conditions": 2,
+        "excluded_source_files": 0,
+        "features": [
+          "default",
+          "fast"
+        ],
+        "features_total": 2,
+        "features_truncated": false,
+        "manifest_hash": "8e04d5aa3de03ea11bc56e8ede95150052ce0f14405548b5f6bd8b096034a397",
+        "manifest_path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+        "manifest_revision": 1,
+        "multi_target_instantiation": false,
+        "project": "fixture",
+        "scope": "one_explicit_compilation_target_per_package",
+        "target_kind": "lib",
+        "target_name": null,
+        "target_triple": "aarch64-apple-darwin",
+        "unknown_conditions": 0
+      }
+    ],
+    "rust_build_contexts_total": 1,
+    "rust_compiler": {
+      "artifacts": [],
+      "backend": "rust_analyzer_snapshot",
+      "status": "unavailable_in_test_view",
+      "view": "tests"
+    },
+    "safe_to_skip_unlisted_tests": false,
+    "seeds": [
+      {
+        "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+        "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+        "documentation_examined": true,
+        "end_byte": 75,
+        "end_line": 5,
+        "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "kind": "function_item",
+        "name": "save",
+        "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+        "qualified_name": "User::save",
+        "revision": 1,
+        "signature": "pub fn save(&self) -> u8",
+        "start_byte": 33,
+        "start_line": 3
+      }
+    ],
+    "selectors": [
+      {
+        "candidates": [
+          {
+            "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+            "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+            "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+            "documentation_examined": true,
+            "end_byte": 75,
+            "end_line": 5,
+            "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+            "kind": "function_item",
+            "name": "save",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+            "qualified_name": "User::save",
+            "revision": 1,
+            "signature": "pub fn save(&self) -> u8",
+            "start_byte": 33,
+            "start_line": 3
+          }
+        ],
+        "selector": "User::save",
+        "test_context_id_remapped": false,
+        "total": 1,
+        "truncated": false
+      }
+    ],
+    "stale_documents": [],
+    "stale_documents_total": 0,
+    "status": "related_tests",
+    "test_discovery_complete": false,
+    "trait_context_traversal": {
+      "applied": true,
+      "context_correlation_proven": false,
+      "matching": "captured_lexical_trait_frames",
+      "metadata_incomplete": false,
+      "runtime_contexts_complete": false,
+      "state_limit": 65536,
+      "state_limited": false,
+      "states_visited": 1,
+      "symbol_witnesses_deduplicated": false,
+      "transitions_pruned": 0,
+      "work_limit": 49959,
+      "work_limited": false,
+      "work_steps": 0
+    },
+    "traversal_metadata_incomplete": false,
+    "traversal_truncated": false,
+    "truncated": false,
+    "unindexed_documents": [],
+    "unindexed_documents_total": 0,
+    "unresolved_reference_sites": 27,
+    "view": "test_cfg_overlay_of_fresh_captured_inputs",
+    "work": 41,
+    "work_exhausted": false
+  },
+  "still_static": {
+    "absence_proven": false,
+    "ambiguous_candidates_included": true,
+    "ambiguous_reference_sites": 0,
+    "binding_diagnostics": [],
+    "binding_diagnostics_total": 0,
+    "commands_require_matching_captured_sources": true,
+    "coverage_complete": false,
+    "depth_limited": false,
+    "direct_test_host_matches": 0,
+    "fallback_commands": [
+      {
+        "argv": [
+          "cargo",
+          "test",
+          "--manifest-path",
+          "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+          "--workspace",
+          "--all-targets"
+        ],
+        "configuration_review_required": true,
+        "executed": false,
+        "kind": "cargo_full_suite_candidate"
+      }
+    ],
+    "fallback_commands_truncated": false,
+    "fallback_manifests_total": 1,
+    "filesystem_freshness_checked": false,
+    "host_dependencies_enabled": true,
+    "host_dependency_traversal": {
+      "applied": false,
+      "calls_inferred": false,
+      "candidate_availability_only": true
+    },
+    "host_invocation_match_work": 0,
+    "index_rev": 2,
+    "invocation_match_work": 0,
+    "items": [],
+    "limitations": [
+      "static witness paths; admitted runtime line observations are reported separately; generated/dynamic/unsupported tests may be absent",
+      "unknown cfg stays uncertain; explicit features/target retain captured scope",
+      "test executors and build success are not verified by this query",
+      "Rust commands use substring filters; custom harness commands are unfiltered",
+      "no historical command is safe to run against a different source state"
+    ],
+    "limits": {
+      "depth": 10,
+      "tests": 100,
+      "work": 50000
+    },
+    "observed_test_entrypoints": 1,
+    "parse_errors": [],
+    "parse_errors_total": 0,
+    "recommendation": "run_full_suite_for_relevant_build_configurations; listed commands are investigation candidates",
+    "related_tests_total_in_examined_graph": 0,
+    "runtime_coverage": {
+      "admitted_artifacts": 0,
+      "artifacts": [],
+      "available": false,
+      "evidence_scope": "historical per-test LLVM line observations pinned to ingested source/configuration bytes",
+      "external_dependencies_verified": false,
+      "fallback_reason": "missing_stale_or_incomplete_evidence_requires_full_relevant_suite; coverage never proves future absence",
+      "fallback_required": true,
+      "filesystem_freshness_checked": false,
+      "items": [],
+      "malformed_artifacts": 0,
+      "max_work": 50000,
+      "safe_to_skip_unlisted_tests": false,
+      "test_discovery_complete": false,
+      "total": 0,
+      "truncated": false,
+      "work": 15,
+      "work_exhausted": false
+    },
+    "runtime_coverage_measured": false,
+    "rust_build_contexts": [
+      {
+        "available": true,
+        "cfg_flags": [
+          "debug_assertions",
+          "test",
+          "unix"
+        ],
+        "cfg_flags_total": 3,
+        "cfg_flags_truncated": false,
+        "cfg_values": {
+          "panic": [
+            "unwind"
+          ],
+          "target_abi": [
+            ""
+          ],
+          "target_arch": [
+            "aarch64"
+          ],
+          "target_endian": [
+            "little"
+          ],
+          "target_env": [
+            ""
+          ],
+          "target_family": [
+            "unix"
+          ],
+          "target_feature": [
+            "aes",
+            "crc",
+            "dit",
+            "dotprod",
+            "dpb",
+            "dpb2",
+            "fcma",
+            "fhm"
+          ],
+          "target_has_atomic": [
+            "128",
+            "16",
+            "32",
+            "64",
+            "8",
+            "ptr"
+          ],
+          "target_has_atomic_primitive_alignment": [
+            "128",
+            "16",
+            "32",
+            "64",
+            "8",
+            "ptr"
+          ],
+          "target_os": [
+            "macos"
+          ],
+          "target_pointer_width": [
+            "64"
+          ],
+          "target_vendor": [
+            "apple"
+          ]
+        },
+        "cfg_values_truncated": true,
+        "compiler_verified": false,
+        "configuration_id": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "default_features": true,
+        "dependency_feature_forwarding_verified": true,
+        "disabled_conditions": 2,
+        "excluded_source_files": 0,
+        "features": [
+          "default",
+          "fast"
+        ],
+        "features_total": 2,
+        "features_truncated": false,
+        "manifest_hash": "8e04d5aa3de03ea11bc56e8ede95150052ce0f14405548b5f6bd8b096034a397",
+        "manifest_path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+        "manifest_revision": 1,
+        "multi_target_instantiation": false,
+        "project": "fixture",
+        "scope": "one_explicit_compilation_target_per_package",
+        "target_kind": "lib",
+        "target_name": null,
+        "target_triple": "aarch64-apple-darwin",
+        "unknown_conditions": 0
+      }
+    ],
+    "rust_build_contexts_total": 1,
+    "rust_compiler": {
+      "artifacts": [],
+      "backend": "rust_analyzer_snapshot",
+      "status": "unavailable_in_test_view",
+      "view": "tests"
+    },
+    "safe_to_skip_unlisted_tests": false,
+    "seeds": [
+      {
+        "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+        "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+        "documentation_examined": true,
+        "end_byte": 75,
+        "end_line": 5,
+        "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "kind": "function_item",
+        "name": "save",
+        "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+        "qualified_name": "User::save",
+        "revision": 1,
+        "signature": "pub fn save(&self) -> u8",
+        "start_byte": 33,
+        "start_line": 3
+      }
+    ],
+    "selectors": [
+      {
+        "candidates": [
+          {
+            "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+            "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+            "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+            "documentation_examined": true,
+            "end_byte": 75,
+            "end_line": 5,
+            "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+            "kind": "function_item",
+            "name": "save",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+            "qualified_name": "User::save",
+            "revision": 1,
+            "signature": "pub fn save(&self) -> u8",
+            "start_byte": 33,
+            "start_line": 3
+          }
+        ],
+        "selector": "User::save",
+        "test_context_id_remapped": false,
+        "total": 1,
+        "truncated": false
+      }
+    ],
+    "stale_documents": [],
+    "stale_documents_total": 0,
+    "status": "related_tests",
+    "test_discovery_complete": false,
+    "trait_context_traversal": {
+      "applied": true,
+      "context_correlation_proven": false,
+      "matching": "captured_lexical_trait_frames",
+      "metadata_incomplete": false,
+      "runtime_contexts_complete": false,
+      "state_limit": 65536,
+      "state_limited": false,
+      "states_visited": 1,
+      "symbol_witnesses_deduplicated": false,
+      "transitions_pruned": 0,
+      "work_limit": 49959,
+      "work_limited": false,
+      "work_steps": 0
+    },
+    "traversal_metadata_incomplete": false,
+    "traversal_truncated": false,
+    "truncated": false,
+    "unindexed_documents": [],
+    "unindexed_documents_total": 0,
+    "unresolved_reference_sites": 27,
+    "view": "test_cfg_overlay_of_fresh_captured_inputs",
+    "work": 41,
+    "work_exhausted": false
+  },
+  "after": {
+    "absence_proven": false,
+    "ambiguous_candidates_included": true,
+    "ambiguous_reference_sites": 0,
+    "binding_diagnostics": [],
+    "binding_diagnostics_total": 0,
+    "commands_require_matching_captured_sources": true,
+    "coverage_complete": false,
+    "depth_limited": false,
+    "direct_test_host_matches": 0,
+    "fallback_commands": [
+      {
+        "argv": [
+          "cargo",
+          "test",
+          "--manifest-path",
+          "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+          "--workspace",
+          "--all-targets"
+        ],
+        "configuration_review_required": true,
+        "executed": false,
+        "kind": "cargo_full_suite_candidate"
+      }
+    ],
+    "fallback_commands_truncated": false,
+    "fallback_manifests_total": 1,
+    "filesystem_freshness_checked": false,
+    "host_dependencies_enabled": true,
+    "host_dependency_traversal": {
+      "applied": false,
+      "calls_inferred": false,
+      "candidate_availability_only": true
+    },
+    "host_invocation_match_work": 0,
+    "index_rev": 3,
+    "invocation_match_work": 1,
+    "items": [
+      {
+        "command_status": "candidate_requires_review",
+        "commands": [
+          {
+            "argv": [
+              "cargo",
+              "test",
+              "--manifest-path",
+              "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+              "--lib",
+              "--target",
+              "aarch64-apple-darwin",
+              "tests_api"
+            ],
+            "configuration_review_required": true,
+            "cwd": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source",
+            "executed": false,
+            "filter_applied": true,
+            "filter_mode": "substring",
+            "kind": "cargo_test",
+            "manifest": {
+              "content_hash": "8e04d5aa3de03ea11bc56e8ede95150052ce0f14405548b5f6bd8b096034a397",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+              "project": "fixture",
+              "revision": 1
+            },
+            "target_kind": "lib",
+            "target_name": "compiler_test_view_fixture",
+            "test_source_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b"
+          }
+        ],
+        "commands_total": 1,
+        "commands_truncated": false,
+        "effective_test_method": null,
+        "entrypoint": {
+          "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+          "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+          "handler_expression": null,
+          "kind": "test_function",
+          "line": 40,
+          "method": null,
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+          "project": "fixture",
+          "provenance": "derived",
+          "resolution": "resolved_static",
+          "revision": 1,
+          "route": null,
+          "start_byte": 674,
+          "symbol_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:674:tests_api@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+        },
+        "path": {
+          "captured_trait_frames_matched": true,
+          "complete_to_seed": true,
+          "runtime_context_correlation_proven": false,
+          "steps": [
+            {
+              "evidence": {
+                "candidates": [
+                  "d972def9-6dc5-4d38-8fdc-fe5742d3f525:398:normal_route@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+                ],
+                "provenance": "compiler_snapshot",
+                "reference": {
+                  "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+                  "caller": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:674:tests_api@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+                  "column": 20,
+                  "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+                  "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+                  "expression": "normal_route",
+                  "is_call": false,
+                  "line": 42,
+                  "name": "normal_route",
+                  "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+                  "revision": 1,
+                  "start_byte": 766
+                },
+                "resolution": "resolved_static",
+                "resolution_basis": "rust_analyzer_definition"
+              },
+              "relation": "bound_reference",
+              "source_context": null,
+              "source_symbol_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:674:tests_api@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "target_context": null,
+              "target_symbol_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:398:normal_route@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+            },
+            {
+              "evidence": {
+                "candidates": [
+                  "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+                ],
+                "provenance": "compiler_snapshot",
+                "reference": {
+                  "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+                  "caller": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:398:normal_route@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+                  "column": 11,
+                  "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+                  "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+                  "expression": "inner.save",
+                  "is_call": true,
+                  "line": 30,
+                  "name": "save",
+                  "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+                  "revision": 1,
+                  "start_byte": 481
+                },
+                "resolution": "resolved_static",
+                "resolution_basis": "rust_analyzer_definition"
+              },
+              "relation": "call",
+              "source_context": null,
+              "source_symbol_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:398:normal_route@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "target_context": null,
+              "target_symbol_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+            }
+          ],
+          "symbols": [
+            {
+              "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+              "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+              "documentation_examined": true,
+              "end_byte": 893,
+              "end_line": 45,
+              "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:674:tests_api@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "kind": "function_item",
+              "name": "tests_api",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+              "qualified_name": "checks::tests_api",
+              "revision": 1,
+              "signature": "fn tests_api()",
+              "start_byte": 674,
+              "start_line": 40
+            },
+            {
+              "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+              "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+              "documentation_examined": true,
+              "end_byte": 508,
+              "end_line": 31,
+              "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:398:normal_route@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "kind": "function_item",
+              "name": "normal_route",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+              "qualified_name": "normal_route",
+              "revision": 1,
+              "signature": "pub fn normal_route(holder: Holder) -> u8",
+              "start_byte": 398,
+              "start_line": 28
+            },
+            {
+              "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+              "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+              "documentation_examined": true,
+              "end_byte": 75,
+              "end_line": 5,
+              "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "kind": "function_item",
+              "name": "save",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+              "qualified_name": "User::save",
+              "revision": 1,
+              "signature": "pub fn save(&self) -> u8",
+              "start_byte": 33,
+              "start_line": 3
+            }
+          ],
+          "trait_context_symbols": []
+        },
+        "reason": "static_dependency",
+        "seed_symbol_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "symbol": {
+          "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+          "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+          "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+          "documentation_examined": true,
+          "end_byte": 893,
+          "end_line": 45,
+          "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:674:tests_api@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+          "kind": "function_item",
+          "name": "tests_api",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+          "qualified_name": "checks::tests_api",
+          "revision": 1,
+          "signature": "fn tests_api()",
+          "start_byte": 674,
+          "start_line": 40
+        },
+        "test_host": null
+      }
+    ],
+    "limitations": [
+      "static witness paths; admitted runtime line observations are reported separately; generated/dynamic/unsupported tests may be absent",
+      "unknown cfg stays uncertain; explicit features/target retain captured scope",
+      "test executors and build success are not verified by this query",
+      "Rust commands use substring filters; custom harness commands are unfiltered",
+      "no historical command is safe to run against a different source state"
+    ],
+    "limits": {
+      "depth": 10,
+      "tests": 100,
+      "work": 50000
+    },
+    "observed_test_entrypoints": 1,
+    "parse_errors": [],
+    "parse_errors_total": 0,
+    "recommendation": "run_full_suite_for_relevant_build_configurations; listed commands are investigation candidates",
+    "related_tests_total_in_examined_graph": 1,
+    "runtime_coverage": {
+      "admitted_artifacts": 0,
+      "artifacts": [],
+      "available": false,
+      "evidence_scope": "historical per-test LLVM line observations pinned to ingested source/configuration bytes",
+      "external_dependencies_verified": false,
+      "fallback_reason": "missing_stale_or_incomplete_evidence_requires_full_relevant_suite; coverage never proves future absence",
+      "fallback_required": true,
+      "filesystem_freshness_checked": false,
+      "items": [],
+      "malformed_artifacts": 0,
+      "max_work": 50000,
+      "safe_to_skip_unlisted_tests": false,
+      "test_discovery_complete": false,
+      "total": 0,
+      "truncated": false,
+      "work": 15,
+      "work_exhausted": false
+    },
+    "runtime_coverage_measured": false,
+    "rust_build_contexts": [
+      {
+        "available": true,
+        "cfg_flags": [
+          "debug_assertions",
+          "test",
+          "unix"
+        ],
+        "cfg_flags_total": 3,
+        "cfg_flags_truncated": false,
+        "cfg_values": {
+          "panic": [
+            "unwind"
+          ],
+          "target_abi": [
+            ""
+          ],
+          "target_arch": [
+            "aarch64"
+          ],
+          "target_endian": [
+            "little"
+          ],
+          "target_env": [
+            ""
+          ],
+          "target_family": [
+            "unix"
+          ],
+          "target_feature": [
+            "aes",
+            "crc",
+            "dit",
+            "dotprod",
+            "dpb",
+            "dpb2",
+            "fcma",
+            "fhm"
+          ],
+          "target_has_atomic": [
+            "128",
+            "16",
+            "32",
+            "64",
+            "8",
+            "ptr"
+          ],
+          "target_has_atomic_primitive_alignment": [
+            "128",
+            "16",
+            "32",
+            "64",
+            "8",
+            "ptr"
+          ],
+          "target_os": [
+            "macos"
+          ],
+          "target_pointer_width": [
+            "64"
+          ],
+          "target_vendor": [
+            "apple"
+          ]
+        },
+        "cfg_values_truncated": true,
+        "compiler_verified": false,
+        "configuration_id": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "default_features": true,
+        "dependency_feature_forwarding_verified": true,
+        "disabled_conditions": 2,
+        "excluded_source_files": 0,
+        "features": [
+          "default",
+          "fast"
+        ],
+        "features_total": 2,
+        "features_truncated": false,
+        "manifest_hash": "8e04d5aa3de03ea11bc56e8ede95150052ce0f14405548b5f6bd8b096034a397",
+        "manifest_path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+        "manifest_revision": 1,
+        "multi_target_instantiation": false,
+        "project": "fixture",
+        "scope": "one_explicit_compilation_target_per_package",
+        "target_kind": "lib",
+        "target_name": null,
+        "target_triple": "aarch64-apple-darwin",
+        "unknown_conditions": 0
+      }
+    ],
+    "rust_build_contexts_total": 1,
+    "rust_compiler": {
+      "artifacts": [
+        {
+          "accepted_sites": 17,
+          "artifact_hash": "77c9a166339f0301c630e3848ea287ff805b0351c5d24b7fe5099ee9e5846de4",
+          "artifact_id": "7c4c010d-e997-44ee-8bda-eb6b60960fc2",
+          "disagreement_count": 9,
+          "disagreements": [
+            {
+              "ast_candidates": [],
+              "column": 11,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 30,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 15,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 37,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 20,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:557:through@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 41,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 28,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:158:Holder@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 41,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 44,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:0:User@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 41,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 20,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:398:normal_route@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 42,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 33,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:158:Holder@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 42,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 49,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:0:User@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 42,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 20,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:289:selected@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 43,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            }
+          ],
+          "disagreements_truncated": false,
+          "provider": "rust-analyzer",
+          "provider_version": "rust-analyzer 1.98.1 (48a229ce 2026-09-01)",
+          "status": "applied",
+          "unmapped_sites": 4,
+          "view": "tests"
+        }
+      ],
+      "backend": "rust_analyzer_snapshot",
+      "external_dependency_freshness_verified": false,
+      "queries_execute_compiler": false,
+      "runtime_dispatch_verified": false,
+      "view": "tests"
+    },
+    "safe_to_skip_unlisted_tests": false,
+    "seeds": [
+      {
+        "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+        "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+        "documentation_examined": true,
+        "end_byte": 75,
+        "end_line": 5,
+        "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "kind": "function_item",
+        "name": "save",
+        "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+        "qualified_name": "User::save",
+        "revision": 1,
+        "signature": "pub fn save(&self) -> u8",
+        "start_byte": 33,
+        "start_line": 3
+      }
+    ],
+    "selectors": [
+      {
+        "candidates": [
+          {
+            "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+            "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+            "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+            "documentation_examined": true,
+            "end_byte": 75,
+            "end_line": 5,
+            "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+            "kind": "function_item",
+            "name": "save",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+            "qualified_name": "User::save",
+            "revision": 1,
+            "signature": "pub fn save(&self) -> u8",
+            "start_byte": 33,
+            "start_line": 3
+          }
+        ],
+        "selector": "User::save",
+        "test_context_id_remapped": false,
+        "total": 1,
+        "truncated": false
+      }
+    ],
+    "stale_documents": [],
+    "stale_documents_total": 0,
+    "status": "related_tests",
+    "test_discovery_complete": false,
+    "trait_context_traversal": {
+      "applied": true,
+      "context_correlation_proven": false,
+      "matching": "captured_lexical_trait_frames",
+      "metadata_incomplete": false,
+      "runtime_contexts_complete": false,
+      "state_limit": 65536,
+      "state_limited": false,
+      "states_visited": 4,
+      "symbol_witnesses_deduplicated": false,
+      "transitions_pruned": 0,
+      "work_limit": 49950,
+      "work_limited": false,
+      "work_steps": 4
+    },
+    "traversal_metadata_incomplete": false,
+    "traversal_truncated": false,
+    "truncated": false,
+    "unindexed_documents": [],
+    "unindexed_documents_total": 0,
+    "unresolved_reference_sites": 18,
+    "view": "test_cfg_overlay_of_fresh_captured_inputs",
+    "work": 55,
+    "work_exhausted": false
+  },
+  "normal_status": {
+    "artifacts": [
+      {
+        "accepted_sites": 7,
+        "artifact_hash": "b0fb0e5598854293c81cbbac118c2771cb0df3b4cdb4db3cb23f17a8fd6ac16b",
+        "artifact_id": "706beb71-6eb7-437c-9f00-cb0caed62fe1",
+        "disagreement_count": 1,
+        "disagreements": [
+          {
+            "ast_candidates": [],
+            "column": 11,
+            "compiler_candidates": [
+              "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3b71861ea12d0f5d3d1d1d1ff7d43c1ecdfe82bb6d6bf6c13fabf9bbabf5b5d2"
+            ],
+            "line": 30,
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+          }
+        ],
+        "disagreements_truncated": false,
+        "provider": "rust-analyzer",
+        "provider_version": "rust-analyzer 1.98.1 (48a229ce 2026-09-01)",
+        "status": "applied",
+        "unmapped_sites": 1,
+        "view": "normal"
+      }
+    ],
+    "backend": "rust_analyzer_snapshot",
+    "external_dependency_freshness_verified": false,
+    "queries_execute_compiler": false,
+    "runtime_dispatch_verified": false,
+    "view": "normal"
+  },
+  "normal_calls": {
+    "binding_diagnostics": [],
+    "index_rev": 3,
+    "items": [
+      {
+        "candidates": [
+          "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3b71861ea12d0f5d3d1d1d1ff7d43c1ecdfe82bb6d6bf6c13fabf9bbabf5b5d2"
+        ],
+        "provenance": "compiler_snapshot",
+        "reference": {
+          "build_context": "3b71861ea12d0f5d3d1d1d1ff7d43c1ecdfe82bb6d6bf6c13fabf9bbabf5b5d2",
+          "caller": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:398:normal_route@3b71861ea12d0f5d3d1d1d1ff7d43c1ecdfe82bb6d6bf6c13fabf9bbabf5b5d2",
+          "column": 11,
+          "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+          "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+          "expression": "inner.save",
+          "is_call": true,
+          "line": 30,
+          "name": "save",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+          "revision": 1,
+          "start_byte": 481
+        },
+        "resolution": "resolved_static",
+        "resolution_basis": "rust_analyzer_definition"
+      },
+      {
+        "candidates": [
+          "d972def9-6dc5-4d38-8fdc-fe5742d3f525:219:selected@3b71861ea12d0f5d3d1d1d1ff7d43c1ecdfe82bb6d6bf6c13fabf9bbabf5b5d2"
+        ],
+        "provenance": "compiler_snapshot",
+        "reference": {
+          "build_context": "3b71861ea12d0f5d3d1d1d1ff7d43c1ecdfe82bb6d6bf6c13fabf9bbabf5b5d2",
+          "caller": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:398:normal_route@3b71861ea12d0f5d3d1d1d1ff7d43c1ecdfe82bb6d6bf6c13fabf9bbabf5b5d2",
+          "column": 20,
+          "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+          "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+          "expression": "selected",
+          "is_call": true,
+          "line": 30,
+          "name": "selected",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+          "revision": 1,
+          "start_byte": 496
+        },
+        "resolution": "resolved_static",
+        "resolution_basis": "rust_analyzer_definition"
+      }
+    ],
+    "matched_symbols": 1,
+    "parse_errors": [],
+    "resolution": "conservative_static_bindings",
+    "rust_build_contexts": [
+      {
+        "available": true,
+        "cfg_flags": [
+          "debug_assertions",
+          "unix"
+        ],
+        "cfg_flags_total": 2,
+        "cfg_flags_truncated": false,
+        "cfg_values": {
+          "panic": [
+            "unwind"
+          ],
+          "target_abi": [
+            ""
+          ],
+          "target_arch": [
+            "aarch64"
+          ],
+          "target_endian": [
+            "little"
+          ],
+          "target_env": [
+            ""
+          ],
+          "target_family": [
+            "unix"
+          ],
+          "target_feature": [
+            "aes",
+            "crc",
+            "dit",
+            "dotprod",
+            "dpb",
+            "dpb2",
+            "fcma",
+            "fhm"
+          ],
+          "target_has_atomic": [
+            "128",
+            "16",
+            "32",
+            "64",
+            "8",
+            "ptr"
+          ],
+          "target_has_atomic_primitive_alignment": [
+            "128",
+            "16",
+            "32",
+            "64",
+            "8",
+            "ptr"
+          ],
+          "target_os": [
+            "macos"
+          ],
+          "target_pointer_width": [
+            "64"
+          ],
+          "target_vendor": [
+            "apple"
+          ]
+        },
+        "cfg_values_truncated": true,
+        "compiler_verified": false,
+        "configuration_id": "3b71861ea12d0f5d3d1d1d1ff7d43c1ecdfe82bb6d6bf6c13fabf9bbabf5b5d2",
+        "default_features": true,
+        "dependency_feature_forwarding_verified": true,
+        "disabled_conditions": 3,
+        "excluded_source_files": 0,
+        "features": [
+          "default",
+          "fast"
+        ],
+        "features_total": 2,
+        "features_truncated": false,
+        "manifest_hash": "8e04d5aa3de03ea11bc56e8ede95150052ce0f14405548b5f6bd8b096034a397",
+        "manifest_path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+        "manifest_revision": 1,
+        "multi_target_instantiation": false,
+        "project": "fixture",
+        "scope": "one_explicit_compilation_target_per_package",
+        "target_kind": "lib",
+        "target_name": null,
+        "target_triple": "aarch64-apple-darwin",
+        "unknown_conditions": 0
+      }
+    ],
+    "rust_build_contexts_total": 1,
+    "stale_documents": [],
+    "total": 2,
+    "truncated": false,
+    "unindexed_documents": [],
+    "view": "fresh_subset_of_revision_inputs"
+  },
+  "warm": {
+    "indexed": 0,
+    "unchanged": 4,
+    "unsupported": 0,
+    "parse_errors": [],
+    "index_revision": 3,
+    "revision_created": false,
+    "stage_timings": {
+      "contract_version": 1,
+      "run_id": "582d17c7-9e16-4f77-a7c5-49d4a7bc276a",
+      "lock_wait_ms": 0.002375,
+      "source_load_decode_ms": 0.056916999999999995,
+      "cache_parse_serialize_ms": 3.5284169999999997,
+      "cache_replace_ms": 0.001167,
+      "revision_publish_ms": 0.07054200000000001,
+      "transaction_body_ms": 3.666417,
+      "before_metrics_write_ms": 3.669125,
+      "documents_loaded": 4,
+      "cache_hits": 4,
+      "cache_misses": 0,
+      "unsupported_documents": 0,
+      "parse_error_documents": 0,
+      "commit_included": false,
+      "metrics_write_included": false,
+      "embedding_fts_included": false
+    },
+    "resolution": {
+      "contract_version": 1,
+      "documents_total": 0,
+      "documents_resolved": 0,
+      "documents_reused": 0,
+      "reference_sites_resolved": 0,
+      "reference_sites_reused": 0,
+      "rust_package_scopes": 0,
+      "project_fallback_scopes": 0,
+      "empty_reference_documents": 0,
+      "dependency_inputs_hashed": 0,
+      "invalid_cache_entries": 0,
+      "forced_full": false,
+      "cache_available": false,
+      "no_resolution_required": true,
+      "resolution_ms": 0.0,
+      "equivalent_to_existing": null
+    },
+    "completion": {
+      "contract_version": 1,
+      "native_total_ms": 5.369041,
+      "commit_ms": 1.669083,
+      "metrics_write_ms": 0.030750000000000003,
+      "commit_included": true,
+      "process_lifetime_peak_rss_bytes": 47497216
+    }
+  },
+  "stale": {
+    "absence_proven": false,
+    "ambiguous_candidates_included": true,
+    "ambiguous_reference_sites": 0,
+    "binding_diagnostics": [],
+    "binding_diagnostics_total": 0,
+    "commands_require_matching_captured_sources": true,
+    "coverage_complete": false,
+    "depth_limited": false,
+    "direct_test_host_matches": 0,
+    "fallback_commands": [],
+    "fallback_commands_truncated": false,
+    "fallback_manifests_total": 0,
+    "filesystem_freshness_checked": false,
+    "host_dependencies_enabled": true,
+    "host_dependency_traversal": {
+      "applied": false,
+      "calls_inferred": false,
+      "candidate_availability_only": true
+    },
+    "host_invocation_match_work": 0,
+    "index_rev": 3,
+    "invocation_match_work": 0,
+    "items": [],
+    "limitations": [
+      "static witness paths; admitted runtime line observations are reported separately; generated/dynamic/unsupported tests may be absent",
+      "unknown cfg stays uncertain; explicit features/target retain captured scope",
+      "test executors and build success are not verified by this query",
+      "Rust commands use substring filters; custom harness commands are unfiltered",
+      "no historical command is safe to run against a different source state"
+    ],
+    "limits": {
+      "depth": 10,
+      "tests": 100,
+      "work": 50000
+    },
+    "observed_test_entrypoints": 0,
+    "parse_errors": [],
+    "parse_errors_total": 0,
+    "recommendation": "run_full_suite_for_relevant_build_configurations; listed commands are investigation candidates",
+    "related_tests_total_in_examined_graph": 0,
+    "runtime_coverage_measured": false,
+    "rust_build_contexts": [
+      {
+        "available": false,
+        "configuration_id": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "manifest_path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+        "project": "fixture",
+        "reason": "target_missing_or_ambiguous"
+      }
+    ],
+    "rust_build_contexts_total": 1,
+    "rust_compiler": {
+      "artifacts": [
+        {
+          "artifact_id": "7c4c010d-e997-44ee-8bda-eb6b60960fc2",
+          "configuration_matches": true,
+          "overlapping_artifacts": false,
+          "stale_input_count": 1,
+          "stale_inputs": [
+            "src/lib.rs"
+          ],
+          "status": "rejected",
+          "test_scope_supported": true,
+          "view": "tests"
+        }
+      ],
+      "backend": "rust_analyzer_snapshot",
+      "external_dependency_freshness_verified": false,
+      "queries_execute_compiler": false,
+      "runtime_dispatch_verified": false,
+      "view": "tests"
+    },
+    "safe_to_skip_unlisted_tests": false,
+    "seeds": [],
+    "selectors": [
+      {
+        "candidates": [],
+        "selector": "User::save",
+        "test_context_id_remapped": false,
+        "total": 0,
+        "truncated": false
+      }
+    ],
+    "stale_documents": [
+      "d972def9-6dc5-4d38-8fdc-fe5742d3f525"
+    ],
+    "stale_documents_total": 1,
+    "status": "seed_unavailable",
+    "test_discovery_complete": false,
+    "trait_context_traversal": {
+      "applied": true,
+      "context_correlation_proven": false,
+      "matching": "captured_lexical_trait_frames",
+      "metadata_incomplete": false,
+      "runtime_contexts_complete": false,
+      "state_limit": 65536,
+      "state_limited": false,
+      "states_visited": 0,
+      "symbol_witnesses_deduplicated": false,
+      "transitions_pruned": 0,
+      "work_limit": 50000,
+      "work_limited": false,
+      "work_steps": 0
+    },
+    "traversal_metadata_incomplete": false,
+    "traversal_truncated": false,
+    "truncated": false,
+    "unindexed_documents": [],
+    "unindexed_documents_total": 0,
+    "unresolved_reference_sites": 0,
+    "view": "test_cfg_overlay_of_fresh_captured_inputs",
+    "work": 0,
+    "work_exhausted": false
+  },
+  "rejected": {
+    "absence_proven": false,
+    "ambiguous_candidates_included": true,
+    "ambiguous_reference_sites": 0,
+    "binding_diagnostics": [],
+    "binding_diagnostics_total": 0,
+    "commands_require_matching_captured_sources": true,
+    "coverage_complete": false,
+    "depth_limited": false,
+    "direct_test_host_matches": 0,
+    "fallback_commands": [
+      {
+        "argv": [
+          "cargo",
+          "test",
+          "--manifest-path",
+          "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+          "--workspace",
+          "--all-targets"
+        ],
+        "configuration_review_required": true,
+        "executed": false,
+        "kind": "cargo_full_suite_candidate"
+      }
+    ],
+    "fallback_commands_truncated": false,
+    "fallback_manifests_total": 1,
+    "filesystem_freshness_checked": false,
+    "host_dependencies_enabled": true,
+    "host_dependency_traversal": {
+      "applied": false,
+      "calls_inferred": false,
+      "candidate_availability_only": true
+    },
+    "host_invocation_match_work": 0,
+    "index_rev": 4,
+    "invocation_match_work": 0,
+    "items": [],
+    "limitations": [
+      "static witness paths; admitted runtime line observations are reported separately; generated/dynamic/unsupported tests may be absent",
+      "unknown cfg stays uncertain; explicit features/target retain captured scope",
+      "test executors and build success are not verified by this query",
+      "Rust commands use substring filters; custom harness commands are unfiltered",
+      "no historical command is safe to run against a different source state"
+    ],
+    "limits": {
+      "depth": 10,
+      "tests": 100,
+      "work": 50000
+    },
+    "observed_test_entrypoints": 1,
+    "parse_errors": [],
+    "parse_errors_total": 0,
+    "recommendation": "run_full_suite_for_relevant_build_configurations; listed commands are investigation candidates",
+    "related_tests_total_in_examined_graph": 0,
+    "runtime_coverage": {
+      "admitted_artifacts": 0,
+      "artifacts": [],
+      "available": false,
+      "evidence_scope": "historical per-test LLVM line observations pinned to ingested source/configuration bytes",
+      "external_dependencies_verified": false,
+      "fallback_reason": "missing_stale_or_incomplete_evidence_requires_full_relevant_suite; coverage never proves future absence",
+      "fallback_required": true,
+      "filesystem_freshness_checked": false,
+      "items": [],
+      "malformed_artifacts": 0,
+      "max_work": 50000,
+      "safe_to_skip_unlisted_tests": false,
+      "test_discovery_complete": false,
+      "total": 0,
+      "truncated": false,
+      "work": 15,
+      "work_exhausted": false
+    },
+    "runtime_coverage_measured": false,
+    "rust_build_contexts": [
+      {
+        "available": true,
+        "cfg_flags": [
+          "debug_assertions",
+          "test",
+          "unix"
+        ],
+        "cfg_flags_total": 3,
+        "cfg_flags_truncated": false,
+        "cfg_values": {
+          "panic": [
+            "unwind"
+          ],
+          "target_abi": [
+            ""
+          ],
+          "target_arch": [
+            "aarch64"
+          ],
+          "target_endian": [
+            "little"
+          ],
+          "target_env": [
+            ""
+          ],
+          "target_family": [
+            "unix"
+          ],
+          "target_feature": [
+            "aes",
+            "crc",
+            "dit",
+            "dotprod",
+            "dpb",
+            "dpb2",
+            "fcma",
+            "fhm"
+          ],
+          "target_has_atomic": [
+            "128",
+            "16",
+            "32",
+            "64",
+            "8",
+            "ptr"
+          ],
+          "target_has_atomic_primitive_alignment": [
+            "128",
+            "16",
+            "32",
+            "64",
+            "8",
+            "ptr"
+          ],
+          "target_os": [
+            "macos"
+          ],
+          "target_pointer_width": [
+            "64"
+          ],
+          "target_vendor": [
+            "apple"
+          ]
+        },
+        "cfg_values_truncated": true,
+        "compiler_verified": false,
+        "configuration_id": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "default_features": true,
+        "dependency_feature_forwarding_verified": true,
+        "disabled_conditions": 2,
+        "excluded_source_files": 0,
+        "features": [
+          "default",
+          "fast"
+        ],
+        "features_total": 2,
+        "features_truncated": false,
+        "manifest_hash": "8e04d5aa3de03ea11bc56e8ede95150052ce0f14405548b5f6bd8b096034a397",
+        "manifest_path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+        "manifest_revision": 1,
+        "multi_target_instantiation": false,
+        "project": "fixture",
+        "scope": "one_explicit_compilation_target_per_package",
+        "target_kind": "lib",
+        "target_name": null,
+        "target_triple": "aarch64-apple-darwin",
+        "unknown_conditions": 0
+      }
+    ],
+    "rust_build_contexts_total": 1,
+    "rust_compiler": {
+      "artifacts": [
+        {
+          "artifact_id": "7c4c010d-e997-44ee-8bda-eb6b60960fc2",
+          "configuration_matches": true,
+          "overlapping_artifacts": false,
+          "stale_input_count": 1,
+          "stale_inputs": [
+            "src/lib.rs"
+          ],
+          "status": "rejected",
+          "test_scope_supported": true,
+          "view": "tests"
+        }
+      ],
+      "backend": "rust_analyzer_snapshot",
+      "external_dependency_freshness_verified": false,
+      "queries_execute_compiler": false,
+      "runtime_dispatch_verified": false,
+      "view": "tests"
+    },
+    "safe_to_skip_unlisted_tests": false,
+    "seeds": [
+      {
+        "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "content_hash": "b9b2a46ef5fc69a464934bed6c06b08c9b6c197e1f54f5ad4d4b9cd7c7140e0c",
+        "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+        "documentation_examined": true,
+        "end_byte": 75,
+        "end_line": 5,
+        "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "kind": "function_item",
+        "name": "save",
+        "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+        "qualified_name": "User::save",
+        "revision": 2,
+        "signature": "pub fn save(&self) -> u8",
+        "start_byte": 33,
+        "start_line": 3
+      }
+    ],
+    "selectors": [
+      {
+        "candidates": [
+          {
+            "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+            "content_hash": "b9b2a46ef5fc69a464934bed6c06b08c9b6c197e1f54f5ad4d4b9cd7c7140e0c",
+            "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+            "documentation_examined": true,
+            "end_byte": 75,
+            "end_line": 5,
+            "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+            "kind": "function_item",
+            "name": "save",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+            "qualified_name": "User::save",
+            "revision": 2,
+            "signature": "pub fn save(&self) -> u8",
+            "start_byte": 33,
+            "start_line": 3
+          }
+        ],
+        "selector": "User::save",
+        "test_context_id_remapped": false,
+        "total": 1,
+        "truncated": false
+      }
+    ],
+    "stale_documents": [],
+    "stale_documents_total": 0,
+    "status": "related_tests",
+    "test_discovery_complete": false,
+    "trait_context_traversal": {
+      "applied": true,
+      "context_correlation_proven": false,
+      "matching": "captured_lexical_trait_frames",
+      "metadata_incomplete": false,
+      "runtime_contexts_complete": false,
+      "state_limit": 65536,
+      "state_limited": false,
+      "states_visited": 1,
+      "symbol_witnesses_deduplicated": false,
+      "transitions_pruned": 0,
+      "work_limit": 49959,
+      "work_limited": false,
+      "work_steps": 0
+    },
+    "traversal_metadata_incomplete": false,
+    "traversal_truncated": false,
+    "truncated": false,
+    "unindexed_documents": [],
+    "unindexed_documents_total": 0,
+    "unresolved_reference_sites": 27,
+    "view": "test_cfg_overlay_of_fresh_captured_inputs",
+    "work": 41,
+    "work_exhausted": false
+  },
+  "restored": {
+    "absence_proven": false,
+    "ambiguous_candidates_included": true,
+    "ambiguous_reference_sites": 0,
+    "binding_diagnostics": [],
+    "binding_diagnostics_total": 0,
+    "commands_require_matching_captured_sources": true,
+    "coverage_complete": false,
+    "depth_limited": false,
+    "direct_test_host_matches": 0,
+    "fallback_commands": [
+      {
+        "argv": [
+          "cargo",
+          "test",
+          "--manifest-path",
+          "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+          "--workspace",
+          "--all-targets"
+        ],
+        "configuration_review_required": true,
+        "executed": false,
+        "kind": "cargo_full_suite_candidate"
+      }
+    ],
+    "fallback_commands_truncated": false,
+    "fallback_manifests_total": 1,
+    "filesystem_freshness_checked": false,
+    "host_dependencies_enabled": true,
+    "host_dependency_traversal": {
+      "applied": false,
+      "calls_inferred": false,
+      "candidate_availability_only": true
+    },
+    "host_invocation_match_work": 0,
+    "index_rev": 5,
+    "invocation_match_work": 1,
+    "items": [
+      {
+        "command_status": "candidate_requires_review",
+        "commands": [
+          {
+            "argv": [
+              "cargo",
+              "test",
+              "--manifest-path",
+              "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+              "--lib",
+              "--target",
+              "aarch64-apple-darwin",
+              "tests_api"
+            ],
+            "configuration_review_required": true,
+            "cwd": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source",
+            "executed": false,
+            "filter_applied": true,
+            "filter_mode": "substring",
+            "kind": "cargo_test",
+            "manifest": {
+              "content_hash": "8e04d5aa3de03ea11bc56e8ede95150052ce0f14405548b5f6bd8b096034a397",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+              "project": "fixture",
+              "revision": 1
+            },
+            "target_kind": "lib",
+            "target_name": "compiler_test_view_fixture",
+            "test_source_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b"
+          }
+        ],
+        "commands_total": 1,
+        "commands_truncated": false,
+        "effective_test_method": null,
+        "entrypoint": {
+          "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+          "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+          "handler_expression": null,
+          "kind": "test_function",
+          "line": 40,
+          "method": null,
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+          "project": "fixture",
+          "provenance": "derived",
+          "resolution": "resolved_static",
+          "revision": 3,
+          "route": null,
+          "start_byte": 674,
+          "symbol_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:674:tests_api@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+        },
+        "path": {
+          "captured_trait_frames_matched": true,
+          "complete_to_seed": true,
+          "runtime_context_correlation_proven": false,
+          "steps": [
+            {
+              "evidence": {
+                "candidates": [
+                  "d972def9-6dc5-4d38-8fdc-fe5742d3f525:398:normal_route@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+                ],
+                "provenance": "compiler_snapshot",
+                "reference": {
+                  "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+                  "caller": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:674:tests_api@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+                  "column": 20,
+                  "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+                  "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+                  "expression": "normal_route",
+                  "is_call": false,
+                  "line": 42,
+                  "name": "normal_route",
+                  "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+                  "revision": 3,
+                  "start_byte": 766
+                },
+                "resolution": "resolved_static",
+                "resolution_basis": "rust_analyzer_definition"
+              },
+              "relation": "bound_reference",
+              "source_context": null,
+              "source_symbol_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:674:tests_api@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "target_context": null,
+              "target_symbol_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:398:normal_route@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+            },
+            {
+              "evidence": {
+                "candidates": [
+                  "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+                ],
+                "provenance": "compiler_snapshot",
+                "reference": {
+                  "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+                  "caller": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:398:normal_route@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+                  "column": 11,
+                  "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+                  "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+                  "expression": "inner.save",
+                  "is_call": true,
+                  "line": 30,
+                  "name": "save",
+                  "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+                  "revision": 3,
+                  "start_byte": 481
+                },
+                "resolution": "resolved_static",
+                "resolution_basis": "rust_analyzer_definition"
+              },
+              "relation": "call",
+              "source_context": null,
+              "source_symbol_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:398:normal_route@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "target_context": null,
+              "target_symbol_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+            }
+          ],
+          "symbols": [
+            {
+              "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+              "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+              "documentation_examined": true,
+              "end_byte": 893,
+              "end_line": 45,
+              "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:674:tests_api@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "kind": "function_item",
+              "name": "tests_api",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+              "qualified_name": "checks::tests_api",
+              "revision": 3,
+              "signature": "fn tests_api()",
+              "start_byte": 674,
+              "start_line": 40
+            },
+            {
+              "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+              "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+              "documentation_examined": true,
+              "end_byte": 508,
+              "end_line": 31,
+              "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:398:normal_route@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "kind": "function_item",
+              "name": "normal_route",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+              "qualified_name": "normal_route",
+              "revision": 3,
+              "signature": "pub fn normal_route(holder: Holder) -> u8",
+              "start_byte": 398,
+              "start_line": 28
+            },
+            {
+              "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+              "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+              "documentation_examined": true,
+              "end_byte": 75,
+              "end_line": 5,
+              "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+              "kind": "function_item",
+              "name": "save",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+              "qualified_name": "User::save",
+              "revision": 3,
+              "signature": "pub fn save(&self) -> u8",
+              "start_byte": 33,
+              "start_line": 3
+            }
+          ],
+          "trait_context_symbols": []
+        },
+        "reason": "static_dependency",
+        "seed_symbol_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "symbol": {
+          "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+          "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+          "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+          "documentation_examined": true,
+          "end_byte": 893,
+          "end_line": 45,
+          "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:674:tests_api@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+          "kind": "function_item",
+          "name": "tests_api",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+          "qualified_name": "checks::tests_api",
+          "revision": 3,
+          "signature": "fn tests_api()",
+          "start_byte": 674,
+          "start_line": 40
+        },
+        "test_host": null
+      }
+    ],
+    "limitations": [
+      "static witness paths; admitted runtime line observations are reported separately; generated/dynamic/unsupported tests may be absent",
+      "unknown cfg stays uncertain; explicit features/target retain captured scope",
+      "test executors and build success are not verified by this query",
+      "Rust commands use substring filters; custom harness commands are unfiltered",
+      "no historical command is safe to run against a different source state"
+    ],
+    "limits": {
+      "depth": 10,
+      "tests": 100,
+      "work": 50000
+    },
+    "observed_test_entrypoints": 1,
+    "parse_errors": [],
+    "parse_errors_total": 0,
+    "recommendation": "run_full_suite_for_relevant_build_configurations; listed commands are investigation candidates",
+    "related_tests_total_in_examined_graph": 1,
+    "runtime_coverage": {
+      "admitted_artifacts": 0,
+      "artifacts": [],
+      "available": false,
+      "evidence_scope": "historical per-test LLVM line observations pinned to ingested source/configuration bytes",
+      "external_dependencies_verified": false,
+      "fallback_reason": "missing_stale_or_incomplete_evidence_requires_full_relevant_suite; coverage never proves future absence",
+      "fallback_required": true,
+      "filesystem_freshness_checked": false,
+      "items": [],
+      "malformed_artifacts": 0,
+      "max_work": 50000,
+      "safe_to_skip_unlisted_tests": false,
+      "test_discovery_complete": false,
+      "total": 0,
+      "truncated": false,
+      "work": 15,
+      "work_exhausted": false
+    },
+    "runtime_coverage_measured": false,
+    "rust_build_contexts": [
+      {
+        "available": true,
+        "cfg_flags": [
+          "debug_assertions",
+          "test",
+          "unix"
+        ],
+        "cfg_flags_total": 3,
+        "cfg_flags_truncated": false,
+        "cfg_values": {
+          "panic": [
+            "unwind"
+          ],
+          "target_abi": [
+            ""
+          ],
+          "target_arch": [
+            "aarch64"
+          ],
+          "target_endian": [
+            "little"
+          ],
+          "target_env": [
+            ""
+          ],
+          "target_family": [
+            "unix"
+          ],
+          "target_feature": [
+            "aes",
+            "crc",
+            "dit",
+            "dotprod",
+            "dpb",
+            "dpb2",
+            "fcma",
+            "fhm"
+          ],
+          "target_has_atomic": [
+            "128",
+            "16",
+            "32",
+            "64",
+            "8",
+            "ptr"
+          ],
+          "target_has_atomic_primitive_alignment": [
+            "128",
+            "16",
+            "32",
+            "64",
+            "8",
+            "ptr"
+          ],
+          "target_os": [
+            "macos"
+          ],
+          "target_pointer_width": [
+            "64"
+          ],
+          "target_vendor": [
+            "apple"
+          ]
+        },
+        "cfg_values_truncated": true,
+        "compiler_verified": false,
+        "configuration_id": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "default_features": true,
+        "dependency_feature_forwarding_verified": true,
+        "disabled_conditions": 2,
+        "excluded_source_files": 0,
+        "features": [
+          "default",
+          "fast"
+        ],
+        "features_total": 2,
+        "features_truncated": false,
+        "manifest_hash": "8e04d5aa3de03ea11bc56e8ede95150052ce0f14405548b5f6bd8b096034a397",
+        "manifest_path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/Cargo.toml",
+        "manifest_revision": 1,
+        "multi_target_instantiation": false,
+        "project": "fixture",
+        "scope": "one_explicit_compilation_target_per_package",
+        "target_kind": "lib",
+        "target_name": null,
+        "target_triple": "aarch64-apple-darwin",
+        "unknown_conditions": 0
+      }
+    ],
+    "rust_build_contexts_total": 1,
+    "rust_compiler": {
+      "artifacts": [
+        {
+          "accepted_sites": 17,
+          "artifact_hash": "77c9a166339f0301c630e3848ea287ff805b0351c5d24b7fe5099ee9e5846de4",
+          "artifact_id": "7c4c010d-e997-44ee-8bda-eb6b60960fc2",
+          "disagreement_count": 9,
+          "disagreements": [
+            {
+              "ast_candidates": [],
+              "column": 11,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 30,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 15,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 37,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 20,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:557:through@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 41,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 28,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:158:Holder@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 41,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 44,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:0:User@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 41,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 20,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:398:normal_route@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 42,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 33,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:158:Holder@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 42,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 49,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:0:User@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 42,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            },
+            {
+              "ast_candidates": [],
+              "column": 20,
+              "compiler_candidates": [
+                "d972def9-6dc5-4d38-8fdc-fe5742d3f525:289:selected@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e"
+              ],
+              "line": 43,
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs"
+            }
+          ],
+          "disagreements_truncated": false,
+          "provider": "rust-analyzer",
+          "provider_version": "rust-analyzer 1.98.1 (48a229ce 2026-09-01)",
+          "status": "applied",
+          "unmapped_sites": 4,
+          "view": "tests"
+        }
+      ],
+      "backend": "rust_analyzer_snapshot",
+      "external_dependency_freshness_verified": false,
+      "queries_execute_compiler": false,
+      "runtime_dispatch_verified": false,
+      "view": "tests"
+    },
+    "safe_to_skip_unlisted_tests": false,
+    "seeds": [
+      {
+        "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+        "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+        "documentation_examined": true,
+        "end_byte": 75,
+        "end_line": 5,
+        "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+        "kind": "function_item",
+        "name": "save",
+        "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+        "qualified_name": "User::save",
+        "revision": 3,
+        "signature": "pub fn save(&self) -> u8",
+        "start_byte": 33,
+        "start_line": 3
+      }
+    ],
+    "selectors": [
+      {
+        "candidates": [
+          {
+            "build_context": "3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+            "content_hash": "e34261cb0fc0368706f3a864f85873310a4f0e9f6a53cbdfaf5303d52d6ebc3b",
+            "document_id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525",
+            "documentation_examined": true,
+            "end_byte": 75,
+            "end_line": 5,
+            "id": "d972def9-6dc5-4d38-8fdc-fe5742d3f525:33:save@3a0013854cbce36e7d339685a252c5ece440e670ed0061a0683c30ab755a851e",
+            "kind": "function_item",
+            "name": "save",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-compiler-test-view-lrdkdkzc/source/src/lib.rs",
+            "qualified_name": "User::save",
+            "revision": 3,
+            "signature": "pub fn save(&self) -> u8",
+            "start_byte": 33,
+            "start_line": 3
+          }
+        ],
+        "selector": "User::save",
+        "test_context_id_remapped": false,
+        "total": 1,
+        "truncated": false
+      }
+    ],
+    "stale_documents": [],
+    "stale_documents_total": 0,
+    "status": "related_tests",
+    "test_discovery_complete": false,
+    "trait_context_traversal": {
+      "applied": true,
+      "context_correlation_proven": false,
+      "matching": "captured_lexical_trait_frames",
+      "metadata_incomplete": false,
+      "runtime_contexts_complete": false,
+      "state_limit": 65536,
+      "state_limited": false,
+      "states_visited": 4,
+      "symbol_witnesses_deduplicated": false,
+      "transitions_pruned": 0,
+      "work_limit": 49950,
+      "work_limited": false,
+      "work_steps": 4
+    },
+    "traversal_metadata_incomplete": false,
+    "traversal_truncated": false,
+    "truncated": false,
+    "unindexed_documents": [],
+    "unindexed_documents_total": 0,
+    "unresolved_reference_sites": 18,
+    "view": "test_cfg_overlay_of_fresh_captured_inputs",
+    "work": 55,
+    "work_exhausted": false
+  },
+  "checks": [
+    "root_only_test_cfg",
+    "normal_test_coexistence",
+    "actual_test_query_compiler_admission",
+    "exact_User_save_target",
+    "normal_query_retained",
+    "warm_noop",
+    "stale_exclusion",
+    "changed_source_rejection",
+    "restoration",
+    "independent_unit_execution"
+  ]
+}

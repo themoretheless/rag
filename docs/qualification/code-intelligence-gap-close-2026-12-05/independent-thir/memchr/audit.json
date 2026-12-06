@@ -1,0 +1,4095 @@
+{
+  "contract_version": 1,
+  "status": "bounded_correspondence_audit_completed",
+  "scope": "Exact original-hygiene rustc function body spans and smallest containing call spans; static function-item identity only.",
+  "full_oracle": false,
+  "runtime_dispatch_proven": false,
+  "absence_proven": false,
+  "reference_pairs_total": 81,
+  "independently_confirmed_pairs": 77,
+  "retained_unconfirmed_pairs": [
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        876,
+        3
+      ],
+      "target": [
+        "src/arch/all/memchr.rs",
+        891,
+        9
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/generic/packedpair.rs",
+        311,
+        10
+      ],
+      "target": [
+        "src/ext.rs",
+        20,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/ext.rs",
+        31,
+        14
+      ],
+      "target": [
+        "src/ext.rs",
+        20,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/ext.rs",
+        35,
+        7
+      ],
+      "target": [
+        "src/ext.rs",
+        25,
+        7
+      ]
+    }
+  ],
+  "stage_disagreements": [],
+  "confirmed_pairs": [
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        121,
+        11
+      ],
+      "target": [
+        "src/arch/aarch64/neon/memchr.rs",
+        240,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        268,
+        14
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        142,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        288,
+        14
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        253,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        308,
+        14
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        348,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        365,
+        7
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        579,
+        14
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        492,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        599,
+        14
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        591,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        647,
+        7
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        869,
+        14
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        764,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        889,
+        14
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        873,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        937,
+        7
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        106,
+        11
+      ],
+      "target": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        135,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        117,
+        11
+      ],
+      "target": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        156,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        135,
+        14
+      ],
+      "target": [
+        "src/arch/generic/packedpair.rs",
+        79,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        156,
+        14
+      ],
+      "target": [
+        "src/arch/generic/packedpair.rs",
+        169,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        164,
+        11
+      ],
+      "target": [
+        "src/arch/generic/packedpair.rs",
+        287,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        176,
+        11
+      ],
+      "target": [
+        "src/arch/generic/packedpair.rs",
+        296,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        45,
+        11
+      ],
+      "target": [
+        "src/arch/all/memchr.rs",
+        891,
+        9
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        92,
+        11
+      ],
+      "target": [
+        "src/arch/all/memchr.rs",
+        255,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        280,
+        7
+      ],
+      "target": [
+        "src/arch/all/memchr.rs",
+        876,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        330,
+        7
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        362,
+        11
+      ],
+      "target": [
+        "src/arch/all/memchr.rs",
+        891,
+        9
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        545,
+        7
+      ],
+      "target": [
+        "src/arch/all/memchr.rs",
+        876,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        586,
+        7
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        620,
+        11
+      ],
+      "target": [
+        "src/arch/all/memchr.rs",
+        891,
+        9
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        809,
+        7
+      ],
+      "target": [
+        "src/arch/all/memchr.rs",
+        876,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        854,
+        7
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        25,
+        7
+      ],
+      "target": [
+        "src/arch/all/mod.rs",
+        64,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        41,
+        7
+      ],
+      "target": [
+        "src/arch/all/mod.rs",
+        64,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        64,
+        7
+      ],
+      "target": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/rabinkarp.rs",
+        329,
+        7
+      ],
+      "target": [
+        "src/arch/all/rabinkarp.rs",
+        336,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/rabinkarp.rs",
+        329,
+        7
+      ],
+      "target": [
+        "src/arch/all/rabinkarp.rs",
+        343,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/rabinkarp.rs",
+        361,
+        10
+      ],
+      "target": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        136,
+        11
+      ],
+      "target": [
+        "src/arch/all/twoway.rs",
+        150,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        150,
+        18
+      ],
+      "target": [
+        "src/arch/all/twoway.rs",
+        173,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        150,
+        18
+      ],
+      "target": [
+        "src/arch/all/twoway.rs",
+        225,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        300,
+        11
+      ],
+      "target": [
+        "src/arch/all/twoway.rs",
+        316,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        300,
+        11
+      ],
+      "target": [
+        "src/arch/all/twoway.rs",
+        358,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        439,
+        7
+      ],
+      "target": [
+        "src/arch/all/mod.rs",
+        41,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        462,
+        7
+      ],
+      "target": [
+        "src/arch/all/mod.rs",
+        25,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        499,
+        7
+      ],
+      "target": [
+        "src/arch/all/twoway.rs",
+        629,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        547,
+        7
+      ],
+      "target": [
+        "src/arch/all/twoway.rs",
+        629,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/cow.rs",
+        30,
+        7
+      ],
+      "target": [
+        "src/cow.rs",
+        54,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/cow.rs",
+        54,
+        18
+      ],
+      "target": [
+        "src/cow.rs",
+        89,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memchr.rs",
+        335,
+        7
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memchr.rs",
+        399,
+        7
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memchr.rs",
+        476,
+        7
+      ],
+      "target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        262,
+        11
+      ],
+      "target": [
+        "src/memmem/mod.rs",
+        469,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        340,
+        11
+      ],
+      "target": [
+        "src/memmem/mod.rs",
+        604,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        469,
+        11
+      ],
+      "target": [
+        "src/cow.rs",
+        64,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        498,
+        11
+      ],
+      "target": [
+        "src/cow.rs",
+        54,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        556,
+        11
+      ],
+      "target": [
+        "src/cow.rs",
+        54,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        556,
+        11
+      ],
+      "target": [
+        "src/memmem/searcher.rs",
+        492,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        604,
+        11
+      ],
+      "target": [
+        "src/cow.rs",
+        64,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        633,
+        11
+      ],
+      "target": [
+        "src/cow.rs",
+        54,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        656,
+        11
+      ],
+      "target": [
+        "src/memmem/mod.rs",
+        676,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        666,
+        11
+      ],
+      "target": [
+        "src/memmem/mod.rs",
+        696,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        300,
+        10
+      ],
+      "target": [
+        "src/memchr.rs",
+        26,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        317,
+        10
+      ],
+      "target": [
+        "src/arch/all/rabinkarp.rs",
+        110,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        317,
+        10
+      ],
+      "target": [
+        "src/arch/all/rabinkarp.rs",
+        277,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        317,
+        10
+      ],
+      "target": [
+        "src/arch/all/twoway.rs",
+        136,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        424,
+        10
+      ],
+      "target": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        106,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        424,
+        10
+      ],
+      "target": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        176,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        424,
+        10
+      ],
+      "target": [
+        "src/arch/all/rabinkarp.rs",
+        110,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        782,
+        10
+      ],
+      "target": [
+        "src/arch/all/packedpair/mod.rs",
+        68,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        853,
+        10
+      ],
+      "target": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        117,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        853,
+        10
+      ],
+      "target": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        176,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        853,
+        10
+      ],
+      "target": [
+        "src/memmem/searcher.rs",
+        724,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        923,
+        7
+      ],
+      "target": [
+        "src/memmem/searcher.rs",
+        942,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        923,
+        7
+      ],
+      "target": [
+        "src/memmem/searcher.rs",
+        948,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        967,
+        18
+      ],
+      "target": [
+        "src/memmem/searcher.rs",
+        714,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        967,
+        18
+      ],
+      "target": [
+        "src/memmem/searcher.rs",
+        909,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        975,
+        18
+      ],
+      "target": [
+        "src/memmem/searcher.rs",
+        923,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        184,
+        7
+      ],
+      "target": [
+        "src/vector.rs",
+        139,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        195,
+        7
+      ],
+      "target": [
+        "src/vector.rs",
+        139,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        457,
+        11
+      ],
+      "target": [
+        "src/vector.rs",
+        419,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        484,
+        11
+      ],
+      "target": [
+        "src/vector.rs",
+        419,
+        11
+      ]
+    }
+  ],
+  "rustc_bodies_total": 493,
+  "exact_source_bodies": 310,
+  "call_statuses": {
+    "external_function_item": 102,
+    "local_source_definition_mapped": 84,
+    "no_source_call_span": 2,
+    "local_definition_without_exact_body_span": 3
+  },
+  "calls": [
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        121,
+        11
+      ],
+      "call_anchor": [
+        125,
+        33
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47128",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        121,
+        11
+      ],
+      "call_anchor": [
+        126,
+        28
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3394",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        121,
+        11
+      ],
+      "call_anchor": [
+        126,
+        41
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        121,
+        11
+      ],
+      "call_anchor": [
+        127,
+        17
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:315",
+      "source_target": [
+        "src/arch/aarch64/neon/memchr.rs",
+        240,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        268,
+        14
+      ],
+      "call_anchor": [
+        273,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:225",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        142,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        288,
+        14
+      ],
+      "call_anchor": [
+        293,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:226",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        253,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        308,
+        14
+      ],
+      "call_anchor": [
+        313,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:227",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        348,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        365,
+        7
+      ],
+      "call_anchor": [
+        366,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:265",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        579,
+        14
+      ],
+      "call_anchor": [
+        584,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:237",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        492,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        599,
+        14
+      ],
+      "call_anchor": [
+        604,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:238",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        591,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        647,
+        7
+      ],
+      "call_anchor": [
+        648,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:265",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        869,
+        14
+      ],
+      "call_anchor": [
+        874,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:248",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        764,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        889,
+        14
+      ],
+      "call_anchor": [
+        894,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:249",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        873,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/memchr.rs",
+        937,
+        7
+      ],
+      "call_anchor": [
+        938,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:265",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        106,
+        11
+      ],
+      "call_anchor": [
+        108,
+        22
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:416",
+      "source_target": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        135,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        117,
+        11
+      ],
+      "call_anchor": [
+        119,
+        22
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:417",
+      "source_target": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        156,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        135,
+        14
+      ],
+      "call_anchor": [
+        140,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:287",
+      "source_target": [
+        "src/arch/generic/packedpair.rs",
+        79,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        156,
+        14
+      ],
+      "call_anchor": [
+        157,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:288",
+      "source_target": [
+        "src/arch/generic/packedpair.rs",
+        169,
+        25
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        164,
+        11
+      ],
+      "call_anchor": [
+        165,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:291",
+      "source_target": [
+        "src/arch/generic/packedpair.rs",
+        287,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        176,
+        11
+      ],
+      "call_anchor": [
+        177,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:292",
+      "source_target": [
+        "src/arch/generic/packedpair.rs",
+        296,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        45,
+        11
+      ],
+      "call_anchor": [
+        46,
+        30
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:122",
+      "source_target": [
+        "src/arch/all/memchr.rs",
+        891,
+        9
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        92,
+        11
+      ],
+      "call_anchor": [
+        96,
+        33
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47128",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        92,
+        11
+      ],
+      "call_anchor": [
+        97,
+        28
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3394",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        92,
+        11
+      ],
+      "call_anchor": [
+        97,
+        41
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        92,
+        11
+      ],
+      "call_anchor": [
+        98,
+        17
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:45",
+      "source_target": [
+        "src/arch/all/memchr.rs",
+        255,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        255,
+        18
+      ],
+      "call_anchor": [
+        264,
+        26
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3402",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        255,
+        18
+      ],
+      "call_anchor": [
+        265,
+        22
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3379",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        280,
+        7
+      ],
+      "call_anchor": [
+        281,
+        8
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:119",
+      "source_target": [
+        "src/arch/all/memchr.rs",
+        876,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        330,
+        7
+      ],
+      "call_anchor": [
+        331,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:265",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        362,
+        11
+      ],
+      "call_anchor": [
+        366,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:122",
+      "source_target": [
+        "src/arch/all/memchr.rs",
+        891,
+        9
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        362,
+        11
+      ],
+      "call_anchor": [
+        367,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:122",
+      "source_target": [
+        "src/arch/all/memchr.rs",
+        891,
+        9
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        545,
+        7
+      ],
+      "call_anchor": [
+        546,
+        8
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:119",
+      "source_target": [
+        "src/arch/all/memchr.rs",
+        876,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        545,
+        7
+      ],
+      "call_anchor": [
+        546,
+        42
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:119",
+      "source_target": [
+        "src/arch/all/memchr.rs",
+        876,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        586,
+        7
+      ],
+      "call_anchor": [
+        587,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:265",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        620,
+        11
+      ],
+      "call_anchor": [
+        625,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:122",
+      "source_target": [
+        "src/arch/all/memchr.rs",
+        891,
+        9
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        620,
+        11
+      ],
+      "call_anchor": [
+        626,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:122",
+      "source_target": [
+        "src/arch/all/memchr.rs",
+        891,
+        9
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        620,
+        11
+      ],
+      "call_anchor": [
+        627,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:122",
+      "source_target": [
+        "src/arch/all/memchr.rs",
+        891,
+        9
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        809,
+        7
+      ],
+      "call_anchor": [
+        810,
+        8
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:119",
+      "source_target": [
+        "src/arch/all/memchr.rs",
+        876,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        809,
+        7
+      ],
+      "call_anchor": [
+        811,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:119",
+      "source_target": [
+        "src/arch/all/memchr.rs",
+        876,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        809,
+        7
+      ],
+      "call_anchor": [
+        812,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:119",
+      "source_target": [
+        "src/arch/all/memchr.rs",
+        876,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        854,
+        7
+      ],
+      "call_anchor": [
+        855,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:265",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        876,
+        3
+      ],
+      "call_anchor": [
+        880,
+        22
+      ],
+      "status": "no_source_call_span",
+      "rustc_def_id": null,
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        876,
+        3
+      ],
+      "call_anchor": [
+        881,
+        22
+      ],
+      "status": "no_source_call_span",
+      "rustc_def_id": null,
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/memchr.rs",
+        876,
+        3
+      ],
+      "call_anchor": [
+        883,
+        7
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:29158",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        25,
+        7
+      ],
+      "call_anchor": [
+        26,
+        11
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        25,
+        7
+      ],
+      "call_anchor": [
+        26,
+        29
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        25,
+        7
+      ],
+      "call_anchor": [
+        27,
+        11
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:210",
+      "source_target": [
+        "src/arch/all/mod.rs",
+        64,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        25,
+        7
+      ],
+      "call_anchor": [
+        27,
+        39
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        41,
+        7
+      ],
+      "call_anchor": [
+        42,
+        11
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        41,
+        7
+      ],
+      "call_anchor": [
+        42,
+        29
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        41,
+        7
+      ],
+      "call_anchor": [
+        43,
+        11
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:210",
+      "source_target": [
+        "src/arch/all/mod.rs",
+        64,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        41,
+        7
+      ],
+      "call_anchor": [
+        43,
+        39
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        41,
+        7
+      ],
+      "call_anchor": [
+        43,
+        54
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        64,
+        7
+      ],
+      "call_anchor": [
+        65,
+        9
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        64,
+        7
+      ],
+      "call_anchor": [
+        65,
+        20
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        64,
+        7
+      ],
+      "call_anchor": [
+        71,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:211",
+      "source_target": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        64,
+        7
+      ],
+      "call_anchor": [
+        71,
+        28
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47128",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        64,
+        7
+      ],
+      "call_anchor": [
+        71,
+        40
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47128",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        64,
+        7
+      ],
+      "call_anchor": [
+        71,
+        52
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ],
+      "call_anchor": [
+        128,
+        33
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3404",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ],
+      "call_anchor": [
+        128,
+        19
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3360",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ],
+      "call_anchor": [
+        129,
+        33
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3404",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ],
+      "call_anchor": [
+        129,
+        19
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3360",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ],
+      "call_anchor": [
+        133,
+        14
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3394",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ],
+      "call_anchor": [
+        134,
+        14
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3394",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ],
+      "call_anchor": [
+        142,
+        33
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3404",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ],
+      "call_anchor": [
+        142,
+        19
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3360",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ],
+      "call_anchor": [
+        143,
+        33
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3404",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ],
+      "call_anchor": [
+        143,
+        19
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3360",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ],
+      "call_anchor": [
+        147,
+        14
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3394",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ],
+      "call_anchor": [
+        148,
+        14
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3394",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ],
+      "call_anchor": [
+        152,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3402",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ],
+      "call_anchor": [
+        152,
+        25
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3402",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/packedpair/mod.rs",
+        323,
+        7
+      ],
+      "call_anchor": [
+        324,
+        40
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:4098",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/rabinkarp.rs",
+        277,
+        14
+      ],
+      "call_anchor": [
+        278,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/rabinkarp.rs",
+        329,
+        7
+      ],
+      "call_anchor": [
+        330,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:168",
+      "source_target": [
+        "src/arch/all/rabinkarp.rs",
+        343,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/rabinkarp.rs",
+        329,
+        7
+      ],
+      "call_anchor": [
+        331,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:167",
+      "source_target": [
+        "src/arch/all/rabinkarp.rs",
+        336,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/rabinkarp.rs",
+        336,
+        7
+      ],
+      "call_anchor": [
+        337,
+        40
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:28609",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/rabinkarp.rs",
+        336,
+        7
+      ],
+      "call_anchor": [
+        337,
+        24
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:28619",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/rabinkarp.rs",
+        336,
+        7
+      ],
+      "call_anchor": [
+        337,
+        58
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:4098",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/rabinkarp.rs",
+        343,
+        7
+      ],
+      "call_anchor": [
+        345,
+        24
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:28611",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/rabinkarp.rs",
+        343,
+        7
+      ],
+      "call_anchor": [
+        345,
+        53
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:28613",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/rabinkarp.rs",
+        343,
+        7
+      ],
+      "call_anchor": [
+        345,
+        42
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:4098",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/rabinkarp.rs",
+        361,
+        10
+      ],
+      "call_anchor": [
+        362,
+        22
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:211",
+      "source_target": [
+        "src/arch/all/mod.rs",
+        107,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        136,
+        11
+      ],
+      "call_anchor": [
+        137,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:188",
+      "source_target": [
+        "src/arch/all/twoway.rs",
+        150,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        150,
+        18
+      ],
+      "call_anchor": [
+        158,
+        21
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:189",
+      "source_target": [
+        "src/arch/all/twoway.rs",
+        173,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        150,
+        18
+      ],
+      "call_anchor": [
+        161,
+        21
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:190",
+      "source_target": [
+        "src/arch/all/twoway.rs",
+        225,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        300,
+        11
+      ],
+      "call_anchor": [
+        307,
+        21
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:194",
+      "source_target": [
+        "src/arch/all/twoway.rs",
+        316,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        300,
+        11
+      ],
+      "call_anchor": [
+        310,
+        21
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:195",
+      "source_target": [
+        "src/arch/all/twoway.rs",
+        358,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        439,
+        7
+      ],
+      "call_anchor": [
+        444,
+        25
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3915",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        439,
+        7
+      ],
+      "call_anchor": [
+        444,
+        50
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        439,
+        7
+      ],
+      "call_anchor": [
+        445,
+        38
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        439,
+        7
+      ],
+      "call_anchor": [
+        449,
+        28
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:16162",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        439,
+        7
+      ],
+      "call_anchor": [
+        450,
+        12
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:209",
+      "source_target": [
+        "src/arch/all/mod.rs",
+        41,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        462,
+        7
+      ],
+      "call_anchor": [
+        467,
+        25
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3915",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        462,
+        7
+      ],
+      "call_anchor": [
+        467,
+        50
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        462,
+        7
+      ],
+      "call_anchor": [
+        468,
+        19
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        462,
+        7
+      ],
+      "call_anchor": [
+        468,
+        55
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        462,
+        7
+      ],
+      "call_anchor": [
+        472,
+        28
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:16162",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        462,
+        7
+      ],
+      "call_anchor": [
+        473,
+        12
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:208",
+      "source_target": [
+        "src/arch/all/mod.rs",
+        25,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        462,
+        7
+      ],
+      "call_anchor": [
+        473,
+        27
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        499,
+        7
+      ],
+      "call_anchor": [
+        520,
+        48
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        499,
+        7
+      ],
+      "call_anchor": [
+        523,
+        23
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:203",
+      "source_target": [
+        "src/arch/all/twoway.rs",
+        629,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        547,
+        7
+      ],
+      "call_anchor": [
+        549,
+        46
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        547,
+        7
+      ],
+      "call_anchor": [
+        550,
+        18
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        547,
+        7
+      ],
+      "call_anchor": [
+        553,
+        53
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:29106",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        547,
+        7
+      ],
+      "call_anchor": [
+        553,
+        47
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/all/twoway.rs",
+        547,
+        7
+      ],
+      "call_anchor": [
+        562,
+        23
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:203",
+      "source_target": [
+        "src/arch/all/twoway.rs",
+        629,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/arch/generic/memchr.rs",
+        1026,
+        18
+      ],
+      "call_anchor": [
+        1028,
+        37
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47128",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/generic/memchr.rs",
+        1026,
+        18
+      ],
+      "call_anchor": [
+        1029,
+        28
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47128",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/generic/memchr.rs",
+        1026,
+        18
+      ],
+      "call_anchor": [
+        1030,
+        35
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3398",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/generic/memchr.rs",
+        1026,
+        18
+      ],
+      "call_anchor": [
+        1030,
+        26
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47128",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/generic/memchr.rs",
+        1026,
+        18
+      ],
+      "call_anchor": [
+        1030,
+        57
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/arch/generic/packedpair.rs",
+        311,
+        10
+      ],
+      "call_anchor": [
+        312,
+        8
+      ],
+      "status": "local_definition_without_exact_body_span",
+      "rustc_def_id": "0:448",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/cow.rs",
+        30,
+        7
+      ],
+      "call_anchor": [
+        31,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:440",
+      "source_target": [
+        "src/cow.rs",
+        54,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/cow.rs",
+        54,
+        18
+      ],
+      "call_anchor": [
+        55,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:445",
+      "source_target": [
+        "src/cow.rs",
+        89,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/ext.rs",
+        20,
+        14
+      ],
+      "call_anchor": [
+        22,
+        50
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:13055",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/ext.rs",
+        20,
+        14
+      ],
+      "call_anchor": [
+        22,
+        15
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:4106",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/ext.rs",
+        20,
+        14
+      ],
+      "call_anchor": [
+        22,
+        29
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3385",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/ext.rs",
+        31,
+        14
+      ],
+      "call_anchor": [
+        32,
+        27
+      ],
+      "status": "local_definition_without_exact_body_span",
+      "rustc_def_id": "0:448",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/ext.rs",
+        35,
+        7
+      ],
+      "call_anchor": [
+        36,
+        27
+      ],
+      "status": "local_definition_without_exact_body_span",
+      "rustc_def_id": "0:449",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memchr.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        336,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:265",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memchr.rs",
+        399,
+        7
+      ],
+      "call_anchor": [
+        400,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:265",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memchr.rs",
+        476,
+        7
+      ],
+      "call_anchor": [
+        477,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:265",
+      "source_target": [
+        "src/arch/generic/memchr.rs",
+        1102,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        262,
+        11
+      ],
+      "call_anchor": [
+        266,
+        32
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:645",
+      "source_target": [
+        "src/memmem/mod.rs",
+        469,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        340,
+        11
+      ],
+      "call_anchor": [
+        343,
+        32
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:657",
+      "source_target": [
+        "src/memmem/mod.rs",
+        604,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        469,
+        11
+      ],
+      "call_anchor": [
+        470,
+        37
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:441",
+      "source_target": [
+        "src/cow.rs",
+        64,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        498,
+        11
+      ],
+      "call_anchor": [
+        499,
+        20
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:440",
+      "source_target": [
+        "src/cow.rs",
+        54,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        556,
+        11
+      ],
+      "call_anchor": [
+        557,
+        22
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:573",
+      "source_target": [
+        "src/memmem/searcher.rs",
+        492,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        556,
+        11
+      ],
+      "call_anchor": [
+        557,
+        37
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:4089",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        556,
+        11
+      ],
+      "call_anchor": [
+        557,
+        59
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:440",
+      "source_target": [
+        "src/cow.rs",
+        54,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        604,
+        11
+      ],
+      "call_anchor": [
+        605,
+        40
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:441",
+      "source_target": [
+        "src/cow.rs",
+        64,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        633,
+        11
+      ],
+      "call_anchor": [
+        634,
+        20
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:440",
+      "source_target": [
+        "src/cow.rs",
+        54,
+        18
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        656,
+        11
+      ],
+      "call_anchor": [
+        660,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:667",
+      "source_target": [
+        "src/memmem/mod.rs",
+        676,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/mod.rs",
+        666,
+        11
+      ],
+      "call_anchor": [
+        670,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:671",
+      "source_target": [
+        "src/memmem/mod.rs",
+        696,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        227,
+        7
+      ],
+      "call_anchor": [
+        232,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:13636",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        227,
+        7
+      ],
+      "call_anchor": [
+        231,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:13630",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        227,
+        7
+      ],
+      "call_anchor": [
+        230,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:13630",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        227,
+        7
+      ],
+      "call_anchor": [
+        229,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:13630",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        227,
+        7
+      ],
+      "call_anchor": [
+        228,
+        10
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:14058",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        300,
+        10
+      ],
+      "call_anchor": [
+        307,
+        11
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:461",
+      "source_target": [
+        "src/memchr.rs",
+        26,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        317,
+        10
+      ],
+      "call_anchor": [
+        323,
+        18
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:161",
+      "source_target": [
+        "src/arch/all/rabinkarp.rs",
+        277,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        317,
+        10
+      ],
+      "call_anchor": [
+        324,
+        27
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:155",
+      "source_target": [
+        "src/arch/all/rabinkarp.rs",
+        110,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        317,
+        10
+      ],
+      "call_anchor": [
+        326,
+        30
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:187",
+      "source_target": [
+        "src/arch/all/twoway.rs",
+        136,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        424,
+        10
+      ],
+      "call_anchor": [
+        431,
+        16
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        424,
+        10
+      ],
+      "call_anchor": [
+        431,
+        31
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:419",
+      "source_target": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        176,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        424,
+        10
+      ],
+      "call_anchor": [
+        432,
+        27
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:155",
+      "source_target": [
+        "src/arch/all/rabinkarp.rs",
+        110,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        424,
+        10
+      ],
+      "call_anchor": [
+        434,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:414",
+      "source_target": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        106,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        737,
+        7
+      ],
+      "call_anchor": [
+        743,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:13636",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        737,
+        7
+      ],
+      "call_anchor": [
+        742,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:13630",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        737,
+        7
+      ],
+      "call_anchor": [
+        741,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:13630",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        737,
+        7
+      ],
+      "call_anchor": [
+        740,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:13630",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        737,
+        7
+      ],
+      "call_anchor": [
+        739,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:13630",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        737,
+        7
+      ],
+      "call_anchor": [
+        738,
+        10
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:14058",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        782,
+        10
+      ],
+      "call_anchor": [
+        786,
+        24
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:131",
+      "source_target": [
+        "src/arch/all/packedpair/mod.rs",
+        68,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        853,
+        10
+      ],
+      "call_anchor": [
+        858,
+        16
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        853,
+        10
+      ],
+      "call_anchor": [
+        858,
+        31
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:419",
+      "source_target": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        176,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        853,
+        10
+      ],
+      "call_anchor": [
+        859,
+        14
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:584",
+      "source_target": [
+        "src/memmem/searcher.rs",
+        724,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        853,
+        10
+      ],
+      "call_anchor": [
+        861,
+        15
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:415",
+      "source_target": [
+        "src/arch/aarch64/neon/packedpair.rs",
+        117,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        909,
+        7
+      ],
+      "call_anchor": [
+        910,
+        32
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:28602",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        909,
+        7
+      ],
+      "call_anchor": [
+        914,
+        34
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:4106",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        909,
+        7
+      ],
+      "call_anchor": [
+        916,
+        40
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:28602",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        923,
+        7
+      ],
+      "call_anchor": [
+        924,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:597",
+      "source_target": [
+        "src/memmem/searcher.rs",
+        942,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        923,
+        7
+      ],
+      "call_anchor": [
+        927,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:598",
+      "source_target": [
+        "src/memmem/searcher.rs",
+        948,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        923,
+        7
+      ],
+      "call_anchor": [
+        930,
+        65
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:598",
+      "source_target": [
+        "src/memmem/searcher.rs",
+        948,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        948,
+        7
+      ],
+      "call_anchor": [
+        951,
+        19
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:28604",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        967,
+        18
+      ],
+      "call_anchor": [
+        968,
+        35
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:583",
+      "source_target": [
+        "src/memmem/searcher.rs",
+        714,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        967,
+        18
+      ],
+      "call_anchor": [
+        969,
+        22
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:595",
+      "source_target": [
+        "src/memmem/searcher.rs",
+        909,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        967,
+        18
+      ],
+      "call_anchor": [
+        969,
+        36
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:11901",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        967,
+        18
+      ],
+      "call_anchor": [
+        969,
+        55
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        975,
+        18
+      ],
+      "call_anchor": [
+        976,
+        22
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:596",
+      "source_target": [
+        "src/memmem/searcher.rs",
+        923,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        993,
+        3
+      ],
+      "call_anchor": [
+        1026,
+        22
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/memmem/searcher.rs",
+        993,
+        3
+      ],
+      "call_anchor": [
+        1026,
+        38
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        164,
+        7
+      ],
+      "call_anchor": [
+        165,
+        15
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:28524",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        184,
+        7
+      ],
+      "call_anchor": [
+        191,
+        30
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:28527",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        184,
+        7
+      ],
+      "call_anchor": [
+        191,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:705",
+      "source_target": [
+        "src/vector.rs",
+        139,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        195,
+        7
+      ],
+      "call_anchor": [
+        203,
+        35
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:28526",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        195,
+        7
+      ],
+      "call_anchor": [
+        203,
+        18
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:705",
+      "source_target": [
+        "src/vector.rs",
+        139,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        326,
+        18
+      ],
+      "call_anchor": [
+        327,
+        12
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:50213",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        338,
+        18
+      ],
+      "call_anchor": [
+        339,
+        12
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:58899",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        343,
+        18
+      ],
+      "call_anchor": [
+        344,
+        12
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:49811",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        374,
+        18
+      ],
+      "call_anchor": [
+        375,
+        12
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:49690",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        379,
+        18
+      ],
+      "call_anchor": [
+        380,
+        12
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:51517",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        390,
+        18
+      ],
+      "call_anchor": [
+        391,
+        22
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:52360",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        390,
+        18
+      ],
+      "call_anchor": [
+        391,
+        43
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:59594",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        390,
+        18
+      ],
+      "call_anchor": [
+        392,
+        12
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:50366",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        437,
+        11
+      ],
+      "call_anchor": [
+        438,
+        19
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:28707",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        457,
+        11
+      ],
+      "call_anchor": [
+        480,
+        35
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:28710",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        457,
+        11
+      ],
+      "call_anchor": [
+        480,
+        18
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:736",
+      "source_target": [
+        "src/vector.rs",
+        419,
+        11
+      ]
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        484,
+        11
+      ],
+      "call_anchor": [
+        487,
+        40
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:28709",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/vector.rs",
+        484,
+        11
+      ],
+      "call_anchor": [
+        487,
+        23
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:736",
+      "source_target": [
+        "src/vector.rs",
+        419,
+        11
+      ]
+    }
+  ],
+  "thir_sha256": "56fb9fc474bbc27335fb572eb2915e3dbeafe9430d30d9a4986c58d2f08a904b",
+  "cohort_sha256": "1e85b7065a94ddecd4efbfe6bd946bb5e5ed2b2d62e19188b0c7cacd2f1ed0c9",
+  "configuration_verified": true,
+  "compiler_sha256": "a72932489e27561f17d6d3fc38abee3fdcdc15f13215fe2bf43b9c16302e3015",
+  "toolchain": "nightly-2026-11-29",
+  "actual_cfg": [
+    "debug_assertions",
+    "feature=\"alloc\"",
+    "feature=\"default\"",
+    "feature=\"std\"",
+    "fmt_debug=\"full\"",
+    "overflow_checks",
+    "panic=\"unwind\"",
+    "relocation_model=\"pic\"",
+    "target_abi=\"\"",
+    "target_arch=\"aarch64\"",
+    "target_endian=\"little\"",
+    "target_env=\"\"",
+    "target_family=\"unix\"",
+    "target_feature=\"aes\"",
+    "target_feature=\"crc\"",
+    "target_feature=\"dit\"",
+    "target_feature=\"dotprod\"",
+    "target_feature=\"dpb\"",
+    "target_feature=\"dpb2\"",
+    "target_feature=\"fcma\"",
+    "target_feature=\"fhm\"",
+    "target_feature=\"flagm\"",
+    "target_feature=\"flagm2\"",
+    "target_feature=\"fp16\"",
+    "target_feature=\"frintts\"",
+    "target_feature=\"jsconv\"",
+    "target_feature=\"lor\"",
+    "target_feature=\"lse\"",
+    "target_feature=\"lse2\"",
+    "target_feature=\"neon\"",
+    "target_feature=\"paca\"",
+    "target_feature=\"pacg\"",
+    "target_feature=\"pan\"",
+    "target_feature=\"pmuv3\"",
+    "target_feature=\"ras\"",
+    "target_feature=\"rcpc\"",
+    "target_feature=\"rcpc2\"",
+    "target_feature=\"rdm\"",
+    "target_feature=\"sb\"",
+    "target_feature=\"sha2\"",
+    "target_feature=\"sha3\"",
+    "target_feature=\"ssbs\"",
+    "target_feature=\"v8.1a\"",
+    "target_feature=\"v8.2a\"",
+    "target_feature=\"v8.3a\"",
+    "target_feature=\"v8.4a\"",
+    "target_feature=\"vh\"",
+    "target_has_atomic",
+    "target_has_atomic=\"128\"",
+    "target_has_atomic=\"16\"",
+    "target_has_atomic=\"32\"",
+    "target_has_atomic=\"64\"",
+    "target_has_atomic=\"8\"",
+    "target_has_atomic=\"ptr\"",
+    "target_has_atomic_load_store",
+    "target_has_atomic_load_store=\"128\"",
+    "target_has_atomic_load_store=\"16\"",
+    "target_has_atomic_load_store=\"32\"",
+    "target_has_atomic_load_store=\"64\"",
+    "target_has_atomic_load_store=\"8\"",
+    "target_has_atomic_load_store=\"ptr\"",
+    "target_has_atomic_primitive_alignment=\"128\"",
+    "target_has_atomic_primitive_alignment=\"16\"",
+    "target_has_atomic_primitive_alignment=\"32\"",
+    "target_has_atomic_primitive_alignment=\"64\"",
+    "target_has_atomic_primitive_alignment=\"8\"",
+    "target_has_atomic_primitive_alignment=\"ptr\"",
+    "target_has_reliable_f128",
+    "target_has_reliable_f16",
+    "target_has_reliable_f16_math",
+    "target_has_reliable_f16b",
+    "target_has_threads",
+    "target_object_format=\"mach-o\"",
+    "target_os=\"macos\"",
+    "target_pointer_width=\"64\"",
+    "target_thread_local",
+    "target_vendor=\"apple\"",
+    "ub_checks",
+    "unix"
+  ],
+  "excluded_target_placeholders": [],
+  "source_inventory_sha256": "05738778e5b40a8827512481ccd3d1cd31253a3e14aeaa9f3cdc39f2a8c18dfa"
+}

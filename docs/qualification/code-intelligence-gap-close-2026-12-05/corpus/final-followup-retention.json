@@ -1,0 +1,52 @@
+{
+  "status": "passed",
+  "scope": "Final 2026-11-29 follow-up per-site and per-common-pair retention",
+  "repositories": {
+    "itoa": {
+      "ast": {
+        "lost_true_positive_sites": 0,
+        "lost_true_positive_common_pairs": 0,
+        "sites": 57,
+        "common_callers": 6
+      },
+      "compiler": {
+        "lost_true_positive_sites": 0,
+        "lost_true_positive_common_pairs": 0,
+        "sites": 57,
+        "common_callers": 6
+      }
+    },
+    "ryu": {
+      "ast": {
+        "lost_true_positive_sites": 0,
+        "lost_true_positive_common_pairs": 0,
+        "sites": 237,
+        "common_callers": 14
+      },
+      "compiler": {
+        "lost_true_positive_sites": 0,
+        "lost_true_positive_common_pairs": 0,
+        "sites": 237,
+        "common_callers": 14
+      }
+    },
+    "memchr": {
+      "ast": {
+        "lost_true_positive_sites": 0,
+        "lost_true_positive_common_pairs": 0,
+        "sites": 889,
+        "common_callers": 90
+      },
+      "compiler": {
+        "lost_true_positive_sites": 0,
+        "lost_true_positive_common_pairs": 0,
+        "sites": 889,
+        "common_callers": 90
+      }
+    }
+  },
+  "reference_sites": 1183,
+  "reference_positive_sites": 570,
+  "disabled_positive_labels_retained": 18,
+  "performance_qualified": false
+}

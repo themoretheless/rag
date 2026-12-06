@@ -1,0 +1,74 @@
+{
+  "cases": [
+    {
+      "path": "src/lib.rs",
+      "range": [
+        3,
+        39,
+        3,
+        45
+      ],
+      "syntax_class": "direct_call",
+      "expected": [
+        {
+          "path": "src/lib.rs",
+          "range": [
+            2,
+            7,
+            2,
+            13
+          ]
+        }
+      ],
+      "observed_candidates": [
+        "48c5bff9-f4ee-4cd4-aa67-ab5f760e8a76:35:target@e0729c8c77907d901899bb3b1ab6fd5e3a72e977ca0a55d035d71496981237bf"
+      ],
+      "observed_definitions": [
+        [
+          "src/lib.rs",
+          2,
+          7
+        ]
+      ],
+      "observations": [
+        {
+          "expression": "target",
+          "is_call": true,
+          "basis": "lexical",
+          "resolution": "resolved_static"
+        }
+      ],
+      "expected_definition_extracted": true,
+      "true_positive": 1,
+      "false_positive": 0,
+      "false_negative": 0,
+      "exact": true
+    }
+  ],
+  "metrics": {
+    "labelled_sites": 1,
+    "local_positive_sites": 1,
+    "external_negative_sites": 0,
+    "true_positive": 1,
+    "false_positive": 0,
+    "false_negative": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "exact_sites": 1,
+    "exact_site_rate": 1.0
+  },
+  "metrics_by_syntax": {
+    "direct_call": {
+      "labelled_sites": 1,
+      "local_positive_sites": 1,
+      "external_negative_sites": 0,
+      "true_positive": 1,
+      "false_positive": 0,
+      "false_negative": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "exact_sites": 1,
+      "exact_site_rate": 1.0
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "rag.rust.coverage.v1",
+  "root": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/source",
+  "files": {
+    "Cargo.toml": "797560942c3b313b8c644aa8e30d7917087669e99000764e332e6dc34d065bd1",
+    "src/lib.rs": "78891379686a9c25f8efc1e8f4d06b1fb5d67d8e70f90517cac6d1cad36e5e93"
+  },
+  "configuration": null,
+  "provider": "llvm-cov",
+  "provider_version": "LLVM (http://llvm.org/):\n  LLVM version 22.1.8-rust-1.98.1-stable\n  Optimized build.\n",
+  "compiler_version": "rustc 1.98.1 (48a229cea 2026-09-01)\nbinary: rustc\ncommit-hash: 48a229ceaefd4985c50990b14116b6d856af0985\ncommit-date: 2026-09-01\nhost: aarch64-apple-darwin\nrelease: 1.98.1\nLLVM version: 22.1.8\n",
+  "tests": [
+    {
+      "path": "src/lib.rs",
+      "name": "covers_left",
+      "line": 10,
+      "harness_name": "tests::covers_left",
+      "command": [
+        "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/observed/target/debug/deps/runtime_coverage_fixture-50201c382891133c",
+        "--exact",
+        "tests::covers_left",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "covered_lines": {
+        "src/lib.rs": [
+          1,
+          2,
+          3,
+          10,
+          11,
+          12,
+          13
+        ]
+      }
+    },
+    {
+      "path": "src/lib.rs",
+      "name": "covers_right",
+      "line": 15,
+      "harness_name": "tests::covers_right",
+      "command": [
+        "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-runtime-coverage-0xvvgkdw/observed/target/debug/deps/runtime_coverage_fixture-50201c382891133c",
+        "--exact",
+        "tests::covers_right",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "covered_lines": {
+        "src/lib.rs": [
+          4,
+          5,
+          6,
+          15,
+          16,
+          17
+        ]
+      }
+    }
+  ]
+}

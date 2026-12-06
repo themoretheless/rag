@@ -1,0 +1,440 @@
+{
+  "dataset_version": 1,
+  "dataset_name": "frozen hybrid fixture v1 (mock embedder)",
+  "dataset_content_hash": "8419e52ada1528a8816ee6f0aa5d0ce32e4cade2d8b85eee0b3fcf6bafe4e1f7",
+  "top_k": 5,
+  "corpus": {
+    "documents": 10,
+    "chunks": 10,
+    "ingest_ms": 127.85833399999999
+  },
+  "sampling": {
+    "queries": 10,
+    "warmup": 0,
+    "repeat": 1,
+    "samples_per_mode": 10
+  },
+  "resources": {
+    "rss_mib": 15.828125
+  },
+  "modes": [
+    {
+      "mode": "hybrid",
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "mean_search_ms": 1.6927628,
+      "p95_search_ms": 14.211834,
+      "search_throughput_qps": 590.7502220630086,
+      "queries": [
+        {
+          "id": "keyword-tide",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.013125000000000001,
+          "search_ms": 14.211834,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "tide-tables.md",
+              "relevance": 3,
+              "score": 0.030886196
+            },
+            {
+              "rank": 2,
+              "document_title": "telescope.md",
+              "relevance": 0,
+              "score": 0.016393442
+            },
+            {
+              "rank": 3,
+              "document_title": "glacier.md",
+              "relevance": 0,
+              "score": 0.016129032
+            },
+            {
+              "rank": 4,
+              "document_title": "coral.md",
+              "relevance": 0,
+              "score": 0.015873017
+            },
+            {
+              "rank": 5,
+              "document_title": "sourdough.md",
+              "relevance": 0,
+              "score": 0.015625
+            }
+          ]
+        },
+        {
+          "id": "keyword-sourdough",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.013208,
+          "search_ms": 0.27158400000000005,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "sourdough.md",
+              "relevance": 3,
+              "score": 0.031318814
+            },
+            {
+              "rank": 2,
+              "document_title": "tide-tables.md",
+              "relevance": 0,
+              "score": 0.016393442
+            },
+            {
+              "rank": 3,
+              "document_title": "espresso.md",
+              "relevance": 0,
+              "score": 0.016129032
+            },
+            {
+              "rank": 4,
+              "document_title": "typesetting.md",
+              "relevance": 0,
+              "score": 0.015873017
+            },
+            {
+              "rank": 5,
+              "document_title": "beekeeping.md",
+              "relevance": 0,
+              "score": 0.015625
+            }
+          ]
+        },
+        {
+          "id": "keyword-telescope",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.005958000000000001,
+          "search_ms": 0.225834,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "telescope.md",
+              "relevance": 3,
+              "score": 0.03226646
+            },
+            {
+              "rank": 2,
+              "document_title": "coral.md",
+              "relevance": 0,
+              "score": 0.016393442
+            },
+            {
+              "rank": 3,
+              "document_title": "sourdough.md",
+              "relevance": 0,
+              "score": 0.016129032
+            },
+            {
+              "rank": 4,
+              "document_title": "glacier.md",
+              "relevance": 0,
+              "score": 0.015625
+            },
+            {
+              "rank": 5,
+              "document_title": "typesetting.md",
+              "relevance": 0,
+              "score": 0.015384615
+            }
+          ]
+        },
+        {
+          "id": "keyword-beekeeping",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.007333,
+          "search_ms": 0.264584,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "beekeeping.md",
+              "relevance": 3,
+              "score": 0.031318814
+            },
+            {
+              "rank": 2,
+              "document_title": "loom.md",
+              "relevance": 0,
+              "score": 0.016393442
+            },
+            {
+              "rank": 3,
+              "document_title": "telescope.md",
+              "relevance": 0,
+              "score": 0.016129032
+            },
+            {
+              "rank": 4,
+              "document_title": "glacier.md",
+              "relevance": 0,
+              "score": 0.015873017
+            },
+            {
+              "rank": 5,
+              "document_title": "sourdough.md",
+              "relevance": 0,
+              "score": 0.015625
+            }
+          ]
+        },
+        {
+          "id": "keyword-glacier",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.006,
+          "search_ms": 0.206792,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "glacier.md",
+              "relevance": 3,
+              "score": 0.032522473
+            },
+            {
+              "rank": 2,
+              "document_title": "loom.md",
+              "relevance": 0,
+              "score": 0.016393442
+            },
+            {
+              "rank": 3,
+              "document_title": "sourdough.md",
+              "relevance": 0,
+              "score": 0.015873017
+            },
+            {
+              "rank": 4,
+              "document_title": "telescope.md",
+              "relevance": 0,
+              "score": 0.015625
+            },
+            {
+              "rank": 5,
+              "document_title": "railway.md",
+              "relevance": 0,
+              "score": 0.015384615
+            }
+          ]
+        },
+        {
+          "id": "keyword-loom",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.006083,
+          "search_ms": 0.197625,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "loom.md",
+              "relevance": 3,
+              "score": 0.032522473
+            },
+            {
+              "rank": 2,
+              "document_title": "coral.md",
+              "relevance": 0,
+              "score": 0.016393442
+            },
+            {
+              "rank": 3,
+              "document_title": "railway.md",
+              "relevance": 0,
+              "score": 0.015873017
+            },
+            {
+              "rank": 4,
+              "document_title": "telescope.md",
+              "relevance": 0,
+              "score": 0.015625
+            },
+            {
+              "rank": 5,
+              "document_title": "beekeeping.md",
+              "relevance": 0,
+              "score": 0.015384615
+            }
+          ]
+        },
+        {
+          "id": "verbatim-espresso",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.010625,
+          "search_ms": 0.24712499999999998,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "espresso.md",
+              "relevance": 3,
+              "score": 0.032786883
+            },
+            {
+              "rank": 2,
+              "document_title": "sourdough.md",
+              "relevance": 0,
+              "score": 0.030834913
+            },
+            {
+              "rank": 3,
+              "document_title": "typesetting.md",
+              "relevance": 0,
+              "score": 0.016129032
+            },
+            {
+              "rank": 4,
+              "document_title": "tide-tables.md",
+              "relevance": 0,
+              "score": 0.015873017
+            },
+            {
+              "rank": 5,
+              "document_title": "beekeeping.md",
+              "relevance": 0,
+              "score": 0.015625
+            }
+          ]
+        },
+        {
+          "id": "verbatim-railway",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.010458,
+          "search_ms": 0.233167,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "railway.md",
+              "relevance": 3,
+              "score": 0.032786883
+            },
+            {
+              "rank": 2,
+              "document_title": "typesetting.md",
+              "relevance": 0,
+              "score": 0.016129032
+            },
+            {
+              "rank": 3,
+              "document_title": "tide-tables.md",
+              "relevance": 0,
+              "score": 0.015873017
+            },
+            {
+              "rank": 4,
+              "document_title": "beekeeping.md",
+              "relevance": 0,
+              "score": 0.015625
+            },
+            {
+              "rank": 5,
+              "document_title": "espresso.md",
+              "relevance": 0,
+              "score": 0.015384615
+            }
+          ]
+        },
+        {
+          "id": "verbatim-coral",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.009292,
+          "search_ms": 0.25875,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "coral.md",
+              "relevance": 3,
+              "score": 0.032786883
+            },
+            {
+              "rank": 2,
+              "document_title": "telescope.md",
+              "relevance": 0,
+              "score": 0.016129032
+            },
+            {
+              "rank": 3,
+              "document_title": "loom.md",
+              "relevance": 0,
+              "score": 0.015873017
+            },
+            {
+              "rank": 4,
+              "document_title": "railway.md",
+              "relevance": 0,
+              "score": 0.015625
+            },
+            {
+              "rank": 5,
+              "document_title": "sourdough.md",
+              "relevance": 0,
+              "score": 0.015384615
+            }
+          ]
+        },
+        {
+          "id": "verbatim-typesetting",
+          "recall_at_k": 1.0,
+          "reciprocal_rank": 1.0,
+          "ndcg_at_k": 1.0,
+          "embedding_ms": 0.028125,
+          "search_ms": 0.8103330000000001,
+          "results": [
+            {
+              "rank": 1,
+              "document_title": "typesetting.md",
+              "relevance": 3,
+              "score": 0.032786883
+            },
+            {
+              "rank": 2,
+              "document_title": "espresso.md",
+              "relevance": 0,
+              "score": 0.016129032
+            },
+            {
+              "rank": 3,
+              "document_title": "railway.md",
+              "relevance": 0,
+              "score": 0.015873017
+            },
+            {
+              "rank": 4,
+              "document_title": "tide-tables.md",
+              "relevance": 0,
+              "score": 0.015625
+            },
+            {
+              "rank": 5,
+              "document_title": "beekeeping.md",
+              "relevance": 0,
+              "score": 0.015384615
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scale_recommendation": {
+    "path": "full_scan",
+    "reason": "10 chunks observed (chunk count is not an ANN trigger); vector/hybrid p95 14.21 ms against 300.00 ms; RSS 15.83 MiB observed without a configured threshold; vector/hybrid throughput 590.75 qps observed without a configured threshold; no measured ANN threshold failed",
+    "chunk_threshold": 50000,
+    "p95_search_ms_threshold": 300.0,
+    "failed_thresholds": []
+  }
+}

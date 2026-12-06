@@ -1,0 +1,947 @@
+{
+  "contract_version": 1,
+  "status": "bounded_correspondence_audit_completed",
+  "scope": "Exact original-hygiene rustc function body spans and smallest containing call spans; static function-item identity only.",
+  "full_oracle": false,
+  "runtime_dispatch_proven": false,
+  "absence_proven": false,
+  "reference_pairs_total": 5,
+  "independently_confirmed_pairs": 5,
+  "retained_unconfirmed_pairs": [],
+  "stage_disagreements": [],
+  "confirmed_pairs": [
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "target": [
+        "src/lib.rs",
+        230,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "target": [
+        "src/lib.rs",
+        407,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "target": [
+        "src/lib.rs",
+        449,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "target": [
+        "src/lib.rs",
+        230,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        449,
+        3
+      ],
+      "target": [
+        "src/u128_ext.rs",
+        6,
+        14
+      ]
+    }
+  ],
+  "rustc_bodies_total": 64,
+  "exact_source_bodies": 10,
+  "call_statuses": {
+    "external_function_item": 44,
+    "local_source_definition_mapped": 9
+  },
+  "calls": [
+    {
+      "caller": [
+        "src/lib.rs",
+        97,
+        11
+      ],
+      "call_anchor": [
+        98,
+        40
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2716",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        246,
+        10
+      ],
+      "call_anchor": [
+        248,
+        31
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47124",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        246,
+        10
+      ],
+      "call_anchor": [
+        251,
+        18
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:16409",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        339,
+        29
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47118",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        340,
+        24
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        344,
+        36
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:49",
+      "source_target": [
+        "src/lib.rs",
+        449,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        349,
+        12
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:47",
+      "source_target": [
+        "src/lib.rs",
+        407,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        352,
+        32
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:49",
+      "source_target": [
+        "src/lib.rs",
+        449,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        357,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:47",
+      "source_target": [
+        "src/lib.rs",
+        407,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        370,
+        33
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:36",
+      "source_target": [
+        "src/lib.rs",
+        230,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        372,
+        32
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        372,
+        55
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47124",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        373,
+        32
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        373,
+        55
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47124",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        374,
+        32
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        374,
+        55
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47124",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        375,
+        32
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        375,
+        55
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47124",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        383,
+        31
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:36",
+      "source_target": [
+        "src/lib.rs",
+        230,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        386,
+        32
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        386,
+        55
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47124",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        387,
+        32
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        387,
+        55
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47124",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        335,
+        7
+      ],
+      "call_anchor": [
+        398,
+        24
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        412,
+        29
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:11303",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        416,
+        29
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:36",
+      "source_target": [
+        "src/lib.rs",
+        230,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        419,
+        17
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        419,
+        40
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47124",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        421,
+        17
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        421,
+        40
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47124",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        423,
+        17
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        423,
+        40
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47124",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        425,
+        17
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        425,
+        40
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47124",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        430,
+        25
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:36",
+      "source_target": [
+        "src/lib.rs",
+        230,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        432,
+        24
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        432,
+        47
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47124",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        433,
+        24
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        433,
+        47
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47124",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        434,
+        24
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        434,
+        47
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47124",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        435,
+        24
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2718",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        407,
+        3
+      ],
+      "call_anchor": [
+        435,
+        47
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47124",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/lib.rs",
+        449,
+        3
+      ],
+      "call_anchor": [
+        462,
+        25
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:4",
+      "source_target": [
+        "src/u128_ext.rs",
+        6,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/u128_ext.rs",
+        6,
+        14
+      ],
+      "call_anchor": [
+        13,
+        23
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:4098",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/u128_ext.rs",
+        6,
+        14
+      ],
+      "call_anchor": [
+        13,
+        42
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:4098",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/u128_ext.rs",
+        6,
+        14
+      ],
+      "call_anchor": [
+        14,
+        18
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:4098",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/u128_ext.rs",
+        6,
+        14
+      ],
+      "call_anchor": [
+        14,
+        37
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:4098",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/u128_ext.rs",
+        6,
+        14
+      ],
+      "call_anchor": [
+        18,
+        23
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:4098",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/u128_ext.rs",
+        6,
+        14
+      ],
+      "call_anchor": [
+        18,
+        42
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:4098",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/u128_ext.rs",
+        6,
+        14
+      ],
+      "call_anchor": [
+        18,
+        61
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:4098",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/u128_ext.rs",
+        6,
+        14
+      ],
+      "call_anchor": [
+        20,
+        10
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:4098",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/u128_ext.rs",
+        6,
+        14
+      ],
+      "call_anchor": [
+        20,
+        29
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:4098",
+      "source_target": null
+    }
+  ],
+  "thir_sha256": "cc04a52d951c2de84c17f92d1ca7338603a8f118bdc1a9ce26423330ecff28d7",
+  "cohort_sha256": "4298834ffbc042eb1198316ed2fcec0ca7929e835c06c84f131e206deacb469d",
+  "configuration_verified": true,
+  "compiler_sha256": "a72932489e27561f17d6d3fc38abee3fdcdc15f13215fe2bf43b9c16302e3015",
+  "toolchain": "nightly-2026-11-29",
+  "actual_cfg": [
+    "debug_assertions",
+    "fmt_debug=\"full\"",
+    "overflow_checks",
+    "panic=\"unwind\"",
+    "relocation_model=\"pic\"",
+    "target_abi=\"\"",
+    "target_arch=\"aarch64\"",
+    "target_endian=\"little\"",
+    "target_env=\"\"",
+    "target_family=\"unix\"",
+    "target_feature=\"aes\"",
+    "target_feature=\"crc\"",
+    "target_feature=\"dit\"",
+    "target_feature=\"dotprod\"",
+    "target_feature=\"dpb\"",
+    "target_feature=\"dpb2\"",
+    "target_feature=\"fcma\"",
+    "target_feature=\"fhm\"",
+    "target_feature=\"flagm\"",
+    "target_feature=\"flagm2\"",
+    "target_feature=\"fp16\"",
+    "target_feature=\"frintts\"",
+    "target_feature=\"jsconv\"",
+    "target_feature=\"lor\"",
+    "target_feature=\"lse\"",
+    "target_feature=\"lse2\"",
+    "target_feature=\"neon\"",
+    "target_feature=\"paca\"",
+    "target_feature=\"pacg\"",
+    "target_feature=\"pan\"",
+    "target_feature=\"pmuv3\"",
+    "target_feature=\"ras\"",
+    "target_feature=\"rcpc\"",
+    "target_feature=\"rcpc2\"",
+    "target_feature=\"rdm\"",
+    "target_feature=\"sb\"",
+    "target_feature=\"sha2\"",
+    "target_feature=\"sha3\"",
+    "target_feature=\"ssbs\"",
+    "target_feature=\"v8.1a\"",
+    "target_feature=\"v8.2a\"",
+    "target_feature=\"v8.3a\"",
+    "target_feature=\"v8.4a\"",
+    "target_feature=\"vh\"",
+    "target_has_atomic",
+    "target_has_atomic=\"128\"",
+    "target_has_atomic=\"16\"",
+    "target_has_atomic=\"32\"",
+    "target_has_atomic=\"64\"",
+    "target_has_atomic=\"8\"",
+    "target_has_atomic=\"ptr\"",
+    "target_has_atomic_load_store",
+    "target_has_atomic_load_store=\"128\"",
+    "target_has_atomic_load_store=\"16\"",
+    "target_has_atomic_load_store=\"32\"",
+    "target_has_atomic_load_store=\"64\"",
+    "target_has_atomic_load_store=\"8\"",
+    "target_has_atomic_load_store=\"ptr\"",
+    "target_has_atomic_primitive_alignment=\"128\"",
+    "target_has_atomic_primitive_alignment=\"16\"",
+    "target_has_atomic_primitive_alignment=\"32\"",
+    "target_has_atomic_primitive_alignment=\"64\"",
+    "target_has_atomic_primitive_alignment=\"8\"",
+    "target_has_atomic_primitive_alignment=\"ptr\"",
+    "target_has_reliable_f128",
+    "target_has_reliable_f16",
+    "target_has_reliable_f16_math",
+    "target_has_reliable_f16b",
+    "target_has_threads",
+    "target_object_format=\"mach-o\"",
+    "target_os=\"macos\"",
+    "target_pointer_width=\"64\"",
+    "target_thread_local",
+    "target_vendor=\"apple\"",
+    "ub_checks",
+    "unix"
+  ],
+  "excluded_target_placeholders": [
+    "benches/bench.rs"
+  ],
+  "source_inventory_sha256": "02aa5ec5eabcb4e95f83436dbd849382dc81740e739b8fd830237c95f9ff637c"
+}

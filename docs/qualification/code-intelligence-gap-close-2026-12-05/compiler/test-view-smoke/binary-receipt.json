@@ -1,0 +1,17 @@
+{
+  "rag-mcp": {
+    "path": "/tmp/rag-compiler-test-view-bin-20261205/rag-mcp",
+    "sha256": "5e0bc6d6f9ff074949c136c1134bb99b934bab73953768de76d91fc27e153ab3",
+    "source": "/Users/themoretheless/Documents/Sources/rag/target/debug/rag-mcp"
+  },
+  "rag-rust-compiler": {
+    "path": "/tmp/rag-compiler-test-view-bin-20261205/rag-rust-compiler",
+    "sha256": "437b73970457816785a40d9bba54a1b03e26c39e7a747d580e8057398c2b5a17",
+    "source": "/Users/themoretheless/Documents/Sources/rag/target/debug/rag-rust-compiler"
+  },
+  "code_quality_capture": {
+    "path": "/tmp/rag-compiler-test-view-bin-20261205/code_quality_capture",
+    "sha256": "68f32f57b53f641ba41bf01e154410802f3c7ff58364bf528a74b11fbdb61c1e",
+    "source": "/Users/themoretheless/Documents/Sources/rag/target/debug/examples/code_quality_capture"
+  }
+}

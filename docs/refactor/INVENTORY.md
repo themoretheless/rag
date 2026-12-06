@@ -45,7 +45,7 @@ are the historical record from the start of the refactor.
 | module | status | outcome / reason |
 |---|---|---|
 | code_index (now `rag-code-intel`) | partly | Boundary done (repository over `with_conn`, write hook, own crate). Per-language `walk` monoliths (30 functions over 200 lines) left: L-size split with no behaviour gain (BACKLOG). |
-| db (now `rag-store-duckdb`) | done | Repositories, private `lock`, write hook and schema extensions, `insert_document_row_locked` / `replace_chunks_locked`, schema v26, owned vector cache. Left: `Documents` still 60 methods; `RAG_DB_THREADS` / `RAG_DB_MEMORY_LIMIT` read at open (BACKLOG). |
+| db (now `rag-store-duckdb`) | done | Repositories, private `lock`, write hook and schema extensions, `insert_document_row_locked` / `replace_chunks_locked`, schema v26, owned vector cache. Left: `Documents` still 60 methods. The snapshot also listed `RAG_DB_THREADS` / `RAG_DB_MEMORY_LIMIT` as "read at open"; that claim was wrong at `facf533`, nothing read them, and they were dropped from the resource report on 2026-12-05 (O-507, env table below). |
 | http_api | partly | Use cases, no `mcp` edge, `Arc<Config>`, eval/feedback call the use case. `mod.rs` size left (S, BACKLOG). |
 | maintain | partly | Whitelist once, typed params, `MaintenanceStep`, phases for compress/organize/reembed_all. `maintain_refresh` 226 and `analyze_corpus` 222 lines left. |
 | mcp | done | Analysis tools on the blocking pool; tool names from `tool_spec`; `Arc<Config>`; shared router; ingest/admin/search/graph/wiki tools over `src/app`. |
@@ -70,6 +70,12 @@ are the historical record from the start of the refactor.
 | web-svelte/src | not done | Web stage 7 is not part of this branch. |
 
 ## Historical record (start of the refactor)
+
+Paths and counts below are the pre-refactor tree (`facf533`), so `src/db/store.rs`
+still names a real file there; the store moved to `crates/rag-store-duckdb/src/db/` in
+`5d65f9a`. The scanner still counts both locations, which is what lets this snapshot be
+re-measured on an old checkout. Current figures: `python3 scripts/refactor_metrics.py`
+(2026-12-05); see `docs/OPTIMIZATION_PLAN_20261205.md` O-488, O-509.
 
 Derived from the code, not from earlier docs. LOC and function lengths come
 from `scripts/refactor_metrics.py --modules` (LOC includes in-file tests;
@@ -136,10 +142,17 @@ without a construction change that belongs to Stage 3/4:
 
 | env | read at | why it stays |
 |---|---|---|
-| `RAG_DB_THREADS`, `RAG_DB_MEMORY_LIMIT` | `db/store.rs` `apply_performance_pragmas` | applied by `Store::open` / `open_read_only`, which take only a path (~1180 call sites, plus the UI crate). Needs a `StoreOptions` built at composition. |
+| `RAG_DB_THREADS`, `RAG_DB_MEMORY_LIMIT` | claimed `db/store.rs` `apply_performance_pragmas` — **superseded 2026-12-05, see note below** | Snapshot claim at `facf533`: applied by `Store::open` / `open_read_only`, which take only a path (~1180 call sites, plus the UI crate). Needs a `StoreOptions` built at composition. |
 | `RAG_EMBED_CONCURRENCY` | `embeddings/mod.rs` `embed_concurrency_limit` | sizes the process-wide `EMBED_GATE` semaphore in a `LazyLock`, also reported by `embedder_stats()`; no `Config` at first use. |
 | `RAG_TOKENIZER_JSON` | `search_pack.rs` `tokenizer_count` | lazy process-wide tokenizer behind the pure `estimate_tokens`, called from domain code with no `Config`. |
 | `RAG_WORKER_THREADS` | `ops.rs` `worker_threads` | read by `main` to size the tokio runtime before `Config::from_env` runs inside it, and by the resource snapshot. |
+
+Superseded on 2026-12-05 (O-507): the first row is kept as the `facf533` snapshot claimed it, but it
+was wrong at that commit too — `apply_performance_pragmas` does not exist in `rag-store-duckdb`, and
+no code reads `RAG_DB_THREADS` or `RAG_DB_MEMORY_LIMIT`, so `/v1/resources` reported values that
+changed no behaviour. Those fields were dropped from the endpoint and from `ResourcesView.svelte`
+rather than moved into `StoreOptions`, which leaves three real environment reads in this table.
+Reintroducing the pair requires the `StoreOptions` change, not a report patch.
 
 ## Residual backlog (outside this refactor)
 

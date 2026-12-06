@@ -1,0 +1,20 @@
+   Compiling memchr v2.8.3 (/private/tmp/rag-independent-thir-20261205-v2/memchr/source)
+warning: struct `SensibleMoveMask` is never constructed
+   --> src/vector.rs:132:19
+    |
+132 | pub(crate) struct SensibleMoveMask(u32);
+    |                   ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `get_for_offset` is never used
+   --> src/vector.rs:140:8
+    |
+134 | impl SensibleMoveMask {
+    | --------------------- method in this implementation
+...
+140 |     fn get_for_offset(self) -> u32 {
+    |        ^^^^^^^^^^^^^^
+
+warning: `memchr` (lib) generated 2 warnings
+    Finished `dev` profile [unoptimized + partial debuginfo] target(s) in 6.02s

@@ -1,0 +1,56 @@
+EEEEE
+======================================================================
+ERROR: test_forged_hash_is_rejected (test_report_rust_compiler_capture.FinalControlAudit.test_forged_hash_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/test_report_rust_compiler_capture.py", line 104, in test_forged_hash_is_rejected
+    report.audit_final_controls(run, baseline)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'report_rust_compiler_capture' has no attribute 'audit_final_controls'
+
+======================================================================
+ERROR: test_forged_mcp_parity_flag_is_rejected (test_report_rust_compiler_capture.FinalControlAudit.test_forged_mcp_parity_flag_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/test_report_rust_compiler_capture.py", line 124, in test_forged_mcp_parity_flag_is_rejected
+    report.audit_final_controls(run, baseline)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'report_rust_compiler_capture' has no attribute 'audit_final_controls'
+
+======================================================================
+ERROR: test_forged_native_score_is_rejected (test_report_rust_compiler_capture.FinalControlAudit.test_forged_native_score_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/test_report_rust_compiler_capture.py", line 114, in test_forged_native_score_is_rejected
+    report.audit_final_controls(run, baseline)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'report_rust_compiler_capture' has no attribute 'audit_final_controls'
+
+======================================================================
+ERROR: test_report_rejects_changed_actual_artifact_before_publication (test_report_rust_compiler_capture.FinalControlAudit.test_report_rejects_changed_actual_artifact_before_publication)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/test_report_rust_compiler_capture.py", line 87, in test_report_rejects_changed_actual_artifact_before_publication
+    report.main()
+    ~~~~~~~~~~~^^
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/report_rust_compiler_capture.py", line 38, in main
+    shutil.copyfile(run / 'host.json', out / 'host.json')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py", line 313, in copyfile
+    with open(src, 'rb') as fsrc:
+         ~~~~^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/tmpbnk42djv/run/host.json'
+
+======================================================================
+ERROR: test_valid_controls_recomputed_from_native_and_parity (test_report_rust_compiler_capture.FinalControlAudit.test_valid_controls_recomputed_from_native_and_parity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/themoretheless/Documents/Sources/rag/scripts/test_report_rust_compiler_capture.py", line 93, in test_valid_controls_recomputed_from_native_and_parity
+    result = report.audit_final_controls(run, baseline)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'report_rust_compiler_capture' has no attribute 'audit_final_controls'
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.353s
+
+FAILED (errors=5)

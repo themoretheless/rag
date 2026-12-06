@@ -206,8 +206,8 @@ would remove it.
 - Globals set by `apply_process_limits`: `MAX_LINKS`
   (`db/graph/resolve.rs`), the sync identity (`db/sync.rs`) and the telemetry
   call-log capacity (`src/telemetry.rs`).
-- Environment reads outside `Config::from_env`: `RAG_DB_THREADS` /
-  `RAG_DB_MEMORY_LIMIT` (`db/store.rs`, applied at open),
-  `RAG_EMBED_CONCURRENCY` (`src/embeddings/mod.rs`), `RAG_TOKENIZER_JSON`
-  (`search_pack.rs`), `RAG_WORKER_THREADS` (`src/ops.rs`, read before the
-  runtime exists).
+- Environment reads outside `Config::from_env`: `RAG_EMBED_CONCURRENCY`
+  (`src/embeddings/mod.rs`), `RAG_TOKENIZER_JSON` (`search_pack.rs`),
+  `RAG_WORKER_THREADS` (`src/ops.rs`, read before the runtime exists).
+  `RAG_DB_THREADS` and `RAG_DB_MEMORY_LIMIT` are read nowhere: `lin` applies no such pragmas, so
+  they were dropped from `/v1/resources` and from the UI on 2026-12-05 (O-507).

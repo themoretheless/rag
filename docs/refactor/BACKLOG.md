@@ -18,7 +18,7 @@ original finding is in [INVENTORY.md](INVENTORY.md); measurements in
 |---|---|---|
 | Insert speed after the `FLOAT[]` cast | Document upsert fell from 93 to 86 docs/s (−7 %, update 61 → 56) because writers bind each vector as JSON text and `CAST(? AS FLOAT[])`. duckdb-rs 1.x rejects `Value::List` parameters; binding a borrowed Arrow `ListArray` (`ValueRef::List`) or an appender might remove the cast. Needs a bit-exactness test like the existing one. | S–M |
 | Process globals set by `apply_process_limits` (3) | `MAX_LINKS` (`db/graph/resolve.rs`, read on every document write through `Store`), sync identity (`db/sync.rs`), telemetry call-log capacity (`src/telemetry.rs`, sizes the process-wide ring buffer shared by MCP and HTTP). Removing them needs a `StoreOptions` passed to `Store::open` (≈1 180 call sites plus the UI) and a telemetry handle in `AppContext`. | M |
-| Environment reads outside `Config::from_env` (4 groups) | `RAG_DB_THREADS` / `RAG_DB_MEMORY_LIMIT` (`db/store.rs`, applied at open: same `StoreOptions` change), `RAG_EMBED_CONCURRENCY` (`src/embeddings/mod.rs`, sizes a lazy process-wide semaphore), `RAG_TOKENIZER_JSON` (`search_pack.rs`, lazy tokenizer behind the pure `estimate_tokens`), `RAG_WORKER_THREADS` (`src/ops.rs`, read before the tokio runtime and `Config` exist). `src/http_api/resources.rs` re-reads three of them for the resource report. Not counted: `RAG_EXTERNAL_DATABASES` and per-target URL variables in `external_db` (credentials resolved at use), test-only FTS crash variables, `HOSTNAME`, `GIT_*` scrubbing. | S each |
+| Environment reads outside `Config::from_env` (3 groups) | `RAG_EMBED_CONCURRENCY` (`src/embeddings/mod.rs`, sizes a lazy process-wide semaphore), `RAG_TOKENIZER_JSON` (`search_pack.rs`, lazy tokenizer behind the pure `estimate_tokens`), `RAG_WORKER_THREADS` (`src/ops.rs`, read before the tokio runtime and `Config` exist). `src/http_api/resources.rs` re-reads `RAG_WORKER_THREADS` for the resource report. Closed 2026-12-05 (O-507): this row claimed `RAG_DB_THREADS` / `RAG_DB_MEMORY_LIMIT` were applied at open in `db/store.rs`; no such read and no `apply_performance_pragmas` exist in `rag-store-duckdb`, and the inert values were removed from `/v1/resources` and the UI rather than moved into `StoreOptions`. Not counted: `RAG_EXTERNAL_DATABASES` and per-target URL variables in `external_db` (credentials resolved at use), test-only FTS crash variables, `HOSTNAME`, `GIT_*` scrubbing. | S each |
 | `Documents` is the largest repository (60 methods) | Splitting by sub-concern (revisions, wiki meta, dedupe) is mechanical but touches most callers. | M |
 | `ui_compat.rs` forwarders on `Store` (15) | Kept for `rag-mcp-ui`'s direct-db reader; removal belongs to the egui stage (6). | S |
 | `code_index ↔ external_db` module cycle inside `rag-code-intel` | `external_db` asks `CodeIndex` for revisions and SQL write checks; `code_index::sql` evaluates check expressions from `external_db`. Both live in one crate now, so the cycle no longer blocks a split; untangling needs a small shared `sql_check` module. | S–M |
@@ -33,7 +33,13 @@ original finding is in [INVENTORY.md](INVENTORY.md); measurements in
 | `http_api/mod.rs` size | Router, state and auth glue in one file. | S |
 | Wiki compile/consolidate and the answer judge keep their prompts in their own modules | Only the maintenance prompts moved to `maintain/prompts.rs`. | S |
 
-## Long functions still over 200 lines (46)
+## Long functions still over 200 lines (46 as of the 2026-11-11 snapshot)
+
+Re-measured 2026-12-05 with `python3 scripts/refactor_metrics.py`: **60** over 200 on
+the working tree (58 on HEAD `b85f068`), against the 46 below. Several listed rows have
+since dropped out of the bucket (`draw_workspace`, `draw_workspace_toolbar`,
+`drain_worker_events`, `schema::migrate_core`, `write_wiki_page_synced_command`), so the
+growth is new code rather than the listed items regressing. The table stays as written.
 
 `scripts/refactor_metrics.py --long 400`. Production functions over 80 lines:
 255 before, 254 after (the splits moved code into phases just over the line;

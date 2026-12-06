@@ -1,0 +1,52 @@
+{
+  "capture_rust_compiler.py": {
+    "source": "/Users/themoretheless/Documents/Sources/rag/scripts/capture_rust_compiler.py",
+    "path": "/private/tmp/rag-current-rust-corpus-20261205/harness/capture_rust_compiler.py",
+    "sha256": "cdb82348e1b50a1eaef4e147439a9780297408b6a2c1f03f579dc0393a7f2e82"
+  },
+  "qualify_real_rust_compiler.py": {
+    "source": "/Users/themoretheless/Documents/Sources/rag/scripts/qualify_real_rust_compiler.py",
+    "path": "/private/tmp/rag-current-rust-corpus-20261205/harness/qualify_real_rust_compiler.py",
+    "sha256": "c92d950f535ee07687163638af22c5c1668ab20b953965fbe0f6421e9ddf4b9b"
+  },
+  "qualify_rust_corpus.py": {
+    "source": "/Users/themoretheless/Documents/Sources/rag/scripts/qualify_rust_corpus.py",
+    "path": "/private/tmp/rag-current-rust-corpus-20261205/harness/qualify_rust_corpus.py",
+    "sha256": "b5c2f1dec94912aceb6cf8ea0a06554eab3b5bdea403160a7516a92eda560ebd"
+  },
+  "scip_binding_labels.py": {
+    "source": "/Users/themoretheless/Documents/Sources/rag/scripts/scip_binding_labels.py",
+    "path": "/private/tmp/rag-current-rust-corpus-20261205/harness/scip_binding_labels.py",
+    "sha256": "1591760a4ba2b4237d0bd713c67d0e15e3b25f987d1c7af48a473fcf71f7913e"
+  },
+  "mcp_smoke_client.py": {
+    "source": "/Users/themoretheless/Documents/Sources/rag/scripts/mcp_smoke_client.py",
+    "path": "/private/tmp/rag-current-rust-corpus-20261205/harness/mcp_smoke_client.py",
+    "sha256": "4e58a456feafc1101e3daaa454e531ab23418fde18b4f8abe153d35f804b25c2"
+  },
+  "real_rust_common_graph.py": {
+    "source": "/Users/themoretheless/Documents/Sources/rag/scripts/real_rust_common_graph.py",
+    "path": "/private/tmp/rag-current-rust-corpus-20261205/harness/real_rust_common_graph.py",
+    "sha256": "7a7ca952a896bbb5525d74a85c0417b0cff56aff2e5d3f0eea13d3d2990f8e85"
+  },
+  "qualify_current_rust_corpus.py": {
+    "source": "/Users/themoretheless/Documents/Sources/rag/scripts/qualify_current_rust_corpus.py",
+    "path": "/private/tmp/rag-current-rust-corpus-20261205/harness/qualify_current_rust_corpus.py",
+    "sha256": "0f59d2359441b113aed08563e0e319a5c86564c2003d8176a6b2eb496ec7aa89"
+  },
+  "binary": {
+    "source": "/private/tmp/rag-gap-close-20261205/frozen95/rag-mcp",
+    "path": "/private/tmp/rag-current-rust-corpus-20261205/bin/binary",
+    "sha256": "5e0bc6d6f9ff074949c136c1134bb99b934bab73953768de76d91fc27e153ab3"
+  },
+  "native": {
+    "source": "/private/tmp/rag-gap-close-20261205/frozen95/code_quality_capture",
+    "path": "/private/tmp/rag-current-rust-corpus-20261205/bin/native",
+    "sha256": "68f32f57b53f641ba41bf01e154410802f3c7ff58364bf528a74b11fbdb61c1e"
+  },
+  "prepare": {
+    "source": "/private/tmp/rag-gap-close-20261205/frozen95/rag-rust-compiler",
+    "path": "/private/tmp/rag-current-rust-corpus-20261205/bin/prepare",
+    "sha256": "437b73970457816785a40d9bba54a1b03e26c39e7a747d580e8057398c2b5a17"
+  }
+}

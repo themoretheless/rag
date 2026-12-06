@@ -1,0 +1,24 @@
+{
+  "label": "quality-memchr",
+  "command": [
+    "/private/tmp/rag-gap-close-compiler-venv/bin/python",
+    "/private/tmp/rag-current-rust-corpus-20261205/harness/qualify_real_rust_compiler.py",
+    "--binary",
+    "/private/tmp/rag-current-rust-corpus-20261205/bin/binary",
+    "--native",
+    "/private/tmp/rag-current-rust-corpus-20261205/bin/native",
+    "--prepare",
+    "/private/tmp/rag-current-rust-corpus-20261205/bin/prepare",
+    "--source",
+    "/private/tmp/rag-real-comparison-library-20261129/sources/memchr",
+    "--oracle",
+    "/Users/themoretheless/Documents/Sources/rag/docs/qualification/real-rust-compiler-peers-2026-11-29/labels/memchr.json",
+    "--output",
+    "/private/tmp/rag-current-rust-corpus-20261205/quality-memchr",
+    "--artifact",
+    "/private/tmp/rag-current-rust-corpus-20261205/captures/memchr.rust-semantics.json"
+  ],
+  "exit_code": 0,
+  "wall_seconds": 324.02288758299983,
+  "performance_measurement": false
+}

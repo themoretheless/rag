@@ -1,0 +1,2198 @@
+{
+  "absence_proven": false,
+  "after": {
+    "capture_id": "82d9690a4fe9ac36163a7447bd98d1e7098780f093e0094422069e7f8058af46",
+    "git": {
+      "consistency": "source_hashes_revalidated_before_return",
+      "index_flags_hash": "7a3804917e6d335bb60aaa5b99611151f89e372bb6bebdea563bf981192e62a1",
+      "kind": "working_tree"
+    },
+    "source_files": 4,
+    "tracked_entries": 71,
+    "unavailable_inputs": [],
+    "unavailable_inputs_total": 0,
+    "unsupported_paths_sample": [
+      "index.json",
+      "live-map.json",
+      "pid.txt",
+      "ready",
+      "store/stderr.log",
+      "store/test.duckdb/bm25_porter.v3.mmap",
+      "store/test.duckdb/manifest.json",
+      "store/test.duckdb/segments/seg_00000001/col_id.bdat",
+      "store/test.duckdb/segments/seg_00000001/col_id.boff",
+      "store/test.duckdb/segments/seg_00000001/col_id.loc",
+      "store/test.duckdb/segments/seg_00000001/col_key.bdat",
+      "store/test.duckdb/segments/seg_00000001/col_key.boff",
+      "store/test.duckdb/segments/seg_00000001/col_key.loc",
+      "store/test.duckdb/segments/seg_00000001/col_value.bdat",
+      "store/test.duckdb/segments/seg_00000001/col_value.boff",
+      "store/test.duckdb/segments/seg_00000001/col_value.loc",
+      "store/test.duckdb/segments/seg_00000001/pk_id.ht",
+      "store/test.duckdb/segments/seg_00000001/sec_key.ht",
+      "store/test.duckdb/segments/seg_00000002/col_applied_at.bdat",
+      "store/test.duckdb/segments/seg_00000002/col_applied_at.boff"
+    ],
+    "unsupported_paths_total": 67
+  },
+  "after_graph": {
+    "binding_diagnostics": [],
+    "binding_diagnostics_total": 0,
+    "bound_references": 13,
+    "calls": 8,
+    "parse_error_documents": [],
+    "parse_error_documents_total": 0,
+    "runtime_semantics_complete": false,
+    "rust_build_contexts": [],
+    "rust_build_contexts_total": 0,
+    "source_mapping_complete_within_supported_inputs": true,
+    "symbols": 12
+  },
+  "after_impact": {
+    "absence_proven": false,
+    "affected_files": [
+      {
+        "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+        "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+        "min_depth": 1,
+        "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+        "project": "git:78d446de39437338f1fc7c2a3d812a68be2d030ce27b5d0b3f7dff7ca7a8c37f",
+        "relation_counts": {
+          "call": 2
+        },
+        "revision": 0,
+        "symbol_count": 2
+      }
+    ],
+    "affected_files_total": 1,
+    "affected_tests": {
+      "absence_proven": false,
+      "ambiguous_candidates_included": true,
+      "ambiguous_reference_sites": 0,
+      "binding_diagnostics": [],
+      "binding_diagnostics_total": 0,
+      "commands_require_matching_captured_sources": true,
+      "coverage_complete": false,
+      "depth_limited": false,
+      "direct_test_host_matches": 0,
+      "fallback_commands": [
+        {
+          "argv": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/Cargo.toml",
+            "--workspace",
+            "--all-targets"
+          ],
+          "configuration_review_required": true,
+          "executed": false,
+          "kind": "cargo_full_suite_candidate"
+        }
+      ],
+      "fallback_commands_truncated": false,
+      "fallback_manifests_total": 1,
+      "filesystem_freshness_checked": false,
+      "host_dependencies_enabled": true,
+      "host_dependency_traversal": {
+        "applied": false,
+        "calls_inferred": false,
+        "candidate_availability_only": true
+      },
+      "host_invocation_match_work": 0,
+      "index_rev": null,
+      "invocation_match_work": 1,
+      "items": [
+        {
+          "command_status": "candidate_requires_review",
+          "commands": [
+            {
+              "argv": [
+                "cargo",
+                "test",
+                "--manifest-path",
+                "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/Cargo.toml",
+                "--lib",
+                "checkout_test"
+              ],
+              "configuration_review_required": true,
+              "cwd": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0",
+              "executed": false,
+              "filter_applied": true,
+              "filter_mode": "substring",
+              "kind": "cargo_test",
+              "manifest": {
+                "content_hash": "1005714b4b9368e1af688a4b5039b1ad16d21f4835d0357666b8356224972772",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/Cargo.toml",
+                "project": "git:78d446de39437338f1fc7c2a3d812a68be2d030ce27b5d0b3f7dff7ca7a8c37f",
+                "revision": 0
+              },
+              "target_kind": "lib",
+              "target_name": "explorer-demo",
+              "test_source_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec"
+            }
+          ],
+          "commands_total": 1,
+          "commands_truncated": false,
+          "effective_test_method": null,
+          "entrypoint": {
+            "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+            "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+            "handler_expression": null,
+            "kind": "test_function",
+            "line": 10,
+            "method": null,
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+            "project": "git:78d446de39437338f1fc7c2a3d812a68be2d030ce27b5d0b3f7dff7ca7a8c37f",
+            "provenance": "derived",
+            "resolution": "resolved_static",
+            "revision": 0,
+            "route": null,
+            "start_byte": 232,
+            "symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:232:checkout_test"
+          },
+          "path": {
+            "captured_trait_frames_matched": true,
+            "complete_to_seed": true,
+            "runtime_context_correlation_proven": false,
+            "steps": [
+              {
+                "evidence": {
+                  "candidates": [
+                    "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout"
+                  ],
+                  "provenance": "derived",
+                  "reference": {
+                    "caller": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:232:checkout_test",
+                    "column": 67,
+                    "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+                    "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                    "expression": "checkout",
+                    "is_call": true,
+                    "line": 10,
+                    "name": "checkout",
+                    "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                    "revision": 0,
+                    "start_byte": 251
+                  },
+                  "resolution": "resolved_static",
+                  "resolution_basis": "lexical"
+                },
+                "relation": "call",
+                "source_context": null,
+                "source_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:232:checkout_test",
+                "target_context": null,
+                "target_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout"
+              },
+              {
+                "evidence": {
+                  "candidates": [
+                    "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge"
+                  ],
+                  "provenance": "derived",
+                  "reference": {
+                    "caller": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+                    "column": 41,
+                    "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+                    "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                    "expression": "charge",
+                    "is_call": true,
+                    "line": 4,
+                    "name": "charge",
+                    "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                    "revision": 0,
+                    "start_byte": 66
+                  },
+                  "resolution": "resolved_static",
+                  "resolution_basis": "lexical"
+                },
+                "relation": "call",
+                "source_context": null,
+                "source_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+                "target_context": null,
+                "target_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge"
+              }
+            ],
+            "symbols": [
+              {
+                "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+                "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                "documentation_examined": true,
+                "end_byte": 263,
+                "end_line": 10,
+                "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:232:checkout_test",
+                "kind": "function_item",
+                "name": "checkout_test",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                "qualified_name": "tests::checkout_test",
+                "revision": 0,
+                "signature": "fn checkout_test()",
+                "start_byte": 232,
+                "start_line": 10
+              },
+              {
+                "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+                "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                "documentation_examined": true,
+                "end_byte": 76,
+                "end_line": 4,
+                "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+                "kind": "function_item",
+                "name": "checkout",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                "qualified_name": "checkout",
+                "revision": 0,
+                "signature": "pub fn checkout()",
+                "start_byte": 26,
+                "start_line": 4
+              },
+              {
+                "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+                "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                "documentation_examined": true,
+                "end_byte": 136,
+                "end_line": 5,
+                "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+                "kind": "function_item",
+                "name": "charge",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                "qualified_name": "charge",
+                "revision": 0,
+                "signature": "fn charge()->bool",
+                "start_byte": 77,
+                "start_line": 5
+              }
+            ],
+            "trait_context_symbols": []
+          },
+          "reason": "static_dependency",
+          "seed_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+          "symbol": {
+            "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+            "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+            "documentation_examined": true,
+            "end_byte": 263,
+            "end_line": 10,
+            "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:232:checkout_test",
+            "kind": "function_item",
+            "name": "checkout_test",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+            "qualified_name": "tests::checkout_test",
+            "revision": 0,
+            "signature": "fn checkout_test()",
+            "start_byte": 232,
+            "start_line": 10
+          },
+          "test_host": null
+        }
+      ],
+      "limitations": [
+        "static witness paths; admitted runtime line observations are reported separately; generated/dynamic/unsupported tests may be absent",
+        "unknown cfg stays uncertain; explicit features/target retain captured scope",
+        "test executors and build success are not verified by this query",
+        "Rust commands use substring filters; custom harness commands are unfiltered",
+        "no historical command is safe to run against a different source state"
+      ],
+      "limits": {
+        "depth": 10,
+        "tests": 100,
+        "work": 50000
+      },
+      "observed_test_entrypoints": 1,
+      "parse_errors": [],
+      "parse_errors_total": 0,
+      "recommendation": "run_full_suite_for_relevant_build_configurations; listed commands are investigation candidates",
+      "related_tests_total_in_examined_graph": 1,
+      "runtime_coverage_measured": false,
+      "rust_build_contexts": [],
+      "rust_build_contexts_total": 0,
+      "safe_to_skip_unlisted_tests": false,
+      "seeds": [
+        {
+          "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+          "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+          "documentation_examined": true,
+          "end_byte": 136,
+          "end_line": 5,
+          "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+          "kind": "function_item",
+          "name": "charge",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+          "qualified_name": "charge",
+          "revision": 0,
+          "signature": "fn charge()->bool",
+          "start_byte": 77,
+          "start_line": 5
+        }
+      ],
+      "stale_documents": [],
+      "stale_documents_total": 0,
+      "status": "related_tests",
+      "test_discovery_complete": false,
+      "trait_context_traversal": {
+        "applied": true,
+        "context_correlation_proven": false,
+        "matching": "captured_lexical_trait_frames",
+        "metadata_incomplete": false,
+        "runtime_contexts_complete": false,
+        "state_limit": 65536,
+        "state_limited": false,
+        "states_visited": 3,
+        "symbol_witnesses_deduplicated": false,
+        "transitions_pruned": 0,
+        "work_limit": 49979,
+        "work_limited": false,
+        "work_steps": 2
+      },
+      "traversal_metadata_incomplete": false,
+      "traversal_truncated": false,
+      "truncated": false,
+      "unindexed_documents": [],
+      "unindexed_documents_total": 0,
+      "unresolved_reference_sites": 5,
+      "view": "test_cfg_overlay_of_fresh_captured_inputs",
+      "work": 24,
+      "work_exhausted": false
+    },
+    "depth_limited": false,
+    "direct_changed_symbols": [
+      {
+        "change_key": "[\"src/lib.rs\",\"charge\",\"function_item\"]",
+        "symbol": {
+          "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+          "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+          "documentation_examined": true,
+          "end_byte": 136,
+          "end_line": 5,
+          "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+          "kind": "function_item",
+          "name": "charge",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+          "qualified_name": "charge",
+          "revision": 0,
+          "signature": "fn charge()->bool",
+          "start_byte": 77,
+          "start_line": 5
+        }
+      }
+    ],
+    "excluded_input_documents_total": 0,
+    "file_summary_complete_for_returned_symbols": true,
+    "file_summary_scope": "returned_symbols",
+    "impact_relations": "calls",
+    "invalid_input_documents_excluded": true,
+    "items": [
+      {
+        "depth": 1,
+        "path": {
+          "captured_trait_frames_matched": true,
+          "complete_to_seed": true,
+          "runtime_context_correlation_proven": false,
+          "steps": [
+            {
+              "evidence": {
+                "candidates": [
+                  "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge"
+                ],
+                "provenance": "derived",
+                "reference": {
+                  "caller": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+                  "column": 41,
+                  "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+                  "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                  "expression": "charge",
+                  "is_call": true,
+                  "line": 4,
+                  "name": "charge",
+                  "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                  "revision": 0,
+                  "start_byte": 66
+                },
+                "resolution": "resolved_static",
+                "resolution_basis": "lexical"
+              },
+              "relation": "call",
+              "source_context": null,
+              "source_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+              "target_context": null,
+              "target_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge"
+            }
+          ],
+          "symbols": [
+            {
+              "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+              "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+              "documentation_examined": true,
+              "end_byte": 76,
+              "end_line": 4,
+              "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+              "kind": "function_item",
+              "name": "checkout",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+              "qualified_name": "checkout",
+              "revision": 0,
+              "signature": "pub fn checkout()",
+              "start_byte": 26,
+              "start_line": 4
+            },
+            {
+              "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+              "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+              "documentation_examined": true,
+              "end_byte": 136,
+              "end_line": 5,
+              "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+              "kind": "function_item",
+              "name": "charge",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+              "qualified_name": "charge",
+              "revision": 0,
+              "signature": "fn charge()->bool",
+              "start_byte": 77,
+              "start_line": 5
+            }
+          ],
+          "trait_context_symbols": []
+        },
+        "seed_change_key": "[\"src/lib.rs\",\"charge\",\"function_item\"]",
+        "seed_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+        "symbol": {
+          "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+          "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+          "documentation_examined": true,
+          "end_byte": 76,
+          "end_line": 4,
+          "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+          "kind": "function_item",
+          "name": "checkout",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+          "qualified_name": "checkout",
+          "revision": 0,
+          "signature": "pub fn checkout()",
+          "start_byte": 26,
+          "start_line": 4
+        }
+      },
+      {
+        "depth": 2,
+        "path": {
+          "captured_trait_frames_matched": true,
+          "complete_to_seed": true,
+          "runtime_context_correlation_proven": false,
+          "steps": [
+            {
+              "evidence": {
+                "candidates": [
+                  "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout"
+                ],
+                "provenance": "derived",
+                "reference": {
+                  "caller": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:232:checkout_test",
+                  "column": 67,
+                  "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+                  "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                  "expression": "checkout",
+                  "is_call": true,
+                  "line": 10,
+                  "name": "checkout",
+                  "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                  "revision": 0,
+                  "start_byte": 251
+                },
+                "resolution": "resolved_static",
+                "resolution_basis": "lexical"
+              },
+              "relation": "call",
+              "source_context": null,
+              "source_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:232:checkout_test",
+              "target_context": null,
+              "target_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout"
+            },
+            {
+              "evidence": {
+                "candidates": [
+                  "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge"
+                ],
+                "provenance": "derived",
+                "reference": {
+                  "caller": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+                  "column": 41,
+                  "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+                  "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                  "expression": "charge",
+                  "is_call": true,
+                  "line": 4,
+                  "name": "charge",
+                  "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                  "revision": 0,
+                  "start_byte": 66
+                },
+                "resolution": "resolved_static",
+                "resolution_basis": "lexical"
+              },
+              "relation": "call",
+              "source_context": null,
+              "source_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+              "target_context": null,
+              "target_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge"
+            }
+          ],
+          "symbols": [
+            {
+              "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+              "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+              "documentation_examined": true,
+              "end_byte": 263,
+              "end_line": 10,
+              "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:232:checkout_test",
+              "kind": "function_item",
+              "name": "checkout_test",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+              "qualified_name": "tests::checkout_test",
+              "revision": 0,
+              "signature": "fn checkout_test()",
+              "start_byte": 232,
+              "start_line": 10
+            },
+            {
+              "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+              "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+              "documentation_examined": true,
+              "end_byte": 76,
+              "end_line": 4,
+              "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+              "kind": "function_item",
+              "name": "checkout",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+              "qualified_name": "checkout",
+              "revision": 0,
+              "signature": "pub fn checkout()",
+              "start_byte": 26,
+              "start_line": 4
+            },
+            {
+              "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+              "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+              "documentation_examined": true,
+              "end_byte": 136,
+              "end_line": 5,
+              "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+              "kind": "function_item",
+              "name": "charge",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+              "qualified_name": "charge",
+              "revision": 0,
+              "signature": "fn charge()->bool",
+              "start_byte": 77,
+              "start_line": 5
+            }
+          ],
+          "trait_context_symbols": []
+        },
+        "seed_change_key": "[\"src/lib.rs\",\"charge\",\"function_item\"]",
+        "seed_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+        "symbol": {
+          "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+          "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+          "documentation_examined": true,
+          "end_byte": 263,
+          "end_line": 10,
+          "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:232:checkout_test",
+          "kind": "function_item",
+          "name": "checkout_test",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+          "qualified_name": "tests::checkout_test",
+          "revision": 0,
+          "signature": "fn checkout_test()",
+          "start_byte": 232,
+          "start_line": 10
+        }
+      }
+    ],
+    "matched_symbols": 1,
+    "module_level_references_traversed": false,
+    "parse_errors": [],
+    "path_scope": "selected_seed_symbols",
+    "program_impact_complete": false,
+    "resolution": "conservative_static_bindings",
+    "runtime_impact_proven": false,
+    "seed_symbols_total_for_returned_groups": 1,
+    "seeds_truncated": false,
+    "selected_roots_excluded": 0,
+    "stale_documents": [],
+    "trait_context_traversal": {
+      "applied": true,
+      "context_correlation_proven": false,
+      "matching": "captured_lexical_trait_frames",
+      "metadata_incomplete": false,
+      "runtime_contexts_complete": false,
+      "state_limit": 65536,
+      "state_limited": false,
+      "states_visited": 3,
+      "symbol_witnesses_deduplicated": true,
+      "transitions_pruned": 0,
+      "work_limit": 262144,
+      "work_limited": false,
+      "work_steps": 2
+    },
+    "traversal_complete": true,
+    "traversal_scope": "fresh_bound_symbol_dependency_graph",
+    "truncated": false,
+    "unindexed_documents": [],
+    "witness_policy": "one_shortest_discovered_relation_per_symbol"
+  },
+  "analysis_contract": {
+    "api_change_classification": 1,
+    "binding_change_scope": "captured_targets_and_consumer_contexts",
+    "path_witness_scope": "exact_bounded_walk_states",
+    "runtime_context_correlation_proven": false,
+    "version": 2
+  },
+  "before": {
+    "capture_id": "f2742c14cbe85bb6d88b0d09fb6a7f32ee638def735f7790ce9ea704bbcae38a",
+    "git": {
+      "entry_fingerprint": "530551f7eb550b081ee476d19f008b35170d48f82cff08ddf8b92fbe4b8f2ff0",
+      "kind": "index"
+    },
+    "source_files": 4,
+    "tracked_entries": 4,
+    "unavailable_inputs": [],
+    "unavailable_inputs_total": 0,
+    "unsupported_paths_sample": [],
+    "unsupported_paths_total": 0
+  },
+  "before_graph": {
+    "binding_diagnostics": [],
+    "binding_diagnostics_total": 0,
+    "bound_references": 13,
+    "calls": 8,
+    "parse_error_documents": [],
+    "parse_error_documents_total": 0,
+    "runtime_semantics_complete": false,
+    "rust_build_contexts": [],
+    "rust_build_contexts_total": 0,
+    "source_mapping_complete_within_supported_inputs": true,
+    "symbols": 12
+  },
+  "before_impact": {
+    "absence_proven": false,
+    "affected_files": [
+      {
+        "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+        "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+        "min_depth": 1,
+        "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+        "project": "git:78d446de39437338f1fc7c2a3d812a68be2d030ce27b5d0b3f7dff7ca7a8c37f",
+        "relation_counts": {
+          "call": 2
+        },
+        "revision": 0,
+        "symbol_count": 2
+      }
+    ],
+    "affected_files_total": 1,
+    "affected_tests": {
+      "absence_proven": false,
+      "ambiguous_candidates_included": true,
+      "ambiguous_reference_sites": 0,
+      "binding_diagnostics": [],
+      "binding_diagnostics_total": 0,
+      "commands_require_matching_captured_sources": true,
+      "coverage_complete": false,
+      "depth_limited": false,
+      "direct_test_host_matches": 0,
+      "fallback_commands": [
+        {
+          "argv": [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/Cargo.toml",
+            "--workspace",
+            "--all-targets"
+          ],
+          "configuration_review_required": true,
+          "executed": false,
+          "kind": "cargo_full_suite_candidate"
+        }
+      ],
+      "fallback_commands_truncated": false,
+      "fallback_manifests_total": 1,
+      "filesystem_freshness_checked": false,
+      "host_dependencies_enabled": true,
+      "host_dependency_traversal": {
+        "applied": false,
+        "calls_inferred": false,
+        "candidate_availability_only": true
+      },
+      "host_invocation_match_work": 0,
+      "index_rev": null,
+      "invocation_match_work": 1,
+      "items": [
+        {
+          "command_status": "candidate_requires_review",
+          "commands": [
+            {
+              "argv": [
+                "cargo",
+                "test",
+                "--manifest-path",
+                "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/Cargo.toml",
+                "--lib",
+                "checkout_test"
+              ],
+              "configuration_review_required": true,
+              "cwd": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0",
+              "executed": false,
+              "filter_applied": true,
+              "filter_mode": "substring",
+              "kind": "cargo_test",
+              "manifest": {
+                "content_hash": "1005714b4b9368e1af688a4b5039b1ad16d21f4835d0357666b8356224972772",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/Cargo.toml",
+                "project": "git:78d446de39437338f1fc7c2a3d812a68be2d030ce27b5d0b3f7dff7ca7a8c37f",
+                "revision": 0
+              },
+              "target_kind": "lib",
+              "target_name": "explorer-demo",
+              "test_source_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063"
+            }
+          ],
+          "commands_total": 1,
+          "commands_truncated": false,
+          "effective_test_method": null,
+          "entrypoint": {
+            "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+            "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+            "handler_expression": null,
+            "kind": "test_function",
+            "line": 10,
+            "method": null,
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+            "project": "git:78d446de39437338f1fc7c2a3d812a68be2d030ce27b5d0b3f7dff7ca7a8c37f",
+            "provenance": "derived",
+            "resolution": "resolved_static",
+            "revision": 0,
+            "route": null,
+            "start_byte": 222,
+            "symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:222:checkout_test"
+          },
+          "path": {
+            "captured_trait_frames_matched": true,
+            "complete_to_seed": true,
+            "runtime_context_correlation_proven": false,
+            "steps": [
+              {
+                "evidence": {
+                  "candidates": [
+                    "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout"
+                  ],
+                  "provenance": "derived",
+                  "reference": {
+                    "caller": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:222:checkout_test",
+                    "column": 67,
+                    "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+                    "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                    "expression": "checkout",
+                    "is_call": true,
+                    "line": 10,
+                    "name": "checkout",
+                    "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                    "revision": 0,
+                    "start_byte": 241
+                  },
+                  "resolution": "resolved_static",
+                  "resolution_basis": "lexical"
+                },
+                "relation": "call",
+                "source_context": null,
+                "source_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:222:checkout_test",
+                "target_context": null,
+                "target_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout"
+              },
+              {
+                "evidence": {
+                  "candidates": [
+                    "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge"
+                  ],
+                  "provenance": "derived",
+                  "reference": {
+                    "caller": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+                    "column": 41,
+                    "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+                    "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                    "expression": "charge",
+                    "is_call": true,
+                    "line": 4,
+                    "name": "charge",
+                    "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                    "revision": 0,
+                    "start_byte": 66
+                  },
+                  "resolution": "resolved_static",
+                  "resolution_basis": "lexical"
+                },
+                "relation": "call",
+                "source_context": null,
+                "source_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+                "target_context": null,
+                "target_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge"
+              }
+            ],
+            "symbols": [
+              {
+                "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+                "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                "documentation_examined": true,
+                "end_byte": 253,
+                "end_line": 10,
+                "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:222:checkout_test",
+                "kind": "function_item",
+                "name": "checkout_test",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                "qualified_name": "tests::checkout_test",
+                "revision": 0,
+                "signature": "fn checkout_test()",
+                "start_byte": 222,
+                "start_line": 10
+              },
+              {
+                "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+                "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                "documentation_examined": true,
+                "end_byte": 76,
+                "end_line": 4,
+                "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+                "kind": "function_item",
+                "name": "checkout",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                "qualified_name": "checkout",
+                "revision": 0,
+                "signature": "pub fn checkout()",
+                "start_byte": 26,
+                "start_line": 4
+              },
+              {
+                "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+                "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                "documentation_examined": true,
+                "end_byte": 126,
+                "end_line": 5,
+                "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+                "kind": "function_item",
+                "name": "charge",
+                "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                "qualified_name": "charge",
+                "revision": 0,
+                "signature": "fn charge()",
+                "start_byte": 77,
+                "start_line": 5
+              }
+            ],
+            "trait_context_symbols": []
+          },
+          "reason": "static_dependency",
+          "seed_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+          "symbol": {
+            "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+            "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+            "documentation_examined": true,
+            "end_byte": 253,
+            "end_line": 10,
+            "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:222:checkout_test",
+            "kind": "function_item",
+            "name": "checkout_test",
+            "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+            "qualified_name": "tests::checkout_test",
+            "revision": 0,
+            "signature": "fn checkout_test()",
+            "start_byte": 222,
+            "start_line": 10
+          },
+          "test_host": null
+        }
+      ],
+      "limitations": [
+        "static witness paths; admitted runtime line observations are reported separately; generated/dynamic/unsupported tests may be absent",
+        "unknown cfg stays uncertain; explicit features/target retain captured scope",
+        "test executors and build success are not verified by this query",
+        "Rust commands use substring filters; custom harness commands are unfiltered",
+        "no historical command is safe to run against a different source state"
+      ],
+      "limits": {
+        "depth": 10,
+        "tests": 100,
+        "work": 50000
+      },
+      "observed_test_entrypoints": 1,
+      "parse_errors": [],
+      "parse_errors_total": 0,
+      "recommendation": "run_full_suite_for_relevant_build_configurations; listed commands are investigation candidates",
+      "related_tests_total_in_examined_graph": 1,
+      "runtime_coverage_measured": false,
+      "rust_build_contexts": [],
+      "rust_build_contexts_total": 0,
+      "safe_to_skip_unlisted_tests": false,
+      "seeds": [
+        {
+          "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+          "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+          "documentation_examined": true,
+          "end_byte": 126,
+          "end_line": 5,
+          "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+          "kind": "function_item",
+          "name": "charge",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+          "qualified_name": "charge",
+          "revision": 0,
+          "signature": "fn charge()",
+          "start_byte": 77,
+          "start_line": 5
+        }
+      ],
+      "stale_documents": [],
+      "stale_documents_total": 0,
+      "status": "related_tests",
+      "test_discovery_complete": false,
+      "trait_context_traversal": {
+        "applied": true,
+        "context_correlation_proven": false,
+        "matching": "captured_lexical_trait_frames",
+        "metadata_incomplete": false,
+        "runtime_contexts_complete": false,
+        "state_limit": 65536,
+        "state_limited": false,
+        "states_visited": 3,
+        "symbol_witnesses_deduplicated": false,
+        "transitions_pruned": 0,
+        "work_limit": 49979,
+        "work_limited": false,
+        "work_steps": 2
+      },
+      "traversal_metadata_incomplete": false,
+      "traversal_truncated": false,
+      "truncated": false,
+      "unindexed_documents": [],
+      "unindexed_documents_total": 0,
+      "unresolved_reference_sites": 5,
+      "view": "test_cfg_overlay_of_fresh_captured_inputs",
+      "work": 24,
+      "work_exhausted": false
+    },
+    "depth_limited": false,
+    "direct_changed_symbols": [
+      {
+        "change_key": "[\"src/lib.rs\",\"charge\",\"function_item\"]",
+        "symbol": {
+          "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+          "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+          "documentation_examined": true,
+          "end_byte": 126,
+          "end_line": 5,
+          "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+          "kind": "function_item",
+          "name": "charge",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+          "qualified_name": "charge",
+          "revision": 0,
+          "signature": "fn charge()",
+          "start_byte": 77,
+          "start_line": 5
+        }
+      }
+    ],
+    "excluded_input_documents_total": 0,
+    "file_summary_complete_for_returned_symbols": true,
+    "file_summary_scope": "returned_symbols",
+    "impact_relations": "calls",
+    "invalid_input_documents_excluded": true,
+    "items": [
+      {
+        "depth": 1,
+        "path": {
+          "captured_trait_frames_matched": true,
+          "complete_to_seed": true,
+          "runtime_context_correlation_proven": false,
+          "steps": [
+            {
+              "evidence": {
+                "candidates": [
+                  "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge"
+                ],
+                "provenance": "derived",
+                "reference": {
+                  "caller": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+                  "column": 41,
+                  "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+                  "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                  "expression": "charge",
+                  "is_call": true,
+                  "line": 4,
+                  "name": "charge",
+                  "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                  "revision": 0,
+                  "start_byte": 66
+                },
+                "resolution": "resolved_static",
+                "resolution_basis": "lexical"
+              },
+              "relation": "call",
+              "source_context": null,
+              "source_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+              "target_context": null,
+              "target_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge"
+            }
+          ],
+          "symbols": [
+            {
+              "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+              "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+              "documentation_examined": true,
+              "end_byte": 76,
+              "end_line": 4,
+              "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+              "kind": "function_item",
+              "name": "checkout",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+              "qualified_name": "checkout",
+              "revision": 0,
+              "signature": "pub fn checkout()",
+              "start_byte": 26,
+              "start_line": 4
+            },
+            {
+              "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+              "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+              "documentation_examined": true,
+              "end_byte": 126,
+              "end_line": 5,
+              "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+              "kind": "function_item",
+              "name": "charge",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+              "qualified_name": "charge",
+              "revision": 0,
+              "signature": "fn charge()",
+              "start_byte": 77,
+              "start_line": 5
+            }
+          ],
+          "trait_context_symbols": []
+        },
+        "seed_change_key": "[\"src/lib.rs\",\"charge\",\"function_item\"]",
+        "seed_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+        "symbol": {
+          "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+          "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+          "documentation_examined": true,
+          "end_byte": 76,
+          "end_line": 4,
+          "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+          "kind": "function_item",
+          "name": "checkout",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+          "qualified_name": "checkout",
+          "revision": 0,
+          "signature": "pub fn checkout()",
+          "start_byte": 26,
+          "start_line": 4
+        }
+      },
+      {
+        "depth": 2,
+        "path": {
+          "captured_trait_frames_matched": true,
+          "complete_to_seed": true,
+          "runtime_context_correlation_proven": false,
+          "steps": [
+            {
+              "evidence": {
+                "candidates": [
+                  "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout"
+                ],
+                "provenance": "derived",
+                "reference": {
+                  "caller": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:222:checkout_test",
+                  "column": 67,
+                  "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+                  "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                  "expression": "checkout",
+                  "is_call": true,
+                  "line": 10,
+                  "name": "checkout",
+                  "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                  "revision": 0,
+                  "start_byte": 241
+                },
+                "resolution": "resolved_static",
+                "resolution_basis": "lexical"
+              },
+              "relation": "call",
+              "source_context": null,
+              "source_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:222:checkout_test",
+              "target_context": null,
+              "target_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout"
+            },
+            {
+              "evidence": {
+                "candidates": [
+                  "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge"
+                ],
+                "provenance": "derived",
+                "reference": {
+                  "caller": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+                  "column": 41,
+                  "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+                  "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+                  "expression": "charge",
+                  "is_call": true,
+                  "line": 4,
+                  "name": "charge",
+                  "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+                  "revision": 0,
+                  "start_byte": 66
+                },
+                "resolution": "resolved_static",
+                "resolution_basis": "lexical"
+              },
+              "relation": "call",
+              "source_context": null,
+              "source_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+              "target_context": null,
+              "target_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge"
+            }
+          ],
+          "symbols": [
+            {
+              "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+              "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+              "documentation_examined": true,
+              "end_byte": 253,
+              "end_line": 10,
+              "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:222:checkout_test",
+              "kind": "function_item",
+              "name": "checkout_test",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+              "qualified_name": "tests::checkout_test",
+              "revision": 0,
+              "signature": "fn checkout_test()",
+              "start_byte": 222,
+              "start_line": 10
+            },
+            {
+              "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+              "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+              "documentation_examined": true,
+              "end_byte": 76,
+              "end_line": 4,
+              "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:26:checkout",
+              "kind": "function_item",
+              "name": "checkout",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+              "qualified_name": "checkout",
+              "revision": 0,
+              "signature": "pub fn checkout()",
+              "start_byte": 26,
+              "start_line": 4
+            },
+            {
+              "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+              "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+              "documentation_examined": true,
+              "end_byte": 126,
+              "end_line": 5,
+              "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+              "kind": "function_item",
+              "name": "charge",
+              "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+              "qualified_name": "charge",
+              "revision": 0,
+              "signature": "fn charge()",
+              "start_byte": 77,
+              "start_line": 5
+            }
+          ],
+          "trait_context_symbols": []
+        },
+        "seed_change_key": "[\"src/lib.rs\",\"charge\",\"function_item\"]",
+        "seed_symbol_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+        "symbol": {
+          "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+          "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+          "documentation_examined": true,
+          "end_byte": 253,
+          "end_line": 10,
+          "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:222:checkout_test",
+          "kind": "function_item",
+          "name": "checkout_test",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+          "qualified_name": "tests::checkout_test",
+          "revision": 0,
+          "signature": "fn checkout_test()",
+          "start_byte": 222,
+          "start_line": 10
+        }
+      }
+    ],
+    "matched_symbols": 1,
+    "module_level_references_traversed": false,
+    "parse_errors": [],
+    "path_scope": "selected_seed_symbols",
+    "program_impact_complete": false,
+    "resolution": "conservative_static_bindings",
+    "runtime_impact_proven": false,
+    "seed_symbols_total_for_returned_groups": 1,
+    "seeds_truncated": false,
+    "selected_roots_excluded": 0,
+    "stale_documents": [],
+    "trait_context_traversal": {
+      "applied": true,
+      "context_correlation_proven": false,
+      "matching": "captured_lexical_trait_frames",
+      "metadata_incomplete": false,
+      "runtime_contexts_complete": false,
+      "state_limit": 65536,
+      "state_limited": false,
+      "states_visited": 3,
+      "symbol_witnesses_deduplicated": true,
+      "transitions_pruned": 0,
+      "work_limit": 262144,
+      "work_limited": false,
+      "work_steps": 2
+    },
+    "traversal_complete": true,
+    "traversal_scope": "fresh_bound_symbol_dependency_graph",
+    "truncated": false,
+    "unindexed_documents": [],
+    "witness_policy": "one_shortest_discovered_relation_per_symbol"
+  },
+  "capture": {
+    "git_commands": 8,
+    "source_bytes": 822,
+    "source_bytes_revalidation_additional": true
+  },
+  "changed_symbol_groups_total": 1,
+  "changes": [
+    {
+      "after": [
+        {
+          "content_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+          "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+          "documentation_examined": true,
+          "end_byte": 136,
+          "end_line": 5,
+          "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+          "kind": "function_item",
+          "name": "charge",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+          "qualified_name": "charge",
+          "revision": 0,
+          "signature": "fn charge()->bool",
+          "start_byte": 77,
+          "start_line": 5
+        }
+      ],
+      "after_total": 1,
+      "api_change": {
+        "body_changed": true,
+        "body_comparison_available": true,
+        "breaking_change_proven": false,
+        "comparison_scope": "captured_declaration_signature_text",
+        "public_api_verified": false,
+        "signature_changed": true,
+        "signature_comparison_complete": true,
+        "status": "signature_changed"
+      },
+      "before": [
+        {
+          "content_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+          "document_id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f",
+          "documentation_examined": true,
+          "end_byte": 126,
+          "end_line": 5,
+          "id": "git:0ffc61e5cc8540217a6484adba40ef3267f83f329614a055c49445a6c0d75a8f:77:charge",
+          "kind": "function_item",
+          "name": "charge",
+          "path": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0/src/lib.rs",
+          "qualified_name": "charge",
+          "revision": 0,
+          "signature": "fn charge()",
+          "start_byte": 77,
+          "start_line": 5
+        }
+      ],
+      "before_total": 1,
+      "candidates_truncated": false,
+      "change_key": "[\"src/lib.rs\",\"charge\",\"function_item\"]",
+      "kind": "modified",
+      "mapping": "same_relative_path_qualified_name_kind; duplicate_groups_never_paired"
+    }
+  ],
+  "changes_truncated": false,
+  "complete_cargo_semantics": false,
+  "files": [
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "index.json",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "live-map.json",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "pid.txt",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "ready",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": {
+        "evidence": {
+          "live": {
+            "bytes": 266,
+            "bytes_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec",
+            "encoding": "utf-8",
+            "encoding_basis": "strict_utf8"
+          },
+          "mode": "100644"
+        },
+        "source_hash": "6690a8128754ffffc70247ee2f1c8605ea76c3c958fccc23c11d938ae65886ec"
+      },
+      "after_entry": {
+        "mode": "100644",
+        "oid": "ff041f3867f6cce2cf4b14f5d94c93f87b96de64"
+      },
+      "before": {
+        "evidence": {
+          "blob_oid": "ff041f3867f6cce2cf4b14f5d94c93f87b96de64",
+          "bytes": 256,
+          "bytes_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063",
+          "encoding": "utf-8",
+          "encoding_basis": "strict_utf8",
+          "mode": "100644"
+        },
+        "source_hash": "6a17c370e8b97714074d9f1495b1fcb5ad7a662b61803669cfea23f372d02063"
+      },
+      "before_entry": {
+        "mode": "100644",
+        "oid": "ff041f3867f6cce2cf4b14f5d94c93f87b96de64"
+      },
+      "kind": "modified",
+      "path": "src/lib.rs",
+      "symbol_extractor_supported": true
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/stderr.log",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/bm25_porter.v3.mmap",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/manifest.json",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000001/col_id.bdat",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000001/col_id.boff",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000001/col_id.loc",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000001/col_key.bdat",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000001/col_key.boff",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000001/col_key.loc",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000001/col_value.bdat",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000001/col_value.boff",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000001/col_value.loc",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000001/pk_id.ht",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000001/sec_key.ht",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000002/col_applied_at.bdat",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000002/col_applied_at.boff",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000002/col_applied_at.loc",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000002/col_id.bdat",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000002/col_id.boff",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000002/col_id.loc",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000002/col_note.bdat",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000002/col_note.boff",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000002/col_note.loc",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000002/col_version.null",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000002/col_version.val",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000002/col_version.zmap",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000002/pk_id.ht",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_base_url.bdat",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_base_url.boff",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_base_url.loc",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_content_fingerprint.bdat",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_content_fingerprint.boff",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_content_fingerprint.loc",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_dims.null",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_dims.val",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_dims.zmap",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_id.bdat",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_id.boff",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_id.loc",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_model.bdat",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_model.boff",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_model.loc",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_provider.bdat",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_provider.boff",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_provider.loc",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_updated_at.bdat",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_updated_at.boff",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/col_updated_at.loc",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000003/pk_id.ht",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000004/col_id.bdat",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000004/col_id.boff",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000004/col_id.loc",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000004/col_key.bdat",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000004/col_key.boff",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000004/col_key.loc",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000004/col_value.bdat",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000004/col_value.boff",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000004/col_value.loc",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000004/pk_id.ht",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/segments/seg_00000004/sec_key.ht",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/tombstones.bin",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.duckdb/wal.log",
+      "symbol_extractor_supported": false
+    },
+    {
+      "after": null,
+      "after_entry": {
+        "mode": "untracked",
+        "oid": ""
+      },
+      "before": null,
+      "before_entry": null,
+      "kind": "added",
+      "path": "store/test.pid",
+      "symbol_extractor_supported": false
+    }
+  ],
+  "files_changed_total": 68,
+  "files_truncated": false,
+  "graph_origin": "ephemeral_git_source_snapshots",
+  "impact_seed_scope": "bounded_candidates_of_returned_changed_symbol_groups",
+  "index_format": 94,
+  "limitations": [
+    "supported source and manifest formats only; working unsupported files are not read",
+    "no rename pairing across paths",
+    "source identity is captured Git/blob or revalidated filesystem evidence, not a stored-index revision",
+    "static resolver and depth/return limits apply; no complete runtime impact or absence proof"
+  ],
+  "persistent_index_used": false,
+  "program_impact_complete": false,
+  "project": "git:78d446de39437338f1fc7c2a3d812a68be2d030ce27b5d0b3f7dff7ca7a8c37f",
+  "rename_detection": false,
+  "repository": "/private/var/folders/jx/ps1h62vx3gdgly_ddwly4mqr0000gn/T/rag-code-explorer-20261205-kbmcaks0",
+  "runtime_impact_proven": false,
+  "scope": "working_tree",
+  "status": "captured",
+  "test_cfg_overlay": true,
+  "test_command_source_requirement": "run only against the matching before/after captured source state",
+  "working_unsupported_files_checked": false
+}

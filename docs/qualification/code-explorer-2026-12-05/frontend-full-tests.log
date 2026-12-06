@@ -1,0 +1,14 @@
+
+> rag-mcp-web-svelte@0.1.0 test
+> vitest run --reporter=dot --maxWorkers=1 --minWorkers=1
+
+
+ RUN  v3.2.7 /Users/themoretheless/Documents/Sources/rag/web-svelte
+
+················································································································································································································································································
+
+ Test Files  38 passed (38)
+      Tests  272 passed (272)
+   Start at  04:39:09
+   Duration  131.26s (transform 6.80s, setup 48.16s, collect 9.04s, tests 14.08s, environment 24.15s, prepare 7.64s)
+

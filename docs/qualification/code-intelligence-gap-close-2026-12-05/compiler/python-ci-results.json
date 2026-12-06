@@ -1,0 +1,62 @@
+[
+  {
+    "path": "scripts/test_bench_rust_compiler_capture.py",
+    "exit_code": 0,
+    "stdout": "itoa-0-w1 {}\nitoa-0-w16 {}\nryu-0-w1 {}\nryu-0-w16 {}\nmemchr-0-w1 {}\nmemchr-0-w16 {}\nitoa-0-w1 {}\nitoa-0-w16 {}\nryu-0-w1 {}\nryu-0-w16 {}\nmemchr-0-w1 {}\nmemchr-0-w16 {}\n",
+    "stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.036s\n\nOK\n"
+  },
+  {
+    "path": "scripts/test_index_release_build.py",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.009s\n\nOK\n"
+  },
+  {
+    "path": "scripts/test_real_index_bench.py",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.004s\n\nOK\n"
+  },
+  {
+    "path": "scripts/test_real_rust_comparison.py",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "ssss\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK (skipped=4)\n"
+  },
+  {
+    "path": "scripts/test_release_quality_capture.py",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.015s\n\nOK\n"
+  },
+  {
+    "path": "scripts/test_report_rust_compiler_capture.py",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.161s\n\nOK\n"
+  },
+  {
+    "path": "scripts/test_rust_compiler_capture.py",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "................\n----------------------------------------------------------------------\nRan 16 tests in 0.031s\n\nOK\n"
+  },
+  {
+    "path": "scripts/test_scip_binding_labels.py",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.021s\n\nOK\n"
+  },
+  {
+    "path": "scripts/test_stdarch_catalog.py",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.024s\n\nOK\n"
+  },
+  {
+    "path": "scripts/test_triage_rust_quality.py",
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.018s\n\nOK\n"
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "runtime_index_format": 95,
+  "actual_isolated_tests": 2,
+  "static_indirect_call_path_absent": true,
+  "source_change_rejected": true,
+  "identical_source_restore_readmitted": true,
+  "automatic_skip_authorized": false,
+  "freeze_manifest": {
+    "binary": {
+      "rag-mcp": {
+        "path": "/tmp/rag-gap-close-20261205/frozen95/rag-mcp",
+        "sha256": "5e0bc6d6f9ff074949c136c1134bb99b934bab73953768de76d91fc27e153ab3"
+      },
+      "rag-rust-compiler": {
+        "path": "/tmp/rag-gap-close-20261205/frozen95/rag-rust-compiler",
+        "sha256": "437b73970457816785a40d9bba54a1b03e26c39e7a747d580e8057398c2b5a17"
+      },
+      "rag-rust-coverage": {
+        "path": "/tmp/rag-gap-close-20261205/frozen95/rag-rust-coverage",
+        "sha256": "b6eefecfc803217047adda296d2b87fdf53f1bdf25fac05a83c4d3aaf03dc2c3"
+      },
+      "code_quality_capture": {
+        "path": "/tmp/rag-gap-close-20261205/frozen95/code_quality_capture",
+        "sha256": "68f32f57b53f641ba41bf01e154410802f3c7ff58364bf528a74b11fbdb61c1e"
+      }
+    },
+    "source_atomic_snapshot": false,
+    "http_allowlist_final_fix_pending_rebuild": true
+  },
+  "source_hashes_are_review_inputs_not_atomic_build_proof": true
+}

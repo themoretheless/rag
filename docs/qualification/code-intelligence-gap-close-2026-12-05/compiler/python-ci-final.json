@@ -1,0 +1,80 @@
+[
+  {
+    "script": "scripts/test_audit_rust_thir_cohort.py",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "s\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=1)\n"
+  },
+  {
+    "script": "scripts/test_bench_rust_compiler_capture.py",
+    "returncode": 0,
+    "stdout": "itoa-0-w1 {}\nitoa-0-w16 {}\nryu-0-w1 {}\nryu-0-w16 {}\nmemchr-0-w1 {}\nmemchr-0-w16 {}\nitoa-0-w1 {}\nitoa-0-w16 {}\nryu-0-w1 {}\nryu-0-w16 {}\nmemchr-0-w1 {}\nmemchr-0-w16 {}\n",
+    "stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.067s\n\nOK\n"
+  },
+  {
+    "script": "scripts/test_check_benchmark_environment.py",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n"
+  },
+  {
+    "script": "scripts/test_index_release_build.py",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.005s\n\nOK\n"
+  },
+  {
+    "script": "scripts/test_real_index_bench.py",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.004s\n\nOK\n"
+  },
+  {
+    "script": "scripts/test_real_rust_comparison.py",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "ssss\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK (skipped=4)\n"
+  },
+  {
+    "script": "scripts/test_release_quality_capture.py",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nOK\n"
+  },
+  {
+    "script": "scripts/test_report_rust_compiler_capture.py",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.225s\n\nOK\n"
+  },
+  {
+    "script": "scripts/test_restore_rust_library_corpus.py",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.013s\n\nOK\n"
+  },
+  {
+    "script": "scripts/test_rust_compiler_capture.py",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "...................\n----------------------------------------------------------------------\nRan 19 tests in 0.008s\n\nOK\n"
+  },
+  {
+    "script": "scripts/test_scip_binding_labels.py",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.005s\n\nOK\n"
+  },
+  {
+    "script": "scripts/test_stdarch_catalog.py",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.009s\n\nOK\n"
+  },
+  {
+    "script": "scripts/test_triage_rust_quality.py",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.015s\n\nOK\n"
+  }
+]

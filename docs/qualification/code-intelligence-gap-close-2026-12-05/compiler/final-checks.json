@@ -1,0 +1,32 @@
+{
+  "gaps": [
+    "G-C01",
+    "G-C02",
+    "G-C03",
+    "G-C04",
+    "G-C05"
+  ],
+  "python_stdlib_all_scripts_pass": true,
+  "python_optional_parser_all_scripts_pass": true,
+  "rustfmt_edition_2024_pass": true,
+  "python_compile_pass": true,
+  "actual_test_view_smoke_pass": true,
+  "rust_unit_gate": "parent-coordinated; not asserted here",
+  "sources": {
+    "scripts/capture_rust_compiler.py": "cdb82348e1b50a1eaef4e147439a9780297408b6a2c1f03f579dc0393a7f2e82",
+    "scripts/test_rust_compiler_capture.py": "0529750b66b3b2f346e77b233f4927ee74fbae7af87a34965f5a4baa9e29aaa5",
+    "scripts/bench_rust_compiler_capture.py": "3c6009ca087dcc5d53d286a825cbdf44b34ad4b82fecfd89332981262c60b891",
+    "scripts/test_bench_rust_compiler_capture.py": "804e08bc7e90ae2dc43cef22d71cb33959be6b110db358344f4a862f3552a0f0",
+    "scripts/qualify_real_rust_compiler.py": "c92d950f535ee07687163638af22c5c1668ab20b953965fbe0f6421e9ddf4b9b",
+    "scripts/report_rust_compiler_capture.py": "8a21569cda81190b46054c7845156ed27b8ea2a2f0614ef0a4919d95666098e8",
+    "scripts/test_report_rust_compiler_capture.py": "807ae0c27ff707650f078859a3bc3e2ac574271e5dbfecc42ea4607d812ca001",
+    "scripts/qualify_rust_compiler_determinism.py": "493e0f9a60f79030266a474014794fd0ad4109170040e35bf533e97503bbbe4d",
+    "scripts/smoke_rust_compiler_test_view.py": "57762da3afa6b4fb8124abf66d5a3d9cbe020afde8af35433914c4d1283169a4",
+    "crates/rag-code-intel/src/code_index/rust_compiler.rs": "0ad7e7db80670b8ddf829cb96a2c9291cb4459513ec6bb727b861e4a841d4431",
+    "crates/rag-code-intel/src/code_index/rust_cargo.rs": "14bc4c2d8412634425b55fe83cc2375bd0e253eb1d428e6523f3bd0a14930417",
+    "src/bin/rag_rust_compiler.rs": "114edd62bc84a6c0be7b152e75945c1739fef80c0caf89350bb3f020915a742f",
+    "docs/code-intelligence/RUST_COMPILER_BACKEND.md": "94dc1e1ed5271295f8cec6cf45485feb7484f240f8a24cbeae8805c54449886f",
+    "tests/fixtures/code-intelligence/rust-compiler-test-view/Cargo.toml": "71524e07a62ddecf9949a4239ca6d59283b83243c8752d01c76f769c2ea5e515",
+    "tests/fixtures/code-intelligence/rust-compiler-test-view/src/lib.rs": "4fd9911dfcdbbcf5cf2ab93417921fa94f1341bb2b03cb57c0a86249b6c7847f"
+  }
+}

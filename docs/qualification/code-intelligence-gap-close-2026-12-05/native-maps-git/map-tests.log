@@ -1,0 +1,28 @@
+warning: skipping duplicate package `lin v0.4.0 (https://github.com/themoretheless/lin?branch=release#58444cf6)`:
+  /Users/themoretheless/.cargo/git/checkouts/lin-77ebfebc56e94194/58444cf/benches/results/2026-10-01-inline-index-ab/variants/Cargo.toml
+in favor of /Users/themoretheless/.cargo/git/checkouts/lin-77ebfebc56e94194/58444cf/benches/results/2026-10-01-embed-pool-ab/variants/Cargo.toml
+
+    Blocking waiting for file lock on build directory
+   Compiling rag-code-intel v0.1.0 (/Users/themoretheless/Documents/Sources/rag/crates/rag-code-intel)
+   Compiling rag-mcp v0.1.0 (/Users/themoretheless/Documents/Sources/rag)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7m 18s
+     Running unittests src/lib.rs (target/debug/deps/rag_code_intel-dec7216da44156f6)
+
+running 14 tests
+test code_index::repo_map::graph::tests::execution_keeps_exact_cross_file_call_evidence_and_no_bodies ... ok
+test code_index::repo_map::tests::file_graph_ranks_central_api_and_rounds_do_not_starve_other_files ... ok
+test code_index::repo_map::graph::tests::ambiguous_targets_require_opt_in_and_remain_labelled ... ok
+test code_index::repo_map::graph::tests::subsystem_seed_discovers_incoming_component_without_reversing_call_evidence ... ok
+test code_index::repo_map::tests::oversized_early_entries_do_not_hide_later_fitting_symbols ... ok
+test code_index::repo_map::graph::tests::component_work_and_diagnostic_payloads_are_bounded ... ok
+test code_index::repo_map::tests::scoped_snapshot_does_not_decode_foreign_corrupt_payloads ... ok
+test code_index::repo_map::graph::tests::work_node_depth_and_edge_boundaries_are_honest ... ok
+test code_index::repo_map::graph::tests::components_are_deterministic_and_explicitly_structural ... ok
+test code_index::repo_map::tests::directory_scope_uses_path_components_and_token_budget_can_return_empty ... ok
+test code_index::repo_map::tests::projects_with_identical_paths_keep_separate_graphs_and_coverage ... ok
+test code_index::repo_map::graph::tests::stale_middle_and_scope_boundaries_cannot_bridge ... ok
+test code_index::repo_map::graph::tests::project_boundaries_identical_paths_and_ambiguous_seeds_never_merge ... ok
+test code_index::repo_map::graph::tests::edge_output_cap_preserves_source_witnesses_and_endpoint_closure ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 715 filtered out; finished in 0.97s
+

@@ -1,0 +1,25 @@
+[package]
+name="memchr"
+version="0.1.0"
+edition="2021"
+
+[package.metadata.rag.graph]
+version=1
+target_kind="lib"
+default_features=true
+features=[]
+target_triple="aarch64-apple-darwin"
+cfg_flags=["debug_assertions", "unix"]
+[package.metadata.rag.graph.cfg_values]
+panic=["unwind"]
+target_abi=[""]
+target_arch=["aarch64"]
+target_endian=["little"]
+target_env=[""]
+target_family=["unix"]
+target_feature=["aes", "crc", "dit", "dotprod", "dpb", "dpb2", "fcma", "fhm", "flagm", "fp16", "frintts", "jsconv", "lor", "lse", "neon", "paca", "pacg", "pan", "pmuv3", "ras", "rcpc", "rcpc2", "rdm", "sb", "sha2", "sha3", "ssbs", "vh"]
+target_has_atomic=["128", "16", "32", "64", "8", "ptr"]
+target_has_atomic_primitive_alignment=["128", "16", "32", "64", "8", "ptr"]
+target_os=["macos"]
+target_pointer_width=["64"]
+target_vendor=["apple"]

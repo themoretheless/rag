@@ -1,0 +1,2 @@
+{"mode": "ast", "metrics": {"labelled_sites": 57, "local_positive_sites": 9, "external_negative_sites": 48, "true_positive": 9, "false_positive": 0, "false_negative": 0, "precision": 1.0, "recall": 1.0, "exact_sites": 57, "exact_site_rate": 1.0}, "parity_sites": 57}
+{"mode": "compiler", "metrics": {"labelled_sites": 57, "local_positive_sites": 9, "external_negative_sites": 48, "true_positive": 9, "false_positive": 0, "false_negative": 0, "precision": 1.0, "recall": 1.0, "exact_sites": 57, "exact_site_rate": 1.0}, "parity_sites": 57}

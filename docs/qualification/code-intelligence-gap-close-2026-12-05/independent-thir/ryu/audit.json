@@ -1,0 +1,1366 @@
+{
+  "contract_version": 1,
+  "status": "bounded_correspondence_audit_completed",
+  "scope": "Exact original-hygiene rustc function body spans and smallest containing call spans; static function-item identity only.",
+  "full_oracle": false,
+  "runtime_dispatch_proven": false,
+  "absence_proven": false,
+  "reference_pairs_total": 14,
+  "independently_confirmed_pairs": 14,
+  "retained_unconfirmed_pairs": [],
+  "stage_disagreements": [],
+  "confirmed_pairs": [
+    {
+      "caller": [
+        "src/buffer/mod.rs",
+        138,
+        14
+      ],
+      "target": [
+        "src/pretty/mod.rs",
+        158,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/buffer/mod.rs",
+        167,
+        14
+      ],
+      "target": [
+        "src/pretty/mod.rs",
+        51,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/common.rs",
+        74,
+        7
+      ],
+      "target": [
+        "src/common.rs",
+        52,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/d2s_intrinsics.rs",
+        55,
+        7
+      ],
+      "target": [
+        "src/d2s_intrinsics.rs",
+        38,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/d2s_intrinsics.rs",
+        77,
+        14
+      ],
+      "target": [
+        "src/d2s_intrinsics.rs",
+        70,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "target": [
+        "src/common.rs",
+        63,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "target": [
+        "src/common.rs",
+        80,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "target": [
+        "src/common.rs",
+        89,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "target": [
+        "src/f2s_intrinsics.rs",
+        43,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "target": [
+        "src/f2s_intrinsics.rs",
+        49,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "target": [
+        "src/f2s_intrinsics.rs",
+        74,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "target": [
+        "src/f2s_intrinsics.rs",
+        100,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s_intrinsics.rs",
+        43,
+        7
+      ],
+      "target": [
+        "src/f2s_intrinsics.rs",
+        26,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "target": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ]
+    }
+  ],
+  "rustc_bodies_total": 71,
+  "exact_source_bodies": 40,
+  "call_statuses": {
+    "external_function_item": 43,
+    "local_source_definition_mapped": 27
+  },
+  "calls": [
+    {
+      "caller": [
+        "src/buffer/mod.rs",
+        28,
+        11
+      ],
+      "call_anchor": [
+        29,
+        40
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:2716",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/buffer/mod.rs",
+        116,
+        7
+      ],
+      "call_anchor": [
+        118,
+        24
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:1674",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/buffer/mod.rs",
+        124,
+        7
+      ],
+      "call_anchor": [
+        127,
+        24
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:1674",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/buffer/mod.rs",
+        138,
+        14
+      ],
+      "call_anchor": [
+        139,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:162",
+      "source_target": [
+        "src/pretty/mod.rs",
+        158,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/buffer/mod.rs",
+        145,
+        7
+      ],
+      "call_anchor": [
+        147,
+        24
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:1805",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/buffer/mod.rs",
+        153,
+        7
+      ],
+      "call_anchor": [
+        156,
+        24
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:1805",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/buffer/mod.rs",
+        167,
+        14
+      ],
+      "call_anchor": [
+        168,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:161",
+      "source_target": [
+        "src/pretty/mod.rs",
+        51,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/common.rs",
+        74,
+        7
+      ],
+      "call_anchor": [
+        75,
+        4
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:50",
+      "source_target": [
+        "src/common.rs",
+        52,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/d2s_intrinsics.rs",
+        55,
+        7
+      ],
+      "call_anchor": [
+        57,
+        4
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:93",
+      "source_target": [
+        "src/d2s_intrinsics.rs",
+        38,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/d2s_intrinsics.rs",
+        77,
+        14
+      ],
+      "call_anchor": [
+        85,
+        9
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3621",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/d2s_intrinsics.rs",
+        77,
+        14
+      ],
+      "call_anchor": [
+        85,
+        19
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:98",
+      "source_target": [
+        "src/d2s_intrinsics.rs",
+        70,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/d2s_intrinsics.rs",
+        77,
+        14
+      ],
+      "call_anchor": [
+        86,
+        9
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3621",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/d2s_intrinsics.rs",
+        77,
+        14
+      ],
+      "call_anchor": [
+        86,
+        19
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:98",
+      "source_target": [
+        "src/d2s_intrinsics.rs",
+        70,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/d2s_intrinsics.rs",
+        77,
+        14
+      ],
+      "call_anchor": [
+        87,
+        4
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:98",
+      "source_target": [
+        "src/d2s_intrinsics.rs",
+        70,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        71,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:53",
+      "source_target": [
+        "src/common.rs",
+        80,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        73,
+        42
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:51",
+      "source_target": [
+        "src/common.rs",
+        63,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        75,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:131",
+      "source_target": [
+        "src/f2s_intrinsics.rs",
+        74,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        76,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:131",
+      "source_target": [
+        "src/f2s_intrinsics.rs",
+        74,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        77,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:131",
+      "source_target": [
+        "src/f2s_intrinsics.rs",
+        74,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        82,
+        46
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:51",
+      "source_target": [
+        "src/common.rs",
+        63,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        84,
+        17
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:131",
+      "source_target": [
+        "src/f2s_intrinsics.rs",
+        74,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        90,
+        39
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:128",
+      "source_target": [
+        "src/f2s_intrinsics.rs",
+        43,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        92,
+        39
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:128",
+      "source_target": [
+        "src/f2s_intrinsics.rs",
+        43,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        94,
+        22
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:128",
+      "source_target": [
+        "src/f2s_intrinsics.rs",
+        43,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        98,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:54",
+      "source_target": [
+        "src/common.rs",
+        89,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        101,
+        16
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:51",
+      "source_target": [
+        "src/common.rs",
+        63,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        103,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:132",
+      "source_target": [
+        "src/f2s_intrinsics.rs",
+        100,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        104,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:132",
+      "source_target": [
+        "src/f2s_intrinsics.rs",
+        100,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        105,
+        13
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:132",
+      "source_target": [
+        "src/f2s_intrinsics.rs",
+        100,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        107,
+        32
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:51",
+      "source_target": [
+        "src/common.rs",
+        63,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        108,
+        34
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:132",
+      "source_target": [
+        "src/f2s_intrinsics.rs",
+        100,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s.rs",
+        39,
+        7
+      ],
+      "call_anchor": [
+        123,
+        35
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:129",
+      "source_target": [
+        "src/f2s_intrinsics.rs",
+        49,
+        7
+      ]
+    },
+    {
+      "caller": [
+        "src/f2s_intrinsics.rs",
+        43,
+        7
+      ],
+      "call_anchor": [
+        44,
+        4
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:127",
+      "source_target": [
+        "src/f2s_intrinsics.rs",
+        26,
+        3
+      ]
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        17,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3565",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        17,
+        54
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3379",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        17,
+        45
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47128",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        17,
+        82
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3504",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        18,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3565",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        18,
+        54
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3379",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        18,
+        45
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47128",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        18,
+        82
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3504",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        19,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3565",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        19,
+        54
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3379",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        19,
+        45
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47128",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        19,
+        82
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3504",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        20,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3565",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        20,
+        54
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3379",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        20,
+        45
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47128",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        20,
+        82
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3504",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        21,
+        24
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3504",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        4,
+        14
+      ],
+      "call_anchor": [
+        23,
+        4
+      ],
+      "status": "local_source_definition_mapped",
+      "rustc_def_id": "0:143",
+      "source_target": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ]
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        33,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3565",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        33,
+        54
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3379",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        33,
+        45
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47128",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        33,
+        82
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3504",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        34,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3565",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        34,
+        54
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3379",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        34,
+        45
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47128",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        34,
+        82
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3504",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        35,
+        24
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3504",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        40,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3565",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        40,
+        54
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3379",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        40,
+        45
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47128",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        40,
+        81
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3504",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        41,
+        24
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3504",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        45,
+        13
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3565",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        45,
+        54
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3379",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        45,
+        45
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:47128",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        45,
+        81
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3504",
+      "source_target": null
+    },
+    {
+      "caller": [
+        "src/pretty/mantissa.rs",
+        27,
+        14
+      ],
+      "call_anchor": [
+        47,
+        16
+      ],
+      "status": "external_function_item",
+      "rustc_def_id": "1:3504",
+      "source_target": null
+    }
+  ],
+  "thir_sha256": "23ad8f1e27f407d3e926828a716b8b8a54ca7215065d46f31a009a602629a231",
+  "cohort_sha256": "a192b0392452b8ace6e78e378c741e64d58dd4f07aea573aaa5a09dd5dc149c8",
+  "configuration_verified": true,
+  "compiler_sha256": "a72932489e27561f17d6d3fc38abee3fdcdc15f13215fe2bf43b9c16302e3015",
+  "toolchain": "nightly-2026-11-29",
+  "actual_cfg": [
+    "check_cfg",
+    "debug_assertions",
+    "fmt_debug=\"full\"",
+    "overflow_checks",
+    "panic=\"unwind\"",
+    "relocation_model=\"pic\"",
+    "target_abi=\"\"",
+    "target_arch=\"aarch64\"",
+    "target_endian=\"little\"",
+    "target_env=\"\"",
+    "target_family=\"unix\"",
+    "target_feature=\"aes\"",
+    "target_feature=\"crc\"",
+    "target_feature=\"dit\"",
+    "target_feature=\"dotprod\"",
+    "target_feature=\"dpb\"",
+    "target_feature=\"dpb2\"",
+    "target_feature=\"fcma\"",
+    "target_feature=\"fhm\"",
+    "target_feature=\"flagm\"",
+    "target_feature=\"flagm2\"",
+    "target_feature=\"fp16\"",
+    "target_feature=\"frintts\"",
+    "target_feature=\"jsconv\"",
+    "target_feature=\"lor\"",
+    "target_feature=\"lse\"",
+    "target_feature=\"lse2\"",
+    "target_feature=\"neon\"",
+    "target_feature=\"paca\"",
+    "target_feature=\"pacg\"",
+    "target_feature=\"pan\"",
+    "target_feature=\"pmuv3\"",
+    "target_feature=\"ras\"",
+    "target_feature=\"rcpc\"",
+    "target_feature=\"rcpc2\"",
+    "target_feature=\"rdm\"",
+    "target_feature=\"sb\"",
+    "target_feature=\"sha2\"",
+    "target_feature=\"sha3\"",
+    "target_feature=\"ssbs\"",
+    "target_feature=\"v8.1a\"",
+    "target_feature=\"v8.2a\"",
+    "target_feature=\"v8.3a\"",
+    "target_feature=\"v8.4a\"",
+    "target_feature=\"vh\"",
+    "target_has_atomic",
+    "target_has_atomic=\"128\"",
+    "target_has_atomic=\"16\"",
+    "target_has_atomic=\"32\"",
+    "target_has_atomic=\"64\"",
+    "target_has_atomic=\"8\"",
+    "target_has_atomic=\"ptr\"",
+    "target_has_atomic_load_store",
+    "target_has_atomic_load_store=\"128\"",
+    "target_has_atomic_load_store=\"16\"",
+    "target_has_atomic_load_store=\"32\"",
+    "target_has_atomic_load_store=\"64\"",
+    "target_has_atomic_load_store=\"8\"",
+    "target_has_atomic_load_store=\"ptr\"",
+    "target_has_atomic_primitive_alignment=\"128\"",
+    "target_has_atomic_primitive_alignment=\"16\"",
+    "target_has_atomic_primitive_alignment=\"32\"",
+    "target_has_atomic_primitive_alignment=\"64\"",
+    "target_has_atomic_primitive_alignment=\"8\"",
+    "target_has_atomic_primitive_alignment=\"ptr\"",
+    "target_has_reliable_f128",
+    "target_has_reliable_f16",
+    "target_has_reliable_f16_math",
+    "target_has_reliable_f16b",
+    "target_has_threads",
+    "target_object_format=\"mach-o\"",
+    "target_os=\"macos\"",
+    "target_pointer_width=\"64\"",
+    "target_thread_local",
+    "target_vendor=\"apple\"",
+    "ub_checks",
+    "unix"
+  ],
+  "excluded_target_placeholders": [
+    "benches/bench.rs"
+  ],
+  "source_inventory_sha256": "a65c2c682bf67064d367f9c70be1ac534e28b6005bc37d98af04a0b2b670b746"
+}
