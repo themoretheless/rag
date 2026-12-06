@@ -80,4 +80,22 @@ mod tests {
         );
         assert!(dataset_content_hash(&dir.path().join("missing.jsonl")).is_err());
     }
+
+    #[test]
+    fn committed_ab_compare_artifacts_match_the_current_dataset() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let current = dataset_content_hash(&root.join("data/eval/repository-v1.json")).unwrap();
+        for name in [
+            "repository-v1.rerank-mock-compare.json",
+            "repository-v1.rewrite-mock-compare.json",
+        ] {
+            let raw = std::fs::read_to_string(root.join("data/eval").join(name)).unwrap();
+            let report: serde_json::Value = serde_json::from_str(&raw).unwrap();
+            assert_eq!(
+                report["dataset_content_hash"].as_str().unwrap(),
+                current,
+                "{name} was measured on another dataset version; re-measure with eval --settings-a/--settings-b --compare-out"
+            );
+        }
+    }
 }
